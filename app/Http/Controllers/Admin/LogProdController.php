@@ -76,25 +76,42 @@ class LogProdController extends Controller
     {
         $data = $request->all();
 
-        $logprod_id = 'LBP' . str_pad(LogProd::count() + 1, 3, '0', STR_PAD_LEFT);
+        try {
+            // Hitung logprod_id secara aman
+            $logprod_id = 'LBP' . str_pad(LogProd::count() + 1, 3, '0', STR_PAD_LEFT);
 
-        foreach ($request->items as $items) {
-            DB::table('tr_log_prod')->insert([
-                'logprod_id' => $logprod_id,
-                'msn_trgt_id' => $data['msn_trgt_id'],
-                'tgl' => date('Y-m-d', strtotime($data['tgl'])),
-                'trouble' => $items['trouble'],
-                'penanganan' => $items['penanganan'],
-                'waktu_mulai' => $items['waktu_mulai'],
-                'waktu_selesai' => $items['waktu_selesai'],
-                'lost_time' => $items['lost_time'],
-                'lost_time_text' => $items['lost_time_text'],
-                'ket' => $items['ket'],
-                'pic' => $items['pic'],
-            ]);
+            // Mulai transaksi
+            DB::beginTransaction();
+
+            // Insert setiap item
+            foreach ($request->items as $items) {
+                DB::table('tr_log_prod')->insert([
+                    'logprod_id' => $logprod_id,
+                    'msn_trgt_id' => $data['msn_trgt_id'],
+                    'tgl' => date('Y-m-d', strtotime($data['tgl'])),
+                    'trouble' => $items['trouble'],
+                    'penanganan' => $items['penanganan'],
+                    'waktu_mulai' => $items['waktu_mulai'],
+                    'waktu_selesai' => $items['waktu_selesai'],
+                    'lost_time' => $items['lost_time'],
+                    'lost_time_text' => $items['lost_time_text'],
+                    'ket' => $items['ket'],
+                    'pic' => $items['pic'],
+                ]);
+            }
+
+            // Commit transaksi jika semua insert berhasil
+            DB::commit();
+
+            // Redirect dengan pesan sukses
+            return redirect()->route('log-produksi')->with('success', 'Data berhasil disimpan!');
+        } catch (\Throwable $th) {
+            // Rollback jika terjadi error
+            DB::rollBack();
+
+            // Redirect atau tampilkan error
+            return redirect()->route('log-produksi.create')->with('error', 'Terjadi kesalahan saat menyimpan data.');
         }
-
-        return redirect()->route('log-produksi');
     }
 
     public function edit(Request $request)

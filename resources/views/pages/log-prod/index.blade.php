@@ -279,4 +279,28 @@ Permintaan
         </div>
     </div>
 </div>
+
+@if (session()->has('success') || session()->has('error'))
+<script src="{{ asset('assets/libs/sweetalert2/sweetalert2.min.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+                    Swal.fire({
+                        toast: true,
+                        position: 'bottom-right',
+                        icon: session()->has('success') ? 'success' : 'error',
+                        title: '{{ session()->has('success') ? session('success') : session('error') }}',
+                        showConfirmButton: false,
+                        timer: 5000,
+                        didOpen: (toast) => {
+                            toast.addEventListener('mouseenter', Swal.stopTimer)
+                            toast.addEventListener('mouseleave', Swal.resumeTimer)
+                        },
+                        customClass: {
+                            popup: 'colored-toast'
+                        },
+                        showCloseButton: true
+                    });
+                });
+</script>
+@endif
 @endsection

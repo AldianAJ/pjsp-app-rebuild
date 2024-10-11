@@ -378,7 +378,8 @@ Tambah Log Produksi
                 </div>
                 <div class="mb-3">
                     <label for="pic" class="form-label">PIC</label>
-                    <input type="text" class="form-control" name="pic" id="pic">
+                    <input type="text" class="form-control" name="pic" id="pic"
+                        value="{{ ucwords(Auth::user()->username) }}">
                 </div>
             </div>
             <div class="modal-footer">
@@ -419,5 +420,29 @@ Tambah Log Produksi
         </div>
     </div>
 </div>
+
+@if (session()->has('success') || session()->has('error'))
+<script src="{{ asset('assets/libs/sweetalert2/sweetalert2.min.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+                    Swal.fire({
+                        toast: true,
+                        position: 'bottom-right',
+                        icon: session()->has('success') ? 'success' : 'error',
+                        title: '{{ session()->has('success') ? session('success') : session('error') }}',
+                        showConfirmButton: false,
+                        timer: 5000,
+                        didOpen: (toast) => {
+                            toast.addEventListener('mouseenter', Swal.stopTimer)
+                            toast.addEventListener('mouseleave', Swal.resumeTimer)
+                        },
+                        customClass: {
+                            popup: 'colored-toast'
+                        },
+                        showCloseButton: true
+                    });
+                });
+</script>
+@endif
 
 @endsection
