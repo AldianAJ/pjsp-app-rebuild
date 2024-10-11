@@ -62,11 +62,8 @@ class TrKrmMsnController extends Controller
     public function create(Request $request)
     {
         $user = $this->userAuth();
-        $users = auth()->user();
         $mesins = Mesin::where('status', 0)->get();
-        $gudang_id = DB::table('m_user_gdg as a')
-            ->where('a.user_id', $users->user_id)
-            ->value('gudang_id');
+        $gudang_id = 'GU004';
         $gudangs = Gudang::where('gudang_id', $gudang_id)->where('jenis', 2)->where('status', 0)->get();
 
         if ($request->has('tgl')) {
@@ -96,7 +93,7 @@ class TrKrmMsnController extends Controller
                 return DataTables::of($speks)->make(true);
             }
         }
-        return view('pages.pengiriman-skm.create', compact('user', 'users', 'mesins', 'gudangs', 'gudang_id'));
+        return view('pages.pengiriman-skm.create', compact('user', 'mesins', 'gudangs', 'gudang_id'));
     }
 
     /**
