@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title')
-Permintaan
+Log Produksi
 @endsection
 
 @push('after-app-style')
