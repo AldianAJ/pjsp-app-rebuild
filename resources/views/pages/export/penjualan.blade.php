@@ -7,7 +7,11 @@
     <title>{{ $title }}</title>
     <style>
         body {
-            font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif
+            margin: 0;
+            padding: 0;
+            margin-left: -20px;
+            font-family: 'Consolas', monospace;
+            font-weight: bolder;
         }
 
         table {
@@ -42,9 +46,13 @@
             font-size: 12px;
         }
 
+        .second-header {
+            border: none !important;
+            font-size: 12px;
+        }
+
         .header-left {
-            width: 30%;
-            font-weight: bolder
+            width: 35%;
         }
 
         .header-center {
@@ -53,13 +61,11 @@
 
         .header-right {
             width: 30%;
-            font-weight: bolder
         }
 
         .details {
             text-align: center;
             font-size: 12px;
-            font-weight: bolder
         }
 
         .ttd-section {
@@ -73,9 +79,7 @@
             border: none;
         }
 
-        .total-row {
-            font-weight: bold;
-        }
+        .total-row {}
 
         h3 {
             text-align: center
@@ -102,35 +106,35 @@
     <table class="header-table">
         <tr>
             <td class="header-left">
-                <strong>PT. Rajawali Sumber Rejeki</strong><br>
-                Jl. Raya Ngranggon - Kutorejo KM 03<br>
-                Dusun Tamping, Desa Mojotamping<br>
-                Kec. Bangsal, Kabupaten Mojokerto<br>
-                Phone: (0353) 881783
+                PT. Rajawali Sumber Rejeki<br><br>
+                Jl. Raya Ngranggon - Kutorejo KM 03<br><br>
+                Dusun Tamping, Desa Mojotamping<br><br>
+                Kec. Bangsal, Kabupaten Mojokerto<br><br>
+                Phone: (+2321)3761287
             </td>
             <td class="header-center">
 
             </td>
             <td class="header-right">
-                <strong>Mojokerto,
-                    {{ $sj_header? \Carbon\Carbon::parse($sj_header->tgl)->locale('id')->translatedFormat('d F Y'): ''
-                    }}
-                </strong><br>
-                Kepada : {{ $sj_header->nama }}<br>
-                Alamat : {{ $sj_header->alamat_sj }}<br>
+                Mojokerto,
+                {{ $sj_header? \Carbon\Carbon::parse($sj_header->tgl)->locale('id')->translatedFormat('d F Y'): ''
+                }}
+                <br><br>
+                Kepada : {{ $sj_header->nama }}<br><br>
+                Alamat : {{ $sj_header->alamat_sj }}<br><br>
                 {{ $sj_header->kota_sj }}
             </td>
         </tr>
     </table>
-    <table class="no-border">
+    <table class="second-header">
         <tr>
-            <td class="no-border">
-                <strong>No. Surat Jalan :</strong><br>
-                {{ $sj_header->no_sj }}<br><br>
-                <strong>Bersama ini kami menyerahkan barang sesuai dengan Purchase Order No :
-                    {{ $sj_header->no_po }}</strong>
-                <br>
-                <strong>Dengan perincian sebagai berikut:</strong>
+            <td class="second-header">
+                No. Surat Jalan :<br><br>
+                {{ $sj_header->no_sj }}<br><br><br>
+                Bersama ini kami menyerahkan barang sesuai dengan Purchase Order No :
+                {{ $sj_header->no_po }}
+                <br><br>
+                Dengan perincian sebagai berikut:
             </td>
         </tr>
     </table>
@@ -149,7 +153,7 @@
             @foreach ($sj_details as $index => $detail)
             <tr>
                 <td>{{ $index + 1 }}</td>
-                <td>{{ $detail->spek }}</td>
+                <td style="text-align: left;">{{ $detail->spek }}</td>
                 <td>{{ number_format($detail->pc, 0, ',', '.') }}</td>
                 <td>{{ number_format($detail->qty_total, 0, ',', '.') }}</td>
                 <td style="text-align: left;">{{ $detail->ket }}</td>
@@ -169,27 +173,27 @@
     <table class="no-border">
         <tr>
             <td class="no-border">
-                <strong>No. Pol Kendaraan : {{ $sj_header->no_pol }}</strong>
+                No. Pol Kendaraan : {{ $sj_header->no_pol }}
             </td>
             <td class="no-border" style="width: 15%">
 
             </td>
             <td class="no-border">
-                <strong>No. Segel Kendaraan : {{ $sj_header->no_segel }}</strong>
+                No. Segel Kendaraan : {{ $sj_header->no_segel }}
             </td>
         </tr>
     </table>
 
     <table class="ttd-section">
         <tr>
-            <td><strong>Penerima</strong></td>
-            <td><strong>Pengantar</strong></td>
-            <td><strong>Hormat Kami</strong></td>
+            <td>Penerima</td>
+            <td>Pengantar</td>
+            <td>Hormat Kami</td>
         </tr>
         <tr>
             <td style="height: 100px">(<span style="display: inline-block; margin-left: 120px;"></span>)</td>
-            <td style="height: 100px"><strong>( {{ $sj_header->driver }} )</strong></td>
-            <td style="height: 100px"><strong>( Ibu. Lisna )</strong></td>
+            <td style="height: 100px">( {{ $sj_header->driver }} )</td>
+            <td style="height: 100px">( Lisna )</td>
         </tr>
     </table>
 </body>

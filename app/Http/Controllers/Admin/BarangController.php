@@ -30,7 +30,7 @@ class BarangController extends Controller
             $barangs = Barang::where('status', 0)->get();
             return DataTables::of($barangs)
                 ->addColumn('action', function ($object) use ($path) {
-                    $html = '<a href="' . route($path . "edit", ["brg_id" => $object->brg_id]) . '" class="btn btn-success waves-effect waves-light">'
+                    $html = '<a href="' . route($path . "edit", ["spek_id" => $object->spek_id]) . '" class="btn btn-success waves-effect waves-light">'
                         . ' <i class="bx bx-edit align-middle me-2 font-size-18"></i> Edit</a>';
                     return $html;
                 })
@@ -149,18 +149,23 @@ class BarangController extends Controller
                 return DataTables::of($gudangs)->make(true);
 
             } elseif ($type == 'barangs') {
-                $barangs = Barang::where('status', 0)->get();
+                $barangs = DB::table('m_brg_spek as a')
+                ->join('m_brg as b','a.brg_id','=','b.brg_id')
+                ->select('a.spek_id', 'b.brg_id', 'b.nm_brg', 'a.spek')
+                ->where('a.status', 0)
+                ->get();
                 return DataTables::of($barangs)->make(true);
 
             } elseif ($type == 'data_stoks') {
                 $gudang_id = $request->input('gudang_id');
-                $brg_id = $request->input('brg_id');
+                $spek_id = $request->input('spek_id');
 
                 $data_stoks = DB::table('tr_stok as a')
-                    ->join('m_brg as b', 'a.brg_id', '=', 'b.brg_id')
-                    ->select('a.tgl', 'b.nm_brg', 'a.doc_id', 'a.ket', 'a.akhir')
-                    ->where('a.gudang_id', $gudang_id) // Assuming 'gudang_id' is a column in 'tr_stok'
-                    ->where('a.brg_id', $brg_id)
+                    ->join('m_brg_spek as b', 'a.spek_id', '=', 'b.spek_id')
+                    ->join('m_brg as c', 'b.brg_id', '=', 'c.brg_id')
+                    ->select('a.tgl', 'c.nm_brg','b.spek', 'a.doc_id', 'a.ket', 'a.akhir')
+                    ->where('a.gudang_id', $gudang_id)
+                    ->where('a.spek_id', $spek_id)
                     ->orderBy('a.tgl', 'desc')
                     ->get();
 

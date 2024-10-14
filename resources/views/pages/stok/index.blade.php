@@ -28,103 +28,136 @@ Stok
 
 <script>
     $(document).ready(function() {
-        const $gudangIdInput = $('#gudang_id');
-        const $brgIdInput = $('#brg_id');
-        $('#stockDataRow').hide();
+            const $gudangIdInput = $('#gudang_id');
+            const $spek_idInput = $('#spek_id');
+            $('#datatable').hide();
 
-        $('#showDataGudangButton').on('click', function() {
-            $('#datatable-gudang').DataTable({
-                ajax: {
-                    url: "{{ route('stok') }}",
-                    data: {
-                        type: 'gudangs'
-                    }
-                },
-                lengthMenu: [5],
-                columns: [
-                    { data: null, render: (data, type, row, meta) => meta.row + 1 },
-                    { data: "nama" },
-                    {
-                        data: null,
-                        render: (data, type, row) => `
-                            <button type="button" class="btn btn-primary" onclick="selectGudang('${row.gudang_id}')">Pilih</button>`
-                    }
-                ]
-            });
-            $('#dataGudang').modal('show');
-        });
-
-        window.selectGudang = function(gudangId) {
-            $gudangIdInput.val(gudangId);
-            $('#dataGudang').modal('hide');
-            showBarangModal();
-        }
-
-        function showBarangModal() {
-            if ($.fn.dataTable.isDataTable('#datatable-barang')) {
-                $('#datatable-barang').DataTable().clear().destroy();
-            }
-
-            $('#datatable-barang').DataTable({
-                ajax: {
-                    url: "{{ route('stok') }}",
-                    data: {
-                        type: 'barangs'
-                    }
-                },
-                lengthMenu: [5],
-                columns: [
-                    { data: null, render: (data, type, row, meta) => meta.row + 1 },
-                    { data: "nm_brg" },
-                    {
-                        data: null,
-                        render: (data, type, row) => `
-                            <button type="button" class="btn btn-primary" onclick="selectBarang('${row.brg_id}')">Pilih</button>`
-                    }
-                ]
-            });
-            $('#dataBarang').modal('show');
-        }
-
-        window.selectBarang = function(barangId) {
-            $brgIdInput.val(barangId);
-            $('#dataBarang').modal('hide');
-            loadStockData();
-        }
-
-        function loadStockData() {
-            let gudangId = $gudangIdInput.val();
-            let brgId = $brgIdInput.val();
-
-            if ($.fn.dataTable.isDataTable('#datatable')) {
-                $('#datatable').DataTable().clear().destroy();
-            }
-
-            $('#datatable').DataTable({
-                ajax: {
-                    url: "{{ route('stok') }}",
-                    data: {
-                        type: 'data_stoks',
-                        gudang_id: gudangId,
-                        brg_id: brgId
-                    }
-                },
-                columns: [
-                    { data: null, render: (data, type, row, meta) => meta.row + 1 },
-                    { data: "tgl", render: (data) => new Date(data).toLocaleDateString('id-ID') },
-                    { data: "nm_brg" },
-                    { data: "doc_id" },
-                    { data: "ket" },
-                    { data: "akhir" },
-                ],
-                initComplete: function() {
-                    $('#stockDataRow').show();
+            $('#showDataGudangButton').on('click', function() {
+                if ($.fn.dataTable.isDataTable('#datatable-gudang')) {
+                    $('#datatable-gudang').DataTable().clear().destroy();
                 }
-            });
-        }
-    });
-</script>
+                $('#datatable-gudang').DataTable({
+                    ajax: {
+                        url: "{{ route('stok') }}",
+                        data: {
+                            type: 'gudangs'
+                        }
+                    },
+                    lengthMenu: [5],
+                    columns: [{
+                            data: null,
+                            render: (data, type, row, meta) => meta.row + 1
+                        },
+                        {
+                            data: "nama"
+                        },
+                        {
+                            data: null,
+                            render: (data, type, row) =>
+                                `
+                    <button type="button" class="btn btn-primary" onclick="selectGudang('${row.gudang_id}')">Pilih</button>`
+                        }
+                    ]
+                });
 
+                $('#dataGudang').modal('show');
+            });
+
+
+            window.selectGudang = function(gudangId) {
+                $gudangIdInput.val(gudangId);
+                $('#dataGudang').modal('hide');
+                showBarangModal();
+            }
+
+            function showBarangModal() {
+                if ($.fn.dataTable.isDataTable('#datatable-barang')) {
+                    $('#datatable-barang').DataTable().clear().destroy();
+                }
+
+                $('#datatable-barang').DataTable({
+                    ajax: {
+                        url: "{{ route('stok') }}",
+                        data: {
+                            type: 'barangs'
+                        }
+                    },
+                    lengthMenu: [5],
+                    columns: [{
+                            data: null,
+                            render: (data, type, row, meta) => meta.row + 1
+                        },
+                        {
+                            data: "nm_brg"
+                        },
+                        {
+                            data: "spek"
+                        },
+                        {
+                            data: null,
+                            render: (data, type, row) =>
+                                `
+                            <button type="button" class="btn btn-primary" onclick="selectBarang('${row.spek_id}')">Pilih</button>`
+                        }
+                    ]
+                });
+                $('#dataBarang').modal('show');
+            }
+
+            window.selectBarang = function(barangId) {
+                $spek_idInput.val(barangId);
+                $('#dataBarang').modal('hide');
+                loadStockData();
+            }
+
+            function loadStockData() {
+                let gudangId = $gudangIdInput.val();
+                let spek_id = $spek_idInput.val();
+
+                if ($.fn.dataTable.isDataTable('#datatable')) {
+                    $('#datatable').DataTable().clear().destroy();
+                }
+
+                $('#datatable').DataTable({
+                    ajax: {
+                        url: "{{ route('stok') }}",
+                        data: {
+                            type: 'data_stoks',
+                            gudang_id: gudangId,
+                            spek_id: spek_id
+                        }
+                    },
+                    columns: [{
+                            data: null,
+                            render: (data, type, row, meta) => meta.row + 1
+                        },
+                        {
+                            data: "tgl",
+                            render: (data) => new Date(data).toLocaleDateString('id-ID')
+                        },
+                        {
+                            data: "nm_brg"
+                        },
+                        {
+                            data: "spek"
+                        },
+                        {
+                            data: "doc_id"
+                        },
+                        {
+                            data: "ket"
+                        },
+                        {
+                            data: "akhir"
+                        },
+                    ],
+                    initComplete: function() {
+                        $('#datatable').show();
+                    }
+                });
+            }
+        });
+</script>
 @endpush
 
 @section('content')
@@ -144,28 +177,32 @@ Stok
 
 <!-- Hidden Inputs -->
 <input type="hidden" id="gudang_id" value="">
-<input type="hidden" id="brg_id" value="">
+<input type="hidden" id="spek_id" value="">
 
 <!-- Gudang Modal -->
 <div class="modal fade" id="dataGudang" tabindex="-1" role="dialog" aria-labelledby="dataModalLabel" aria-hidden="true">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h3 class="modal-title" id="dataModalLabel">Data Gudang</h3>
+                <h4 class="modal-title fw-bolder" id="dataModalLabel">Data Gudang</h4>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <div class="table-responsive">
-                    <table id="datatable-gudang" class="table align-middle table-nowrap">
-                        <thead class="table-light">
-                            <tr>
-                                <th>No</th>
-                                <th>Nama Gudang</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="table-responsive">
+                            <table id="datatable-gudang" class="table align-middle table-nowrap">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Nama Gudang</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -173,42 +210,49 @@ Stok
 </div>
 
 <!-- Barang Modal -->
-<div class="modal fade" id="dataBarang" tabindex="-1" role="dialog" aria-labelledby="dataModalLabel" aria-hidden="true">
+<div class="modal fade " id="dataBarang" tabindex="-1" role="dialog" aria-labelledby="dataModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h3 class="modal-title" id="dataModalLabel">Data Barang</h3>
+                <h4 class="modal-title fw-bolder" id="dataModalLabel">Data Barang</h4>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <div class="table-responsive">
-                    <table id="datatable-barang" class="table align-middle table-nowrap">
-                        <thead class="table-light">
-                            <tr>
-                                <th>No</th>
-                                <th>Nama Barang</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="table-responsive">
+                            <table id="datatable-barang" class="table align-middle table-nowrap">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Nama Barang</th>
+                                        <th>Spek</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<div class="row" id="stockDataRow" style="display: none;">
-    <div class="col-lg-12">
+<div class="row">
+    <div class="col-12">
         <div class="card">
             <div class="card-body">
                 <div class="table-responsive">
-                    <table id="datatable" class="table align-middle table-nowrap">
+                    <table id="datatable" class="table align-middle table-nowrap" style="display: none;">
                         <thead class="table-light">
                             <tr>
                                 <th>No</th>
                                 <th>Tanggal</th>
                                 <th>Nama Barang</th>
+                                <th>Spek</th>
                                 <th>No. Dokumen</th>
                                 <th>Keterangan</th>
                                 <th>Saldo</th>

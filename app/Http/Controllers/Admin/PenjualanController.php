@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Admin\BarangSpek;
+use App\Models\Admin\Gudang;
 use App\Models\Admin\TrSJ;
 use App\Models\Admin\TrSJDetail;
 use App\Models\Admin\TrHMSPO;
 use App\Models\Admin\TrHMSPODetail;
+use App\Models\Admin\TrStok;
 use App\Models\Admin\Cust;
 use App\Models\Admin\Armada;
 use Illuminate\Support\Facades\DB;
@@ -91,7 +93,7 @@ class PenjualanController extends Controller
 
             return DataTables::of($speks)->make(true);
         }
-        return view('pages.penjualan.create', compact('user', 'no_sj','hms_poo', 'armadas', 'cust_id'));
+        return view('pages.penjualan.create', compact('user', 'no_sj', 'hms_poo', 'armadas', 'cust_id'));
     }
 
 
@@ -102,6 +104,7 @@ class PenjualanController extends Controller
     public function store(Request $request)
     {
         $no_sj = $request->no_sj;
+        $cust_id = $request->cust_id;
         $items = json_decode($request->items, true);
 
         $trSj = TrSJ::create([
@@ -125,6 +128,27 @@ class PenjualanController extends Controller
                 'qty_total' => $item['qty_total'],
                 'no_batch' => $item['no_batch'],
                 'ket' => $item['ket'] ?? $request->ket,
+            ]);
+
+            $gudang_id = Gudang::where('gudang_id', 'GU006')->value('nama');
+            $id = str_pad(TrStok::count() + 1, 3, '0', STR_PAD_LEFT);
+            $stok_id = "{$gudang_id}/{$item['spek_id']}/{$id}";
+            $ket = "Pengiriman barang dari " . $gudang_id . "ke" . $cust_id;
+
+            $keluar = $item['qty_karton'];
+
+            TrStok::create([
+                'stok_id' => $stok_id,
+                'tgl' => $request->tgl_trm,
+                'spek_id' => $item['spek_id'],
+                'gudang_id' => $gudang_id,
+                'doc_id' => $no_sj,
+                'ket' => $ket,
+                'awal' => 0,
+                'masuk' => 0,
+                'keluar' => $keluar,
+                'akhir' => 0,
+                'cek' => 1,
             ]);
         }
 
@@ -167,7 +191,7 @@ class PenjualanController extends Controller
             ->value('no_segel');
 
         $data_pol = DB::table('tr_sj as a')
-            ->join('tr_sj_detail as b', 'a.no_sj','=', 'b.no_sj')
+            ->join('tr_sj_detail as b', 'a.no_sj', '=', 'b.no_sj')
             ->join('m_armada as c', 'a.no_pol', '=', 'c.no_pol')
             ->where('a.no_sj', $no_suja)
             ->where('a.status', 0)
@@ -183,7 +207,7 @@ class PenjualanController extends Controller
         if ($request->ajax()) {
             $details = DB::table('tr_sj_detail as a')
                 ->join('m_brg_spek as b', 'a.spek_id', '=', 'b.spek_id')
-                ->select('b.spek_id', 'b.spek', 'a.qty_karton', 'a.qty_total', 'b.konversi1', 'a.no_batch')
+                ->select('a.id', 'b.spek_id', 'b.spek', 'a.qty_karton', 'a.qty_total', 'b.konversi1', 'a.no_batch')
                 ->where('a.no_sj', $no_suja)
                 ->where('a.status', 0)
                 ->get();
@@ -191,7 +215,7 @@ class PenjualanController extends Controller
             return DataTables::of($details)->make(true);
         }
 
-        return view('pages.penjualan.edit', compact('user', 'no_pos', 'tgl', 'segels', 'data_pol','pols', 'drivers', 'no_sj', 'no_suja'));
+        return view('pages.penjualan.edit', compact('user', 'no_pos', 'tgl', 'segels', 'data_pol', 'pols', 'drivers', 'no_sj', 'no_suja'));
     }
 
     /**
@@ -205,18 +229,37 @@ class PenjualanController extends Controller
         if (!empty($request->items)) {
             foreach ($request->items as $item) {
                 $data_tr_sj_detail = TrSJDetail::where('no_sj', operator: $no_suja)
+                    ->where('id', $item['id'])
                     ->where('spek_id', $item['spek_id'])
                     ->first();
 
                 if ($data_tr_sj_detail) {
                     $nama = BarangSpek::where('spek_id', $item['spek_id'])->value('spek');
                     $ket = "{$item['qty_karton']} Karton @{$item['qty_total']} PACK";
+
+                    $responseNoBatch = $data_tr_sj_detail->qty_karton;
+                    $responseNoBatch = $data_tr_sj_detail->no_batch;
+
                     $data_tr_sj_detail->update([
                         'qty_karton' => $item['qty_karton'],
                         'qty_total' => $item['qty_total'],
+                        'no_batch' => $item['no_batch'],
                         'ket' => $ket
                     ]);
-                    $responseMessage = 'Data ' . $nama . ' berhasil diubah. Menjadi Qty : ' . $item['qty_karton'];
+
+                    $keluar = $item['qty_karton'];
+                    $data_stok = TrStok::where('doc_id', $no_suja);
+                    $data_stok->update([
+                        'keluar' => $keluar,
+                    ]);
+
+                    if ($responseNoBatch !== $item['no_batch']) {
+                        $responseMessage = 'No Batch berhasil diubah menjadi: ' . $item['no_batch'];
+                    } elseif ($responseNoBatch !== $item['qty_karton']) {
+                        $responseMessage = 'Data ' . $nama . ' berhasil diubah. Menjadi Qty: ' . $item['qty_karton'];
+                    } else {
+                        $responseMessage = 'Tidak ada perubahan yang signifikan.';
+                    }
                 }
             }
         } else {

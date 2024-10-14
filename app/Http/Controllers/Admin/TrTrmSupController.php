@@ -140,7 +140,6 @@ class TrTrmSupController extends Controller
                 'masuk' => $masuk,
                 'keluar' => 0,
                 'akhir' => 0,
-                'cek' => 1,
             ]);
         }
         return redirect()->route('penerimaan-supplier')->with('success', 'Data stok masuk berhasil ditambahkan.');
@@ -178,7 +177,7 @@ class TrTrmSupController extends Controller
                 $details = DB::table('tr_trmsup_detail as a')
                     ->join('m_brg as b', 'a.brg_id', '=', 'b.brg_id')
                     ->join('m_brg_spek as c', 'a.spek_id', '=', 'c.spek_id')
-                    ->select('b.brg_id', 'b.nm_brg as nama', 'a.qty_beli', 'a.satuan_beli', 'a.qty_std', 'a.satuan_std', 'c.konversi1')
+                    ->select('a.id','b.brg_id', 'b.nm_brg as nama', 'a.qty_beli', 'a.satuan_beli', 'a.qty_std', 'a.satuan_std', 'c.konversi1')
                     ->where('no_trm', $no_trms)
                     ->where('a.status', 0)
                     ->get();
@@ -207,6 +206,7 @@ class TrTrmSupController extends Controller
         if (!empty($request->items)) {
             foreach ($request->items as $item) {
                 $data_tr_trmsup_detail = TrTrmSupDetail::where('no_trm', $no_trms)
+                    ->where('id', $item['id'])
                     ->where('brg_id', $item['brg_id'])
                     ->first();
 
@@ -221,7 +221,6 @@ class TrTrmSupController extends Controller
                     $data_stok = TrStok::where('doc_id', $no_trms);
                     $data_stok->update([
                         'masuk' => $masuk,
-                        'cek' => 1,
                     ]);
                     $responseMessage = 'Data ' . $nama . ' berhasil diubah. Menjadi Qty : ' . $item['qty_beli'];
                 }

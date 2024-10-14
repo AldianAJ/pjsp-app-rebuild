@@ -26,174 +26,178 @@ Tambah Pengiriman Batangan
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
     $(document).ready(function() {
-            $('#showDataBarangButton').on('click', function() {
-                if ($.fn.DataTable.isDataTable('#datatable-spek')) {
-                    $('#datatable-spek').DataTable().clear().destroy();
-                }
+        let selectedMsnTrgtId = '';
+        let selectedItems = [];
 
-                $('#datatable-spek').DataTable({
-                    ajax: {
-                        url: "{{ route('pengiriman-batangan.create') }}",
+        // Initialize DataTable
+        function initializeDataTable() {
+            if ($.fn.DataTable.isDataTable('#datatable-spek')) {
+                $('#datatable-spek').DataTable().clear().destroy();
+            }
+
+            $('#datatable-spek').DataTable({
+                ajax: {
+                    url: "{{ route('pengiriman-batangan.create') }}",
+                },
+                lengthMenu: [5],
+                columns: [
+                    {
+                        data: null,
+                        render: (data, type, row, meta) => meta.row + 1
                     },
-                    lengthMenu: [5],
-                    columns: [{
-                            data: null,
-                            render: (data, type, row, meta) => meta.row + 1
-                        },
-                        {
-                            data: "nm_brg"
-                        },
-                        {
-                            data: "spek"
-                        },
-                        {
-                            data: "satuan1"
-                        },
-                        {
-                            data: null,
-                            render: (data, type, row) => `<button type="button" class="btn btn-primary font-size-14 waves-effect waves-light" onclick="showQtyModal('${row.brg_id}', '${row.nm_brg}', '${row.satuan1}', '${row.satuan2}', '${row.konversi1}', '${row.spek_id}', '${row.spek}')">
-                        Pilih
-                    </button>`
-                        }
-                    ],
-                });
-
-                $('#dataSpek').modal('show');
+                    { data: "nm_brg" },
+                    { data: "spek" },
+                    { data: "satuan1" },
+                    {
+                        data: null,
+                        render: (data, type, row) => `
+                            <button type="button" class="btn btn-primary font-size-14 waves-effect waves-light"
+                            onclick="showQtyModal('${row.brg_id}', '${row.nm_brg}', '${row.satuan1}',
+                            '${row.satuan2}', '${row.konversi1}', '${row.spek_id}', '${row.spek}')">
+                                Pilih
+                            </button>`
+                    }
+                ],
             });
 
+            $('#dataSpek').modal('show');
+        }
 
+        // Show Quantity Modal
+        window.showQtyModal = function(brg_id, nm_brg, satuan1, satuan2, konversi1, spek_id, spek) {
+            const modal = document.getElementById('qtyModal');
+            document.getElementById('modal-brg-id').value = brg_id;
+            document.getElementById('modal-nm-brg').value = nm_brg;
+            document.getElementById('modal-qty').value = '';
+            document.getElementById('modal-satuan1').innerText = satuan1;
+            document.getElementById('modal-qty-std').value = '';
+            document.getElementById('modal-konversi1').value = konversi1;
+            document.getElementById('modal-satuan2').innerText = satuan2;
+            document.getElementById('modal-ket').value = selectedMsnTrgtId;
+            document.getElementById('modal-spek-id').value = spek_id;
 
-            window.showQtyModal = function(brg_id, nm_brg, satuan1, satuan2, konversi1, spek_id, spek) {
-                const modal = document.getElementById('qtyModal');
-                document.getElementById('modal-brg-id').value = brg_id;
-                document.getElementById('modal-nm-brg').value = nm_brg;
-                document.getElementById('modal-qty').value = '';
-                document.getElementById('modal-satuan1').innerText = satuan1;
-                document.getElementById('modal-qty-std').value = '';
-                document.getElementById('modal-konversi1').value = konversi1;
-                document.getElementById('modal-satuan2').innerText = satuan2;
-                document.getElementById('modal-ket').value = spek;
-                document.getElementById('modal-spek-id').value = spek_id;
+            $('#dataSpek').modal('hide');
+            new bootstrap.Modal(modal).show();
+        };
 
-                $('#dataSpek').modal('hide');
-                new bootstrap.Modal(modal).show();
-            };
-
-            $('#qtyModal .btn-primary').on('click', function() {
-                addItem();
-                $('#qtyModal').modal('hide');
-                $('#dataSpek').modal('show');
-            });
-
-            new AutoNumeric('#modal-qty', {
-                decimalCharacter: ',',
-                digitGroupSeparator: '.'
-            });
-            new AutoNumeric('#modal-qty-std', {
-                decimalCharacter: ',',
-                digitGroupSeparator: '.'
-            });
-
-            $('#modal-qty').on('keyup', function() {
-                const qtyBeli = parseFloat(AutoNumeric.getNumericString(this)) || 0;
-                const konversi1 = parseFloat($('#modal-konversi1').val());
-                const qtyStd = qtyBeli * konversi1;
-
-                AutoNumeric.set('#modal-qty-std', qtyStd);
-            });
-
-            $('#modal-qty-std').on('keyup', function() {
-                const qtyStd = parseFloat(AutoNumeric.getNumericString(this)) || 0;
-                const konversi1 = ($('#modal-konversi1').val());
-                const qtyBeli = qtyStd / konversi1;
-
-                AutoNumeric.set('#modal-qty', qtyBeli);
-            });
-
-            let selectedItems = [];
-
-            function addItem() {
-                const brg_id = document.getElementById('modal-brg-id').value;
-                const nm_brg = document.getElementById('modal-nm-brg').value;
-                const qty = parseFloat(AutoNumeric.getNumericString(document.getElementById(
-                    'modal-qty'))) || 0;
-                const satuan1 = document.getElementById('modal-satuan1').innerText;
-                const konversi1 = parseFloat(document.getElementById('modal-konversi1').value) || 0;
-                const qty_std = parseFloat(AutoNumeric.getNumericString(document.getElementById(
-                    'modal-qty-std'))) || 0;
-                const satuan2 = document.getElementById('modal-satuan2').innerText;
-                const ket = document.getElementById('modal-ket').value;
-                const spek_id = document.getElementById('modal-spek-id').value;
-
-                if (qty <= 0 || qty_std <= 0) {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Tidak Bisa',
-                        text: 'Qty harus lebih dari 0',
-                    });
-                    return;
-                }
-
-                selectedItems.push({
-                    brg_id,
-                    nm_brg,
-                    qty,
-                    satuan1,
-                    qty_std,
-                    satuan2,
-                    ket,
-                    spek_id,
-                });
-                updateItems();
-
-                AutoNumeric.set('#modal-qty', 0);
-                AutoNumeric.set('#modal-qty-std', 0);
-            }
-
-            window.removeItem = function(index) {
-                selectedItems.splice(index, 1);
-                updateItems();
-            }
-
-            function updateItems() {
-                const itemsTable = document.getElementById('selected-items');
-                const itemsContainer = document.getElementById('items-container');
-                const saveButton = document.getElementById('saveButton');
-
-                itemsTable.innerHTML = selectedItems.map((item, index) => `
-            <tr>
-                <td>${index + 1}</td>
-                <td>${item.nm_brg}</td>
-                <td>${item.ket}</td>
-                <td>${item.qty}</td>
-                <td>${item.satuan1}</td>
-                <td>
-                    <button class="btn btn-danger waves-effect waves-light" onclick="removeItem(${index})">
-                        <i class="bx bxs-trash align-middle font-size-14"></i>
-                    </button>
-                </td>
-            </tr>
-        `).join('');
-
-                itemsContainer.innerHTML = selectedItems.map((item, index) => `
-            <input type="hidden" name="items[${index}][spek_id]" value="${item.spek_id}">
-            <input type="hidden" name="items[${index}][qty]" value="${item.qty}">
-            <input type="hidden" name="items[${index}][satuan]" value="${item.satuan1}">
-            <input type="hidden" name="items[${index}][qty_std]" value="${item.qty_std}">
-            <input type="hidden" name="items[${index}][satuan_std]" value="${item.satuan2}">
-            <input type="hidden" name="items[${index}][ket]" value="${item.ket}">
-        `).join('');
-
-                saveButton.disabled = selectedItems.length === 0;
-            }
+        // Add Item on Button Click
+        $('#qtyModal .btn-primary').on('click', function() {
+            addItem();
+            $('#qtyModal').modal('hide');
+            $('#dataSpek').modal('show');
         });
 
-        $(document).ready(function() {
-            $('#msn_asal, #msn_tujuan').select2({
-                width: 'resolve'
-            });
+        // Initialize AutoNumeric
+        new AutoNumeric('#modal-qty', {
+            decimalCharacter: ',',
+            digitGroupSeparator: '.'
         });
+        new AutoNumeric('#modal-qty-std', {
+            decimalCharacter: ',',
+            digitGroupSeparator: '.'
+        });
+
+        // Quantity Calculations
+        $('#modal-qty').on('keyup', function() {
+            const qty = parseFloat(AutoNumeric.getNumericString(this)) || 0;
+            const konversi1 = parseFloat($('#modal-konversi1').val());
+            const qtyStd = qty * konversi1;
+            AutoNumeric.set('#modal-qty-std', qtyStd);
+        });
+
+        $('#modal-qty-std').on('keyup', function() {
+            const qtyStd = parseFloat(AutoNumeric.getNumericString(this)) || 0;
+            const konversi1 = parseFloat($('#modal-konversi1').val()) || 1; // Prevent division by zero
+            const qty = qtyStd / konversi1;
+            AutoNumeric.set('#modal-qty', qty);
+        });
+
+        // Add Item to Selected Items
+        function addItem() {
+            const brg_id = document.getElementById('modal-brg-id').value;
+            const nm_brg = document.getElementById('modal-nm-brg').value;
+            const qty = parseFloat(AutoNumeric.getNumericString(document.getElementById('modal-qty'))) || 0;
+            const satuan1 = document.getElementById('modal-satuan1').innerText;
+            const konversi1 = parseFloat(document.getElementById('modal-konversi1').value) || 0;
+            const qty_std = parseFloat(AutoNumeric.getNumericString(document.getElementById('modal-qty-std'))) || 0;
+            const satuan2 = document.getElementById('modal-satuan2').innerText;
+            const ket = document.getElementById('modal-ket').value;
+            const spek_id = document.getElementById('modal-spek-id').value;
+
+            if (qty <= 0 || qty_std <= 0) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Tidak Bisa',
+                    text: 'Qty harus lebih dari 0',
+                });
+                return;
+            }
+
+            selectedItems.push({ brg_id, nm_brg, qty, satuan1, qty_std, satuan2, ket, spek_id });
+            updateItems();
+            resetModalFields();
+        }
+
+        // Remove Item
+        window.removeItem = function(index) {
+            selectedItems.splice(index, 1);
+            updateItems();
+        }
+
+        // Update Items Table and Hidden Inputs
+        function updateItems() {
+            const itemsTable = document.getElementById('selected-items');
+            const itemsContainer = document.getElementById('items-container');
+            const saveButton = document.getElementById('saveButton');
+
+            itemsTable.innerHTML = selectedItems.map((item, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${item.nm_brg}</td>
+                    <td>${item.ket}</td>
+                    <td>${item.qty}</td>
+                    <td>${item.satuan1}</td>
+                    <td>
+                        <button class="btn btn-danger waves-effect waves-light" onclick="removeItem(${index})">
+                            <i class="bx bxs-trash align-middle font-size-14"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            itemsContainer.innerHTML = selectedItems.map((item, index) => `
+                <input type="hidden" name="items[${index}][spek_id]" value="${item.spek_id}">
+                <input type="hidden" name="items[${index}][qty]" value="${item.qty}">
+                <input type="hidden" name="items[${index}][satuan]" value="${item.satuan1}">
+                <input type="hidden" name="items[${index}][qty_std]" value="${item.qty_std}">
+                <input type="hidden" name="items[${index}][satuan_std]" value="${item.satuan2}">
+                <input type="hidden" name="items[${index}][ket]" value="${item.ket}">
+            `).join('');
+
+            saveButton.disabled = selectedItems.length === 0;
+        }
+
+        // Reset Modal Fields
+        function resetModalFields() {
+            AutoNumeric.set('#modal-qty', 0);
+            AutoNumeric.set('#modal-qty-std', 0);
+        }
+
+        // Initialize Select2
+        $('#msn_asal, #msn_tujuan').select2({ width: 'resolve' });
+
+        // Handle Select Change
+        $('#msn_asal').on('change', function() {
+            const selectedValue = $(this).val();
+            const [mesin_id, msn_trgt_id] = selectedValue.split('|');
+            selectedMsnTrgtId = msn_trgt_id;
+        });
+
+        // Show Data Barang Button Click
+        $('#showDataBarangButton').on('click', initializeDataTable);
+    });
 </script>
+
 @endpush
 
 @section('content')
@@ -242,16 +246,16 @@ Tambah Pengiriman Batangan
                     <div class="form-group mt-3">
                         <label for="msn_asal">Mesin Asal :</label>
                         <select name="msn_asal" id="msn_asal" style="width: 100%"
-                            class="form-control @error('msn_asal') is-invalid @enderror" style="width: 100%;" required>
+                            class="form-control @error('msn_asal') is-invalid @enderror" required>
                             <option value="">-- Pilih Mesin Asal --</option>
                             @foreach ($msn_asal as $mesin)
-                            <option value="{{ $mesin->mesin_id }}" @if (old('msn_asal')==$mesin->mesin_id) selected
-                                @endif>
+                            <option value="{{ $mesin->mesin_id }}|{{ $mesin->msn_trgt_id }}"
+                                @if(old('msn_asal')=="{$mesin->mesin_id}|{$mesin->msn_trgt_id}" ) selected @endif>
                                 {{ $mesin->nama }}
                             </option>
                             @endforeach
                         </select>
-                        @error('msn_asal')
+                        @error('mesin_id')
                         <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
@@ -259,11 +263,10 @@ Tambah Pengiriman Batangan
                     <div class="form-group mt-3">
                         <label for="msn_tujuan">Mesin Tujuan :</label>
                         <select name="msn_tujuan" id="msn_tujuan" style="width: 100%"
-                            class="form-control @error('msn_tujuan') is-invalid @enderror" style="width: 100%;"
-                            required>
+                            class="form-control @error('msn_tujuan') is-invalid @enderror" required>
                             <option value="">-- Pilih Mesin Tujuan --</option>
                             @foreach ($msn_tujuan as $mesin)
-                            <option value="{{ $mesin->mesin_id }}" @if (old('msn_tujuan')==$mesin->mesin_id) selected
+                            <option value="{{ $mesin->mesin_id }}" @if(old('msn_tujuan')==$mesin->mesin_id) selected
                                 @endif>
                                 {{ $mesin->nama }}
                             </option>

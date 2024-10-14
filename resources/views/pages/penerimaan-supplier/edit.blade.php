@@ -84,6 +84,7 @@ Edit Penerimaan Supplier
                         }
                     ],
                     rowCallback: function(row, data) {
+                        $(row).attr('data-id', data.id);
                         $(row).attr('data-brg-id', data.brg_id);
                         $(row).data('konversi1', data.konversi1);
                     }
@@ -131,6 +132,7 @@ Edit Penerimaan Supplier
 
                 var qty_beli = parseFloat(qtyInput.val());
                 var qty_std = parseFloat(qtyInputKonversi.val());
+                var id = $row.data('id');
                 var brg_id = $row.data('brg-id');
 
                 $.ajax({
@@ -140,6 +142,7 @@ Edit Penerimaan Supplier
                         _token: "{{ csrf_token() }}",
                         no_trm: "{{ $no_trm }}",
                         items: [{
+                            id: id,
                             brg_id: brg_id,
                             qty_beli: qty_beli,
                             qty_std: qty_std

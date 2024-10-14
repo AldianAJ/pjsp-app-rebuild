@@ -65,6 +65,15 @@ Edit Surat Jalan
                             }
                         },
                         {
+                            data: "no_batch",
+                            render: function(data, type, row) {
+                                return `
+                                <span class="value-batch" style="width: 5.5rem;">${data}</span>
+                                <input type="text" class="form-control input-batch d-none" style="width: 5.5rem;" value="${data}">
+                            `;
+                            }
+                        },
+                        {
                             data: null,
                             render: function(data, type, row) {
                                 return `
@@ -76,6 +85,7 @@ Edit Surat Jalan
                         }
                     ],
                     rowCallback: function(row, data) {
+                        $(row).attr('data-id', data.id);
                         $(row).attr('data-spek-id', data.spek_id);
                         $(row).data('konversi1', data.konversi1);
                     }
@@ -97,8 +107,10 @@ Edit Surat Jalan
 
                 $row.find('.qty-value').addClass('d-none');
                 $row.find('.qty-value-konversi').addClass('d-none');
+                $row.find('.value-batch').addClass('d-none');
                 $row.find('.qty-input').removeClass('d-none');
                 $row.find('.qty-input-konversi').removeClass('d-none');
+                $row.find('.input-batch').removeClass('d-none');
                 $(this).addClass('d-none');
                 $row.find('.save-btn').removeClass('d-none');
                 $row.find('.cancel-btn').removeClass('d-none');
@@ -112,7 +124,7 @@ Edit Surat Jalan
                 $row.find('.qty-input-konversi').on('keyup', function() {
                     var qtyTotal = parseInt($(this).val()) || 0;
                     var qtyKarton = Math.floor(qtyTotal /
-                    konversi); // Use Math.floor to ensure integer
+                        konversi);
                     $row.find('.qty-input').val(qtyKarton);
                 });
             });
@@ -121,9 +133,12 @@ Edit Surat Jalan
                 var $row = $(this).closest('tr');
                 var qtyInput = $row.find('.qty-input');
                 var qtyInputKonversi = $row.find('.qty-input-konversi');
+                var InputBatch = $row.find('.input-batch');
 
                 var qty_karton = parseInt(qtyInput.val());
                 var qty_total = parseInt(qtyInputKonversi.val());
+                var no_batch = InputBatch.val();
+                var id = $row.data('id');
                 var spek_id = $row.data('spek-id');
 
                 $.ajax({
@@ -133,16 +148,21 @@ Edit Surat Jalan
                         _token: "{{ csrf_token() }}",
                         no_sj: "{{ $no_sj }}",
                         items: [{
+                            id: id,
                             spek_id: spek_id,
                             qty_karton: qty_karton,
-                            qty_total: qty_total
+                            qty_total: qty_total,
+                            no_batch: no_batch
                         }]
                     },
                     success: function(response) {
                         $row.find('.qty-value').text(qty_karton).removeClass('d-none');
                         $row.find('.qty-value-konversi').text(qty_total).removeClass('d-none');
+                        $row.find('.value-batch').text(no_batch).removeClass(
+                        'd-none');
                         qtyInput.addClass('d-none');
                         qtyInputKonversi.addClass('d-none');
+                        InputBatch.addClass('d-none');
                         $row.find('.save-btn').addClass('d-none');
                         $row.find('.edit-btn').removeClass('d-none');
                         $row.find('.cancel-btn').addClass('d-none');
@@ -330,6 +350,7 @@ Edit Surat Jalan
                                 <th>Nama Barang</th>
                                 <th>Qty Karton</th>
                                 <th>Qty Pack</th>
+                                <th>No. Batch</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
