@@ -177,7 +177,7 @@ class KinerjaController extends Controller
         $tahunList = [];
 
         $tanggal = Carbon::now()->setISODate($tahun, 1);
-        $mesins = Mesin::where('status', 0)->get();
+        $mesins = Mesin::where('status', 0)->orderBy('nama', 'asc')->get();
 
         for ($minggu = 1; $minggu <= 53; $minggu++) {
             if ($tanggal->year != $tahun) {
@@ -325,7 +325,7 @@ class KinerjaController extends Controller
             $totalHarian += $request->qty;
             $sisaBerhasil = $weeklyTarget->qty - $totalHarian;
 
-            if ($totalHarian > $weeklyTarget->qty || $sisa == 0) {
+            if ($totalHarian > $weeklyTarget->qty) {
                 return response()->json(['success' => false, 'message' => 'Target melebihi target mingguan. Sisa target harian : ' . $sisa], 200);
             }
         }
@@ -350,7 +350,7 @@ class KinerjaController extends Controller
             $totalHarian += $request->qty;
             $sisaBerhasil = $weeklyTarget->qty - $totalHarian;
 
-            if ($totalHarian > $weeklyTarget->qty || $sisa == 0) {
+            if ($totalHarian > $weeklyTarget->qty) {
                 return response()->json(['success' => false, 'message' => 'Target melebihi target mingguan. Sisa target harian : ' . $sisa], 200);
             }
         }
@@ -441,7 +441,7 @@ class KinerjaController extends Controller
         $totalShift += $request->qty;
         $sisaBerhasil = $dailyTarget->qty - $totalShift;
 
-        if ($totalShift > $dailyTarget->qty || $sisa == 0) {
+        if ($totalShift > $dailyTarget->qty) {
             return response()->json(['success' => false, 'message' => 'Target shift melebihi batas target mingguan. Sisa target shift : ' . $sisa], 200);
         }
 
@@ -464,7 +464,7 @@ class KinerjaController extends Controller
         $totalShift += $request->qty;
         $sisaBerhasil = $dailyTarget->qty - $totalShift;
 
-        if ($totalShift > $dailyTarget->qty || $sisa == 0) {
+        if ($totalShift > $dailyTarget->qty) {
             return response()->json(['success' => false, 'message' => 'Target shift melebihi batas target mingguan. Sisa target shift : ' . $sisa], 200);
         }
         $data = Shift::find($request->id);
@@ -548,7 +548,7 @@ class KinerjaController extends Controller
         // $totalMesin += $request->qty;
         // $sisaBerhasil = $shiftTarget->qty - $totalMesin;
 
-        // if ($totalMesin > $shiftTarget->qty || $sisa == 0) {
+        // if ($totalMesin > $shiftTarget->qty) {
         //     return response()->json(['success' => false, 'message' => 'Target melebihi batas target shift. Sisa target mesin : ' . $sisa], 200);
         // }
 

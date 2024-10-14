@@ -86,7 +86,10 @@ class TrKrmMsnController extends Controller
             if ($type == 'speks') {
                 $speks = DB::table('m_brg_spek as a')
                     ->join('m_brg as b', 'a.brg_id', '=', 'b.brg_id')
-                    ->select('b.brg_id', 'b.nm_brg', 'a.satuan1', 'a.satuan2', 'a.konversi1', 'a.spek_id', 'a.spek')
+                    ->select('b.brg_id', 'b.nm_brg', 'a.satuan1', 'a.satuan2', 'a.satuan3', 'a.konversi1', 'a.konversi2', 'a.spek_id', 'a.spek')
+                    ->where('a.brg_id', 'LIKE', 'BPR%')
+                    ->orwhere('a.brg_id', 'LIKE', 'BBI%')
+                    ->orderBy('b.nm_brg', 'asc')
                     ->where('a.status', 0)
                     ->get();
 

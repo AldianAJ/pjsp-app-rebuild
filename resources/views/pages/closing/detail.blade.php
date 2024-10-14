@@ -469,9 +469,9 @@ Closing Mesin
                 },
                 onFinished: function(event, currentIndex) {
                     if (validateForm("#bahanForm")) {
-                        var sisaHasilData = $("#sisaHasilForm").serializeArray();
-                        var rejectData = $("#rejectForm").serializeArray();
-                        var bahanData = $("#bahanForm").serializeArray();
+                        var sisaHasilData = getFormDataWithAttributes("#sisaHasilForm");
+                        var rejectData = getFormDataWithAttributes("#rejectForm");
+                        var bahanData = getFormDataWithAttributes("#bahanForm");
                         var trgtId = $('#trgt_id').val();
                         var produk = $('#produk').val();
 
@@ -542,9 +542,9 @@ Closing Mesin
                 },
                 onFinished: function(event, currentIndex) {
                     if (validateForm("#bahanHLPForm")) {
-                        var sisaHasilData = $("#sisaHasilHLPForm").serializeArray();
-                        var rejectData = $("#rejectHLPForm").serializeArray();
-                        var bahanData = $("#bahanHLPForm").serializeArray();
+                        var sisaHasilData = getFormDataWithAttributes("#sisaHasilHLPForm");
+                        var rejectData = getFormDataWithAttributes("#rejectHLPForm");
+                        var bahanData = getFormDataWithAttributes("#bahanHLPForm");
                         var trgtId = $('#trgt_id_HLP').val();
                         var produk = $('#produk_HLP').val();
 
@@ -616,9 +616,9 @@ Closing Mesin
                 },
                 onFinished: function(event, currentIndex) {
                     if (validateForm("#bahanHLPPackForm")) {
-                        var sisaHasilData = $("#sisaHasilHLPPackForm").serializeArray();
-                        var rejectData = $("#rejectHLPPackForm").serializeArray();
-                        var bahanData = $("#bahanHLPPackForm").serializeArray();
+                        var sisaHasilData = getFormDataWithAttributes("#sisaHasilHLPPackForm");
+                        var rejectData = getFormDataWithAttributes("#rejectHLPPackForm");
+                        var bahanData = getFormDataWithAttributes("#bahanHLPPackForm");
                         var trgtId = $('#trgt_id_HLP').val();
                         var produk = $('#produk_HLP').val();
 
@@ -688,6 +688,27 @@ Closing Mesin
                 }
 
                 return isValid; // Allow step change if valid
+            }
+
+            function getFormDataWithAttributes(formSelector) {
+                var formData = [];
+
+                // Mengambil semua input dari form yang dipilih berdasarkan formSelector
+                $(formSelector).find('input, select, textarea').each(function() {
+                    var input = $(this);  // jQuery objek dari elemen input
+
+                    // Membuat objek data untuk setiap input, termasuk atribut kustom
+                    var data = {
+                        name: input.attr('name'),
+                        value: input.val(),
+                        barang: input.data('barang')  // Mengambil atribut data-custom, misal
+                    };
+
+                    // Tambahkan objek data ke array formData
+                    formData.push(data);
+                });
+
+                return formData;
             }
         });
 
@@ -783,9 +804,9 @@ Closing Mesin
                                                 <h5 class="card-title">Batangan</h5>
                                                 <?php
                                                 $fields = [
-                                                    ["label" => "TRAY", "placeholder" => "Enter TRAY", "name" => "TRAY", "satuan" => "TRAY"],
-                                                    ["label" => "Batangan", "placeholder" => "Enter Batangan", "name" => "BTG", "satuan" => "BTG"],
-                                                    ["label" => "Batangan Reject", "placeholder" => "Enter Batangan Reject", "name" => "btg_reject", "satuan" => "BTG"],
+                                                    ["label" => "TRAY", "placeholder" => "Enter TRAY", "name" => "TRAY", "satuan" => "TRAY", "brg" => "batangan"],
+                                                    ["label" => "Batangan", "placeholder" => "Enter Batangan", "name" => "BTG", "satuan" => "BTG", "brg" => "batangan"],
+                                                    ["label" => "Batangan Reject", "placeholder" => "Enter Batangan Reject", "name" => "btg_reject", "satuan" => "BTG", "brg" => "batangan"],
                                                 ];
 
                                                 foreach ($fields as $index => $field) {
@@ -794,7 +815,7 @@ Closing Mesin
                                                                 <label for="input-' . $index . '">' . $field['label'] . '</label>
                                                                 <div class="input-group">
                                                                     <div class="col-xl-9">
-                                                                        <input type="text" class="form-control number" value="0" name="' . $field['name'] .'" id="input-' . $index . '" placeholder="' . $field['placeholder'] . '" pattern="^\d+(\.\d+)?$" inputmode="numeric" required>
+                                                                        <input type="text" class="form-control number" data-barang="' . $field['brg'] . '" value="0" name="' . $field['name'] .'" id="input-' . $index . '" placeholder="' . $field['placeholder'] . '" pattern="^\d+(\.\d+)?$" inputmode="numeric" required>
                                                                     </div>
                                                                     <label class="col-md-2 col-form-label fw-bolder ms-2">' . $field['satuan'] . '</label>
                                                                     <span class="converted-value"></span>
@@ -813,11 +834,11 @@ Closing Mesin
                                             <div class="row">
                                                 <?php
                                                 $fields = [
-                                                    ["label" => "Debu", "placeholder" => "Enter Debu", "name" => "debu", "satuan" => "KG"],
-                                                    ["label" => "Sapon", "placeholder" => "Enter Sapon", "name" => "sapon", "satuan" => "KG"],
-                                                    ["label" => "CP Reject", "placeholder" => "Enter CP Reject", "name" => "cp", "satuan" => "KG"],
-                                                    ["label" => "Filter Reject", "placeholder" => "Enter Filter Reject", "name" => "filter", "satuan" => "KG"],
-                                                    ["label" => "CTP Reject", "placeholder" => "Enter CTP Reject", "name" => "ctp", "satuan" => "KG"],
+                                                    ["label" => "Debu", "placeholder" => "Enter Debu", "name" => "debu", "satuan" => "KG", "brg" => "debu"],
+                                                    ["label" => "Sapon", "placeholder" => "Enter Sapon", "name" => "sapon", "satuan" => "KG", "brg" => "sapon"],
+                                                    ["label" => "CP Reject", "placeholder" => "Enter CP Reject", "name" => "cp", "satuan" => "KG", "brg" => "cp"],
+                                                    ["label" => "Filter Reject", "placeholder" => "Enter Filter Reject", "name" => "filter", "satuan" => "KG", "brg" => "filter"],
+                                                    ["label" => "CTP Reject", "placeholder" => "Enter CTP Reject", "name" => "ctp", "satuan" => "KG", "brg" => "ctp"],
                                                 ];
 
                                                 foreach ($fields as $index => $field) {
@@ -826,7 +847,7 @@ Closing Mesin
                                                                 <label for="rejectInput-' . $index . '">' . $field['label'] . '</label>
                                                                 <div class="input-group">
                                                                     <div class="col-xl-9">
-                                                                        <input type="text" class="form-control number" value="0" name="' . $field['name'] .'" id="rejectInput-' . $index . '" placeholder="' . $field['placeholder'] . '" pattern="^\d+(\.\d+)?$" inputmode="numeric" required>
+                                                                        <input type="text" class="form-control number" value="0" data-barang="' . $field['brg'] . '" name="' . $field['name'] .'" id="rejectInput-' . $index . '" placeholder="' . $field['placeholder'] . '" pattern="^\d+(\.\d+)?$" inputmode="numeric" required>
                                                                     </div>
                                                                     <label class="col-md-2 col-form-label fw-bolder ms-2">' . $field['satuan'] . '</label>
                                                                     <span class="converted-value"></span>
@@ -845,13 +866,13 @@ Closing Mesin
                                             <div class="row">
                                                 <?php
                                                 $fields = [
-                                                    ["label" => "TSG", "placeholder" => "Enter TSG", "name" => "tsg", "satuan" => "KG"],
-                                                    ["label" => "CP", "placeholder" => "Enter CP", "name" => "cp", "satuan" => "ROLL"],
-                                                    ["label" => "CP KG", "placeholder" => "Enter CP", "name" => "cp_kg", "satuan" => "KG"],
-                                                    ["label" => "Filter", "placeholder" => "Enter Filter", "name" => "filter", "satuan" => "BTG"],
-                                                    ["label" => "Filter KG", "placeholder" => "Enter Filter", "name" => "filter_kg", "satuan" => "KG"],
-                                                    ["label" => "CTP", "placeholder" => "Enter CTP", "name" => "ctp", "satuan" => "ROLL"],
-                                                    ["label" => "CTP KG", "placeholder" => "Enter CTP", "name" => "ctp_kg", "satuan" => "KG"],
+                                                    ["label" => "TSG", "placeholder" => "Enter TSG", "name" => "tsg", "satuan" => "KG", "brg" => "tsg"],
+                                                    ["label" => "CP", "placeholder" => "Enter CP", "name" => "cp", "satuan" => "ROLL", "brg" => "cp"],
+                                                    ["label" => "CP KG", "placeholder" => "Enter CP", "name" => "cp_kg", "satuan" => "KG", "brg" => "cp"],
+                                                    ["label" => "Filter", "placeholder" => "Enter Filter", "name" => "filter", "satuan" => "BTG", "brg" => "filter"],
+                                                    ["label" => "Filter KG", "placeholder" => "Enter Filter", "name" => "filter_kg", "satuan" => "KG", "brg" => "filter"],
+                                                    ["label" => "CTP", "placeholder" => "Enter CTP", "name" => "ctp", "satuan" => "ROLL", "brg" => "ctp"],
+                                                    ["label" => "CTP KG", "placeholder" => "Enter CTP", "name" => "ctp_kg", "satuan" => "KG", "brg" => "ctp"],
                                                 ];
 
                                                 foreach ($fields as $index => $field) {
@@ -860,7 +881,7 @@ Closing Mesin
                                                                 <label for="bahanInput-' . $index . '">' . $field['label'] . '</label>
                                                                 <div class="input-group">
                                                                     <div class="col-xl-9">
-                                                                        <input type="text" class="form-control number" value="0" name="' . $field['name'] .'" id="bahanInput-' . $index . '" placeholder="' . $field['placeholder'] . '" pattern="^\d+(\.\d+)?$" inputmode="numeric" required>
+                                                                        <input type="text" class="form-control number" value="0" data-barang="' . $field['brg'] . '" name="' . $field['name'] .'" id="bahanInput-' . $index . '" placeholder="' . $field['placeholder'] . '" pattern="^\d+(\.\d+)?$" inputmode="numeric" required>
                                                                     </div>
                                                                     <label class="col-md-2 col-form-label fw-bolder ms-2">' . $field['satuan'] . '</label>
                                                                     <span class="converted-value"></span>
@@ -957,12 +978,12 @@ Closing Mesin
                                         <form id="sisaHasilHLPForm">
                                             <?php
                                                 $fields = [
-                                                    ["label" => "Karton", "placeholder" => "Enter Karton", "name" => "karton", 'satuan' => 'Karton'],
-                                                    ["label" => "Ball", "placeholder" => "Enter Ball", "name" => "ball", 'satuan' => 'Ball'],
-                                                    ["label" => "Slop", "placeholder" => "Enter Slop", "name" => "slop", 'satuan' => 'Slop'],
-                                                    ["label" => "Pack OPP", "placeholder" => "Enter Pack OPP", "name" => "opp_pack", 'satuan' => 'Pack'],
-                                                    ["label" => "NPC", "placeholder" => "Enter NPC", "name" => "npc", 'satuan' => 'Pack'],
-                                                    ["label" => "Pack Reject", "placeholder" => "Enter Pack Reject", "name" => "pack_reject", 'satuan' => 'Pack'],
+                                                    ["label" => "Karton", "placeholder" => "Enter Karton", "name" => "karton", 'satuan' => 'Karton', 'brg' => 'karton'],
+                                                    ["label" => "Ball", "placeholder" => "Enter Ball", "name" => "ball", 'satuan' => 'Ball', 'brg' => 'ball'],
+                                                    ["label" => "Slop", "placeholder" => "Enter Slop", "name" => "slop", 'satuan' => 'Slop', 'brg' => 'slop'],
+                                                    ["label" => "Pack OPP", "placeholder" => "Enter Pack OPP", "name" => "opp_pack", 'satuan' => 'Pack', 'brg' => 'opp pack'],
+                                                    ["label" => "NPC", "placeholder" => "Enter NPC", "name" => "npc", 'satuan' => 'Pack', 'brg' => 'npc'],
+                                                    ["label" => "Pack Reject", "placeholder" => "Enter Pack Reject", "name" => "pack_reject", 'satuan' => 'Pack', 'brg' => 'pack'],
                                                 ];
 
                                                 echo '<div class="row">';
@@ -977,7 +998,7 @@ Closing Mesin
                                                                 <label for="input-' . $index . '">' . $field['label'] . '</label>
                                                                 <div class="input-group">
                                                                     <div class="col-xl-9">
-                                                                        <input type="text" class="form-control number" value="0" name="' . $field['name'] .'" id="input-' . $index . '" placeholder="' . $field['placeholder'] . '" pattern="^\d+(\.\d+)?$" inputmode="numeric" required>
+                                                                        <input type="text" class="form-control number" data-barang="' . $field['brg'] . '" value="0" name="' . $field['name'] .'" id="input-' . $index . '" placeholder="' . $field['placeholder'] . '" pattern="^\d+(\.\d+)?$" inputmode="numeric" required>
                                                                     </div>
                                                                 <label class="col-md-2 col-form-label fw-bolder ms-2">' . $field['satuan'] . '</label>
                                                             </div>
@@ -995,17 +1016,17 @@ Closing Mesin
                                         <form id="rejectHLPForm">
                                             <?php
                                                 $fields = [
-                                                    ["label" => "Foil", "placeholder" => "Enter Foil", "name" => "foil", 'satuan' => 'KG'],
-                                                    ["label" => "Inner", "placeholder" => "Enter Inner", "name" => "inner", 'satuan' => 'KG'],
-                                                    ["label" => "Etiket", "placeholder" => "Enter Etiket", "name" => "etiket", 'satuan' => 'PCS'],
-                                                    ["label" => "Pita Cukai", "placeholder" => "Enter Pita Cukai", "name" => "pc", 'satuan' => 'PCS'],
-                                                    ["label" => "OPP Pack & Teartape", "placeholder" => "Enter OPP Pack", "name" => "opp_pack_teartape", 'satuan' => 'KG'],
-                                                    ["label" => "OPP Slop", "placeholder" => "Enter OPP Slop", "name" => "opp_slop", 'satuan' => 'KG'],
-                                                    ["label" => "Barcode Slop", "placeholder" => "Enter Segel Slop", "name" => "barcode_slop", 'satuan' => 'PCS'],
-                                                    ["label" => "Kertas Ball", "placeholder" => "Enter Kertas Ball", "name" => "kertas_ball", 'satuan' => 'PCS'],
-                                                    ["label" => "Cap Ball", "placeholder" => "Enter Segel Ball", "name" => "cap_ball", 'satuan' => 'PCS'],
-                                                    ["label" => "Karton", "placeholder" => "Enter Karton", "name" => "karton", 'satuan' => 'PCS'],
-                                                    ["label" => "Batangan", "placeholder" => "Enter Batangan", "name" => "batangan", 'satuan' => 'KG'],
+                                                    ["label" => "Foil", "placeholder" => "Enter Foil", "name" => "foil", 'satuan' => 'KG', 'brg' => 'foil'],
+                                                    ["label" => "Inner", "placeholder" => "Enter Inner", "name" => "inner", 'satuan' => 'KG', 'brg' => 'inner'],
+                                                    ["label" => "Etiket", "placeholder" => "Enter Etiket", "name" => "etiket", 'satuan' => 'PCS', 'brg' => 'etiket'],
+                                                    ["label" => "Pita Cukai", "placeholder" => "Enter Pita Cukai", "name" => "pc", 'satuan' => 'PCS', 'brg' => 'pc'],
+                                                    ["label" => "OPP Pack & Teartape", "placeholder" => "Enter OPP Pack", "name" => "opp_pack_teartape", 'satuan' => 'KG', 'brg' => 'opp pack'],
+                                                    ["label" => "OPP Slop", "placeholder" => "Enter OPP Slop", "name" => "opp_slop", 'satuan' => 'KG', 'brg' => 'opp slop'],
+                                                    ["label" => "Barcode Slop", "placeholder" => "Enter Segel Slop", "name" => "barcode_slop", 'satuan' => 'PCS', 'brg' => 'barcode slop'],
+                                                    ["label" => "Kertas Ball", "placeholder" => "Enter Kertas Ball", "name" => "kertas_ball", 'satuan' => 'PCS', 'brg' => 'kertas ball'],
+                                                    ["label" => "Cap Ball", "placeholder" => "Enter Segel Ball", "name" => "cap_ball", 'satuan' => 'PCS', 'brg' => 'cap ball'],
+                                                    ["label" => "Karton", "placeholder" => "Enter Karton", "name" => "karton", 'satuan' => 'PCS', 'brg' => 'karton'],
+                                                    ["label" => "Batangan", "placeholder" => "Enter Batangan", "name" => "batangan", 'satuan' => 'KG', 'brg' => 'batangan'],
                                                 ];
 
                                                 echo '<div class="row">';
@@ -1020,7 +1041,7 @@ Closing Mesin
                                                                 <label for="input-' . $index . '">' . $field['label'] . ' Reject</label>
                                                                 <div class="input-group">
                                                                     <div class="col-xl-9">
-                                                                        <input type="text" class="form-control number" value="0" name="' . $field['name'] .'" id="input-' . $index . '" placeholder="' . $field['placeholder'] . '" pattern="^\d+(\.\d+)?$" inputmode="numeric" required>
+                                                                        <input type="text" class="form-control number" data-barang="' . $field['brg'] . '" value="0" name="' . $field['name'] .'" id="input-' . $index . '" placeholder="' . $field['placeholder'] . '" pattern="^\d+(\.\d+)?$" inputmode="numeric" required>
                                                                     </div>
                                                                 <label class="col-md-2 col-form-label fw-bolder ms-2">' . $field['satuan'] . '</label>
                                                             </div>
@@ -1038,30 +1059,30 @@ Closing Mesin
                                             <form id="bahanHLPForm">
                                                 <?php
                                                 $fields = [
-                                                    ["label" => "Foil", "placeholder" => "Enter Foil", "name" => "foil", 'satuan' => 'ROLL'],
-                                                    ["label" => "Foil", "placeholder" => "Enter Foil", "name" => "foil_kg", 'satuan' => 'KG'],
-                                                    ["label" => "Inner", "placeholder" => "Enter Inner", "name" => "inner", 'satuan' => 'ROLL'],
-                                                    ["label" => "Inner", "placeholder" => "Enter Inner", "name" => "inner_kg", 'satuan' => 'KG'],
-                                                    ["label" => "Etiket", "placeholder" => "Enter Etiket", "name" => "etiket", 'satuan' => 'KARTON'],
-                                                    ["label" => "Etiket", "placeholder" => "Enter Etiket", "name" => "etiket_kg", 'satuan' => 'BANDEL'],
-                                                    ["label" => "Pita Cukai", "placeholder" => "Enter Pita Cukai", "name" => "pc", 'satuan' => 'PCS'],
-                                                    ["label" => "Pita Cukai", "placeholder" => "Enter Pita Cukai", "name" => "pc_kg", 'satuan' => 'BANDEL'],
-                                                    ["label" => "OPP Pack", "placeholder" => "Enter OPP Pack", "name" => "opp_pack", 'satuan' => 'ROLL'],
-                                                    ["label" => "OPP Pack", "placeholder" => "Enter OPP Pack", "name" => "opp_pack_kg", 'satuan' => 'KG'],
-                                                    ["label" => "Teartape", "placeholder" => "Enter Teartape", "name" => "teartape", 'satuan' => 'ROLL'],
-                                                    ["label" => "Teartape", "placeholder" => "Enter Teartape", "name" => "teartape_kg", 'satuan' => 'KG'],
-                                                    ["label" => "OPP Slop", "placeholder" => "Enter OPP Slop", "name" => "opp_slop", 'satuan' => 'ROLL'],
-                                                    ["label" => "OPP Slop", "placeholder" => "Enter OPP Slop", "name" => "opp_slop_kg", 'satuan' => 'KG'],
-                                                    ["label" => "Barcode Slop", "placeholder" => "Enter Segel Slop", "name" => "barcode_slop", 'satuan' => 'PCS'],
-                                                    ["label" => "Barcode Slop", "placeholder" => "Enter Segel Slop", "name" => "barcode_slop", 'satuan' => 'BANDEL'],
-                                                    ["label" => "Kertas Ball", "placeholder" => "Enter Kertas Ball", "name" => "kertas_ball", 'satuan' => 'RIM'],
-                                                    ["label" => "Kertas Ball", "placeholder" => "Enter Kertas Ball", "name" => "kertas_ball_kg", 'satuan' => 'LBR'],
-                                                    ["label" => "Cap Ball", "placeholder" => "Enter Segel Ball", "name" => "cap_ball", 'satuan' => 'BANDEL'],
-                                                    ["label" => "Cap Ball", "placeholder" => "Enter Segel Ball", "name" => "cap_ball_kg", 'satuan' => 'PCS'],
-                                                    ["label" => "Karton", "placeholder" => "Enter Karton", "name" => "karton", 'satuan' => 'RIM'],
-                                                    ["label" => "Karton", "placeholder" => "Enter Karton", "name" => "karton_kg", 'satuan' => 'PCS'],
-                                                    ["label" => "Batangan", "placeholder" => "Enter Batangan", "name" => "batangan", 'satuan' => 'TRAY'],
-                                                    ["label" => "Batangan", "placeholder" => "Enter Batangan", "name" => "batangan_kg", 'satuan' => 'BTG'],
+                                                    ["label" => "Foil", "placeholder" => "Enter Foil", "name" => "foil", 'satuan' => 'ROLL', 'brg' => 'foil'],
+                                                    ["label" => "Foil", "placeholder" => "Enter Foil", "name" => "foil_kg", 'satuan' => 'KG', 'brg' => 'foil'],
+                                                    ["label" => "Inner", "placeholder" => "Enter Inner", "name" => "inner", 'satuan' => 'ROLL', 'brg' => 'inner'],
+                                                    ["label" => "Inner", "placeholder" => "Enter Inner", "name" => "inner_kg", 'satuan' => 'KG', 'brg' => 'inner'],
+                                                    ["label" => "Etiket", "placeholder" => "Enter Etiket", "name" => "etiket", 'satuan' => 'KARTON', 'brg' => 'etiket'],
+                                                    ["label" => "Etiket", "placeholder" => "Enter Etiket", "name" => "etiket_kg", 'satuan' => 'BANDEL', 'brg' => 'etiket'],
+                                                    ["label" => "Pita Cukai", "placeholder" => "Enter Pita Cukai", "name" => "pc", 'satuan' => 'PCS', 'brg' => 'pc'],
+                                                    ["label" => "Pita Cukai", "placeholder" => "Enter Pita Cukai", "name" => "pc_kg", 'satuan' => 'BANDEL', 'brg' => 'pc'],
+                                                    ["label" => "OPP Pack", "placeholder" => "Enter OPP Pack", "name" => "opp_pack", 'satuan' => 'ROLL', 'brg' => 'opp pack'],
+                                                    ["label" => "OPP Pack", "placeholder" => "Enter OPP Pack", "name" => "opp_pack_kg", 'satuan' => 'KG', 'brg' => 'opp pack'],
+                                                    ["label" => "Teartape", "placeholder" => "Enter Teartape", "name" => "teartape", 'satuan' => 'ROLL', 'brg' => 'teartape'],
+                                                    ["label" => "Teartape", "placeholder" => "Enter Teartape", "name" => "teartape_kg", 'satuan' => 'KG', 'brg' => 'teartape'],
+                                                    ["label" => "OPP Slop", "placeholder" => "Enter OPP Slop", "name" => "opp_slop", 'satuan' => 'ROLL', 'brg' => 'opp slop'],
+                                                    ["label" => "OPP Slop", "placeholder" => "Enter OPP Slop", "name" => "opp_slop_kg", 'satuan' => 'KG', 'brg' => 'opp slop'],
+                                                    ["label" => "Barcode Slop", "placeholder" => "Enter Segel Slop", "name" => "barcode_slop", 'satuan' => 'PCS', 'brg' => 'barcode slop'],
+                                                    ["label" => "Barcode Slop", "placeholder" => "Enter Segel Slop", "name" => "barcode_slop_kg", 'satuan' => 'BANDEL', 'brg' => 'barcode slop'],
+                                                    ["label" => "Kertas Ball", "placeholder" => "Enter Kertas Ball", "name" => "kertas_ball", 'satuan' => 'RIM', 'brg' => 'kertas ball'],
+                                                    ["label" => "Kertas Ball", "placeholder" => "Enter Kertas Ball", "name" => "kertas_ball_kg", 'satuan' => 'LBR', 'brg' => 'kertas ball'],
+                                                    ["label" => "Cap Ball", "placeholder" => "Enter Segel Ball", "name" => "cap_ball", 'satuan' => 'BANDEL', 'brg' => 'cap ball'],
+                                                    ["label" => "Cap Ball", "placeholder" => "Enter Segel Ball", "name" => "cap_ball_kg", 'satuan' => 'PCS', 'brg' => 'cap ball'],
+                                                    ["label" => "Karton", "placeholder" => "Enter Karton", "name" => "karton", 'satuan' => 'RIM', 'brg' => 'karton'],
+                                                    ["label" => "Karton", "placeholder" => "Enter Karton", "name" => "karton_kg", 'satuan' => 'PCS', 'brg' => 'karton'],
+                                                    ["label" => "Batangan", "placeholder" => "Enter Batangan", "name" => "batangan", 'satuan' => 'TRAY', 'brg' => 'batangan'],
+                                                    ["label" => "Batangan", "placeholder" => "Enter Batangan", "name" => "batangan_kg", 'satuan' => 'BTG', 'brg' => 'batangan'],
                                                 ];
 
                                                 echo '<div class="row">';
@@ -1076,7 +1097,7 @@ Closing Mesin
                                                                 <label for="input-' . $index . '">' . $field['label'] . '</label>
                                                                 <div class="input-group">
                                                                     <div class="col-xl-9">
-                                                                        <input type="text" class="form-control number" value="0" name="' . $field['name'] .'" id="input-' . $index . '" placeholder="' . $field['placeholder'] . '" pattern="^\d+(\.\d+)?$" inputmode="numeric" required>
+                                                                        <input type="text" class="form-control number" data-barang="' . $field['brg'] . '" value="0" name="' . $field['name'] .'" id="input-' . $index . '" placeholder="' . $field['placeholder'] . '" pattern="^\d+(\.\d+)?$" inputmode="numeric" required>
                                                                     </div>
                                                                 <label class="col-md-2 col-form-label fw-bolder ms-2">' . $field['satuan'] . '</label>
                                                             </div>

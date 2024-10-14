@@ -22,8 +22,10 @@ class LogProdController extends Controller
                 ->join('tr_target_week as e', 'd.week_id', '=', 'e.week_id')
                 ->join('m_mesin as f', 'b.mesin_id', '=', 'f.mesin_id')
                 ->join('m_brg as g', 'e.brg_id', '=', 'g.brg_id')
-                ->select('a.logprod_id', 'a.msn_trgt_id', 'b.mesin_id', 'd.tgl', 'a.pic', 'a.lost_time')
-                ->selectRaw('CONCAT_WS(" - ",a.waktu_mulai,a.waktu_selesai) AS waktu, f.nama as mesin, g.nm_brg as produksi');
+                ->select('a.logprod_id', 'a.msn_trgt_id', 'b.mesin_id', 'd.tgl', 'a.pic', 'a.lost_time', 'a.lost_time_text')
+                ->selectRaw('CONCAT_WS(" - ",a.waktu_mulai,a.waktu_selesai) AS waktu, f.nama as mesin, g.nm_brg as produksi')
+                ->orderBy('mesin_id', 'desc')
+                ->orderBy('tgl', 'desc');
 
             if ($request->has('tgl_start') && $request->has('tgl_end') && $request->tgl_start != '' && $request->tgl_end != '') {
                 $tgl_start = Carbon::parse($request->tgl_start);
@@ -85,7 +87,7 @@ class LogProdController extends Controller
 
             // Insert setiap item
             foreach ($request->items as $items) {
-                DB::table('tr_log_prod')->insert([
+                LogProd::create([
                     'logprod_id' => $logprod_id,
                     'msn_trgt_id' => $data['msn_trgt_id'],
                     'tgl' => date('Y-m-d', strtotime($data['tgl'])),

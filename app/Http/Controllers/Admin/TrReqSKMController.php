@@ -43,10 +43,10 @@ class TrReqSKMController extends Controller
             return DataTables::of($permintaans)
                 ->addColumn('action', function ($object) use ($path) {
                     $no = str_replace('/', '-', $object->no_reqskm);
-                    $html = '<a href="'.route($path.'edit', ['no_reqskm' => $no]).'" class="btn btn-success waves-effect waves-light mx-1">'
-                        .' <i class="bx bx-edit align-middle me-2 font-size-18"></i> Edit</a>';
+                    $html = '<a href="' . route($path . 'edit', ['no_reqskm' => $no]) . '" class="btn btn-success waves-effect waves-light mx-1">'
+                        . ' <i class="bx bx-edit align-middle me-2 font-size-18"></i> Edit</a>';
                     $html .= '<button class="btn btn-secondary waves-effect waves-light btn-detail me-2" data-bs-toggle="modal" data-bs-target="#detailModal">'
-                        .'<i class="bx bx-detail font-size-18 align-middle me-2"></i>Detail</button>';
+                        . '<i class="bx bx-detail font-size-18 align-middle me-2"></i>Detail</button>';
 
                     return $html;
                 })
@@ -63,7 +63,7 @@ class TrReqSKMController extends Controller
     public function create(Request $request)
     {
         $user = $this->userAuth();
-        $no_reqskm = 'FPB/SKM'.'/'.date('y/m/'.str_pad(TrReqSKM::count() + 1, 3, '0', STR_PAD_LEFT));
+        $no_reqskm = 'FPB/SKM' . '/' . date('y/m/' . str_pad(TrReqSKM::count() + 1, 3, '0', STR_PAD_LEFT));
         $gudang_id = Gudang::where('gudang_id', 'GU001')->value('gudang_id');
 
         if ($request->ajax()) {
@@ -71,12 +71,12 @@ class TrReqSKMController extends Controller
 
             if ($type == 'barangs') {
                 $barangs = Barang::where('status', 0)
-                    ->where('brg_id', 'LIKE', 'BPR%')
+                    ->where('brg_id', 'LIKE', 'BBI%')
+                    ->orwhere('brg_id', 'LIKE', 'BPR%')
                     ->orderBy('brg_id', 'asc')
                     ->get();
 
                 return DataTables::of($barangs)->make(true);
-
             } elseif ($type == 'speks') {
                 $speks = DB::table('m_brg_spek as a')
                     ->join('m_brg as b', 'a.brg_id', '=', 'b.brg_id')
@@ -89,7 +89,7 @@ class TrReqSKMController extends Controller
             }
         }
 
-        return view('pages.permintaan-skm.create', compact('user','no_reqskm', 'gudang_id'));
+        return view('pages.permintaan-skm.create', compact('user', 'no_reqskm', 'gudang_id'));
     }
 
     /**
@@ -163,14 +163,12 @@ class TrReqSKMController extends Controller
                     ->get();
 
                 return DataTables::of($details)->make(true);
-
             } elseif ($type == 'barangs') {
                 $barangs = Barang::where('status', 0)
                     ->orderBy('brg_id', 'asc')
                     ->get();
 
                 return DataTables::of($barangs)->make(true);
-
             }
         }
 
@@ -197,7 +195,7 @@ class TrReqSKMController extends Controller
                         'qty_beli' => $item['qty_beli'],
                         'qty_std' => $item['qty_std'],
                     ]);
-                    $responseMessage = 'Data '.$nama.' berhasil diubah. Menjadi Qty : '.$item['qty_beli'];
+                    $responseMessage = 'Data ' . $nama . ' berhasil diubah. Menjadi Qty : ' . $item['qty_beli'];
                 }
             }
         } else {
@@ -223,7 +221,7 @@ class TrReqSKMController extends Controller
             return DataTables::of($permintaans)
                 ->addColumn('action', function () {
                     return '<button class="btn btn-secondary waves-effect waves-light btn-detail me-2" data-bs-toggle="modal" data-bs-target="#detailModal">'
-                        .'<i class="bx bx-detail font-size-18 align-middle me-2"></i>Detail</button>';
+                        . '<i class="bx bx-detail font-size-18 align-middle me-2"></i>Detail</button>';
                 })
                 ->rawColumns(['action'])
                 ->make(true);
@@ -260,11 +258,11 @@ class TrReqSKMController extends Controller
                 ->addColumn('action', function ($object) use ($path) {
                     $no = str_replace('/', '-', $object->no_krmskm);
                     if (is_null($object->tgl_trm)) {
-                        return '<a href="'.route($path.'create', ['no_krmskm' => $no]).'" class="btn btn-info waves-effect waves-light mx-1">'
-                            .'<i class="bx bx-transfer-alt align-middle me-2 font-size-18"></i> Proses</a>';
+                        return '<a href="' . route($path . 'create', ['no_krmskm' => $no]) . '" class="btn btn-info waves-effect waves-light mx-1">'
+                            . '<i class="bx bx-transfer-alt align-middle me-2 font-size-18"></i> Proses</a>';
                     } else {
                         $detailButton = '<button class="btn btn-secondary waves-effect waves-light btn-detail me-2" data-bs-toggle="modal" data-bs-target="#detailModal">'
-                            .'<i class="bx bx-detail font-size-18 align-middle me-2"></i> Detail</button>';
+                            . '<i class="bx bx-detail font-size-18 align-middle me-2"></i> Detail</button>';
 
                         return $detailButton;
                     }
@@ -305,7 +303,7 @@ class TrReqSKMController extends Controller
             return DataTables::of($barang_krms)
                 ->addColumn('action', function ($object) {
                     return '<div class="d-flex form-check font-size-18">
-                        <input type="checkbox" class="form-check-input check-barang" value="'.$object->brg_id.'"></div>';
+                        <input type="checkbox" class="form-check-input check-barang" value="' . $object->brg_id . '"></div>';
                 })
                 ->rawColumns(['action'])
                 ->make(true);
@@ -347,7 +345,7 @@ class TrReqSKMController extends Controller
             $stok_id = "{$gudang_id}/{$barangId}/{$id}";
             $masuk = $qty;
             $gudangs = Gudang::where('gudang_id', $gudang_id)->value('nama');
-            $ket = 'Penerimaan barang dari '.$gudangs;
+            $ket = 'Penerimaan barang dari ' . $gudangs;
 
             TrStok::create([
                 'stok_id' => $stok_id,
@@ -404,7 +402,7 @@ class TrReqSKMController extends Controller
             return DataTables::of($penerimaans)
                 ->addColumn('action', function () {
                     return '<button class="btn btn-secondary waves-effect waves-light btn-detail me-2" data-bs-toggle="modal" data-bs-target="#detailModal">'
-                        .'<i class="bx bx-detail font-size-18 align-middle me-2"></i>Detail</button>';
+                        . '<i class="bx bx-detail font-size-18 align-middle me-2"></i>Detail</button>';
                 })
                 ->rawColumns(['action'])
                 ->make(true);

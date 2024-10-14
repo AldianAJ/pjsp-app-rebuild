@@ -55,6 +55,9 @@ Log Produksi
                     data: "waktu"
                 },
                 {
+                    data: "lost_time_text",
+                },
+                {
                     data: "pic"
                 },
                 {
@@ -233,6 +236,7 @@ Log Produksi
                                 <th>Tanggal</th>
                                 <th>Mesin</th>
                                 <th>Waktu</th>
+                                <th>Loss Time</th>
                                 <th>PIC</th>
                                 <th>Action</th>
                             </tr>

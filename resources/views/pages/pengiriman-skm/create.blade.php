@@ -49,7 +49,7 @@ Tambah Pengiriman ke Mesin
                         },
                         {
                             data: null,
-                            render: (data, type, row) => `<button type="button" class="btn btn-primary font-size-14 waves-effect waves-light" onclick="showQtyModal('${row.brg_id}', '${row.nm_brg}', '${row.satuan1}', '${row.satuan2}', '${row.konversi1}', '${row.spek_id}', '${row.spek}')">
+                            render: (data, type, row) => `<button type="button" class="btn btn-primary font-size-14 waves-effect waves-light" onclick="showQtyModal('${row.brg_id}', '${row.nm_brg}', '${row.satuan1}', '${row.satuan2}', '${row.konversi1}', '${row.satuan3}', '${row.konversi2}', '${row.spek_id}', '${row.spek}')">
                                 Pilih
                                 </button>`
                         }
@@ -68,15 +68,18 @@ Tambah Pengiriman ke Mesin
                 loadOptions();
             });
 
-            window.showQtyModal = function(brg_id, nm_brg, satuan1, satuan2, konversi1, spek_id, spek) {
+            window.showQtyModal = function(brg_id, nm_brg, satuan1, satuan2, konversi1, satuan3, konversi2, spek_id, spek) {
                 const modal = document.getElementById('qtyModal');
                 const msn_trgt_id = document.getElementById('msn_trgt_id').value
                 document.getElementById('modal-brg-id').value = brg_id;
                 document.getElementById('modal-nm-brg').value = nm_brg;
                 document.getElementById('modal-qty-beli').value = '';
                 document.getElementById('modal-satuan1').innerText = satuan1;
+                document.getElementById('modal-qty-kecil').value = '';
+                document.getElementById('modal-satuan3').innerText = satuan3;
                 document.getElementById('modal-qty-std').value = '';
                 document.getElementById('modal-konversi1').value = konversi1;
+                document.getElementById('modal-konversi2').value = konversi2;
                 document.getElementById('modal-satuan2').innerText = satuan2;
                 document.getElementById('modal-ket').value = msn_trgt_id;
                 // document.getElementById('modal-ket').value = spek;
@@ -96,17 +99,32 @@ Tambah Pengiriman ke Mesin
                 decimalCharacter: ',',
                 digitGroupSeparator: '.'
             });
+            new AutoNumeric('#modal-qty-kecil', {
+                decimalCharacter: ',',
+                digitGroupSeparator: '.'
+            });
             new AutoNumeric('#modal-qty-std', {
                 decimalCharacter: ',',
                 digitGroupSeparator: '.'
             });
 
+            var qtyStd1 = 0;
+            var qtyStd2 = 0;
             $('#modal-qty-beli').on('keyup', function() {
                 const qtyBeli = parseFloat(AutoNumeric.getNumericString(this)) || 0;
                 const konversi1 = parseFloat($('#modal-konversi1').val());
-                const qtyStd = qtyBeli * konversi1;
+                qtyStd1 = qtyBeli * konversi1;
 
-                AutoNumeric.set('#modal-qty-std', qtyStd);
+                AutoNumeric.set('#modal-qty-std', qtyStd1+qtyStd2);
+            });
+
+            $('#modal-qty-kecil').on('keyup', function() {
+                const qtyKecil = parseFloat(AutoNumeric.getNumericString(this)) || 0;
+                const konversi1 = parseFloat($('#modal-konversi1').val());
+                const konversi2 = parseFloat($('#modal-konversi2').val());
+                qtyStd2 = qtyKecil / konversi2 * konversi1;
+
+                AutoNumeric.set('#modal-qty-std', qtyStd1+qtyStd2);
             });
 
             $('#modal-qty-std').on('keyup', function() {
@@ -126,6 +144,10 @@ Tambah Pengiriman ke Mesin
                     'modal-qty-beli'))) || 0;
                 const satuan1 = document.getElementById('modal-satuan1').innerText;
                 const konversi1 = parseFloat(document.getElementById('modal-konversi1').value) || 0;
+                const qty_kecil = parseFloat(AutoNumeric.getNumericString(document.getElementById(
+                    'modal-qty-kecil'))) || 0;
+                const satuan3 = document.getElementById('modal-satuan3').innerText;
+                const konversi2 = parseFloat(document.getElementById('modal-konversi2').value) || 0;
                 const qty_std = parseFloat(AutoNumeric.getNumericString(document.getElementById(
                     'modal-qty-std'))) || 0;
                 const satuan2 = document.getElementById('modal-satuan2').innerText;
@@ -146,6 +168,8 @@ Tambah Pengiriman ke Mesin
                     nm_brg,
                     qty_beli,
                     satuan1,
+                    qty_kecil,
+                    satuan3,
                     qty_std,
                     satuan2,
                     ket,
@@ -154,6 +178,7 @@ Tambah Pengiriman ke Mesin
                 updateItems();
 
                 AutoNumeric.set('#modal-qty-beli', 0);
+                AutoNumeric.set('#modal-qty-kecil', 0);
                 AutoNumeric.set('#modal-qty-std', 0);
             }
 
@@ -174,6 +199,8 @@ Tambah Pengiriman ke Mesin
                 <td>${item.ket}</td>
                 <td>${item.qty_beli}</td>
                 <td>${item.satuan1}</td>
+                <td>${item.qty_kecil}</td>
+                <td>${item.satuan3}</td>
                 <td>
                     <button class="btn btn-danger waves-effect waves-light" onclick="removeItem(${index})">
                         <i class="bx bxs-trash align-middle font-size-14"></i>
@@ -186,6 +213,8 @@ Tambah Pengiriman ke Mesin
             <input type="hidden" name="items[${index}][brg_id]" value="${item.brg_id}">
             <input type="hidden" name="items[${index}][qty_beli]" value="${item.qty_beli}">
             <input type="hidden" name="items[${index}][satuan_beli]" value="${item.satuan1}">
+            <input type="hidden" name="items[${index}][qty_kecil]" value="${item.qty_kecil}">
+            <input type="hidden" name="items[${index}][satuan_kecil]" value="${item.satuan3}">
             <input type="hidden" name="items[${index}][qty_std]" value="${item.qty_std}">
             <input type="hidden" name="items[${index}][satuan_std]" value="${item.satuan2}">
             <input type="hidden" name="items[${index}][ket]" value="${item.ket}">
@@ -393,7 +422,16 @@ Tambah Pengiriman ke Mesin
                         <label for="modal-satuan1" class="form-label fw-bolder" id="modal-satuan1"></label>
                     </div>
                 </div>
+                <div class="mb-3">
+                    <label for="modal-qty" class="form-label">Qty Kecil</label>
+                    <div class="d-flex align-items-center">
+                        <input type="text" inputmode="numeric" class="form-control me-2" id="modal-qty-kecil" min="1"
+                            required>
+                        <label for="modal-satuan3" class="form-label fw-bolder" id="modal-satuan3"></label>
+                    </div>
+                </div>
                 <input type="hidden" id="modal-konversi1">
+                <input type="hidden" id="modal-konversi2">
                 <div class="mb-3">
                     <label for="modal-qty-std" class="form-label">Qty Konversi</label>
                     <div class="d-flex align-items-center">
@@ -429,6 +467,7 @@ Tambah Pengiriman ke Mesin
                                 <th>Nama</th>
                                 <th>Ket</th>
                                 <th>Qty</th>
+                                <th>Qty Kecil</th>
                                 <th>Satuan</th>
                                 <th>Action</th>
                             </tr>

@@ -49,6 +49,7 @@ Target Harian
                 }
             },
             processing: true,
+            bDestroy: true,
             columns: [{
                     data: "tahun"
                 },
@@ -81,6 +82,7 @@ Target Harian
                 }
             },
             processing: true,
+            bDestroy: true,
             lengthMenu: [5],
             columns: [{
                     data: null, // Use null because we will provide custom rendering
@@ -114,7 +116,7 @@ Target Harian
             ordering: false
         });
 
-        if (window.currentShiftId !== null) {
+        if (window.currentHarianId !== null) {
 
             $('#datatableShiftDetail').DataTable({
                 ajax: {
@@ -125,6 +127,7 @@ Target Harian
                     }
                 },
                 processing: true,
+                bDestroy: true,
                 lengthMenu: [5],
                 columns: [{
                         data: null, // Use null because we will provide custom rendering
@@ -164,6 +167,7 @@ Target Harian
                 }
             },
             processing: true,
+            bDestroy: true,
             lengthMenu: [5],
             columns: [{
                     data: null, // Use null because we will provide custom rendering
@@ -204,7 +208,10 @@ Target Harian
 
                 $('#week_id').val(weekId);
                 window.currentWeekId = weekId;
-                $('#modalTitle').html(`Target Harian (${name}, Jumlah: ${details} BOX)`);
+                $('#modalTitle').html(`Target Harian (${name}, Jumlah: ${details} Karton)`);
+                if ($.fn.DataTable.isDataTable('#datatable-barang')) {
+                    $('#datatable-barang').DataTable().clear();
+                }
                 $('#datatableDetail').DataTable().ajax.reload();
                 $('#hariModal').modal('show');
             } else {

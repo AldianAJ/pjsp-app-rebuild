@@ -100,7 +100,8 @@ class ClosingController extends Controller
         $request->reject;
         $request->bahan;
         $msn_trgt_id = $request->trgt_id;
-        $produk = $request->produk;
+        $produk = substr($request->produk, 0, 5);
+
 
         $closing_id = 'CL' . str_pad(Closing::count() + 1, 3, '0', STR_PAD_LEFT);
         $closing = Closing::create([
@@ -114,11 +115,14 @@ class ClosingController extends Controller
             $brg_id = DB::table('tmp_produk_material as a')
                 ->join('m_brg_spek as b', 'b.spek_id', '=', 'a.brg_id')
                 ->join('m_brg as c', 'c.brg_id', '=', 'b.brg_id')
-                ->where('a.brg_prod_id', $produk)
+                ->where('a.brg_prod_id', 'like', '%' . $produk . '%')
                 ->where('a.tahap', 1)
+                ->where('c.nm_brg', 'like', '%' . $item['barang'] . '%')
+                ->orWhere('b.spek', 'like', '%' . $item['barang'] . '%')
                 ->select('a.brg_id')
                 ->value('a.brg_id');
 
+            // dd($brg_id, $produk);
             DetailClosing::create([
                 'closing_id' => $id,
                 'brg_id' => $brg_id,
@@ -132,10 +136,10 @@ class ClosingController extends Controller
             $brg_id = DB::table('tmp_produk_material as a')
                 ->join('m_brg_spek as b', 'b.spek_id', '=', 'a.brg_id')
                 ->join('m_brg as c', 'c.brg_id', '=', 'b.brg_id')
-                ->where('a.brg_prod_id', $produk)
+                ->where('a.brg_prod_id', 'like', '%' . $produk . '%')
                 ->where('a.tahap', 2)
-                ->where('c.nm_brg', 'like', '%' . $item['name'] . '%')
-                ->orWhere('b.spek', 'like', '%' . $item['name'] . '%')
+                ->where('c.nm_brg', 'like', '%' . $item['barang'] . '%')
+                ->orWhere('b.spek', 'like', '%' . $item['barang'] . '%')
                 ->value('a.brg_id');
 
             DetailClosing::create([
@@ -151,9 +155,10 @@ class ClosingController extends Controller
             $brg_id = DB::table('tmp_produk_material as a')
                 ->join('m_brg_spek as b', 'b.spek_id', '=', 'a.brg_id')
                 ->join('m_brg as c', 'c.brg_id', '=', 'b.brg_id')
-                ->where('a.brg_prod_id', $produk)
+                ->where('a.brg_prod_id', 'like', '%' . $produk . '%')
                 ->where('a.tahap', 3)
-                ->where('c.nm_brg', 'like', '%' . $item['name'] . '%')
+                ->where('c.nm_brg', 'like', '%' . $item['barang'] . '%')
+                ->orWhere('b.spek', 'like', '%' . $item['barang'] . '%')
                 ->value('a.brg_id');
 
             DetailClosing::create([
@@ -180,7 +185,7 @@ class ClosingController extends Controller
         $request->reject;
         $request->bahan;
         $msn_trgt_id = $request->trgt_id;
-        $produk = $request->produk;
+        $produk = substr($request->produk, 0, 5);
 
         $closing_id = 'CL' . str_pad(Closing::count() + 1, 3, '0', STR_PAD_LEFT);
         $closing = Closing::create([
@@ -195,7 +200,7 @@ class ClosingController extends Controller
             $brg_id = DB::table('tmp_produk_material as a')
                 ->join('m_brg_spek as b', 'b.spek_id', '=', 'a.brg_id')
                 ->join('m_brg as c', 'c.brg_id', '=', 'b.brg_id')
-                ->where('a.brg_prod_id', $produk)
+                ->where('a.brg_prod_id', 'like', '%' . $produk . '%')
                 ->where('a.tahap', 1)
                 ->select('a.brg_id')
                 ->value('a.brg_id');
@@ -215,9 +220,10 @@ class ClosingController extends Controller
             $brg_id = DB::table('tmp_produk_material as a')
                 ->join('m_brg_spek as b', 'b.spek_id', '=', 'a.brg_id')
                 ->join('m_brg as c', 'c.brg_id', '=', 'b.brg_id')
-                ->where('a.brg_prod_id', $produk)
+                ->where('a.brg_prod_id', 'like', '%' . $produk . '%')
                 ->where('a.tahap', 2)
-                ->where('c.nm_brg', 'like', '%' . $item['name'] . '%')
+                ->where('c.nm_brg', 'like', '%' . $item['barang'] . '%')
+                ->orWhere('b.spek', 'like', '%' . $item['barang'] . '%')
                 ->value('a.brg_id');
 
             DetailClosing::create([
@@ -235,9 +241,10 @@ class ClosingController extends Controller
             $brg_id = DB::table('tmp_produk_material as a')
                 ->join('m_brg_spek as b', 'b.spek_id', '=', 'a.brg_id')
                 ->join('m_brg as c', 'c.brg_id', '=', 'b.brg_id')
-                ->where('a.brg_prod_id', $produk)
+                ->where('a.brg_prod_id', 'like', '%' . $produk . '%')
                 ->where('a.tahap', 3)
-                ->where('c.nm_brg', 'like', '%' . $item['name'] . '%')
+                ->where('c.nm_brg', 'like', '%' . $item['barang'] . '%')
+                ->orWhere('b.spek', 'like', '%' . $item['barang'] . '%')
                 ->value('a.brg_id');
 
             DetailClosing::create([
