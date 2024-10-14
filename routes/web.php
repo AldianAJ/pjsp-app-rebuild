@@ -210,12 +210,13 @@ Route::middleware('user')->group(function () {
 
 
     Route::controller(TrTrmSupController::class)->group(function () {
-        Route::get('/penerimaan-supplier', 'index')->name('penerimaan-supplier');
         Route::get('/penerimaan-supplier/create', 'create')->name('penerimaan-supplier.create');
         Route::post('/penerimaan-supplier/store', 'store')->name('penerimaan-supplier.store');
-        Route::get('/penerimaan-supplier/edit/{no_trm}', 'edit')->name('penerimaan-supplier.edit');
-        Route::post('/penerimaan-supplier/update/{no_trm}', 'update')->name('penerimaan-supplier.update');
-        Route::get('/penerimaan-supplier/detail', 'detail')->name('penerimaan-supplier.detail');
+        Route::get('/penerimaan-supplier/history', 'indexHistory')->name('penerimaan-supplier.indexHistory');
+        Route::get('/penerimaan-supplier/history/edit/{no_trm}', 'editHistory')->name('penerimaan-supplier.editHistory');
+        Route::post('/penerimaan-supplier/history/update/{no_trm}', 'updateHistory')->name('penerimaan-supplier.updateHistory');
+        Route::get('/penerimaan-supplier/history/detail', 'detailHistory')->name('penerimaan-supplier.detailHistory');
+        Route::get('/penjualan/exportPDF/history/{no_trm}', 'exportPDF')->name('penerimaan-supplier.exportPDF');
     });
 
     Route::controller(TrSpartController::class)->group(function () {
