@@ -15,7 +15,7 @@ class BarangController extends Controller
 {
     public function userAuth()
     {
-        $user = Auth::guard('user')->user();
+        $user = Auth::guard('web')->user();
         return $user;
     }
 
@@ -145,34 +145,56 @@ class BarangController extends Controller
             $type = $request->input('type');
 
             if ($type == 'gudangs') {
-                $gudangs = Gudang::where('status', 0)->where('jenis', 2)->get();
+                $gudangs = DB::table('m_user_gdg as a')
+                    ->join('m_gudang as b', 'a.gudang_id', '=', 'b.gudang_id')
+                    ->join('m_user as c', 'a.user_id', '=', 'c.user_id')
+                    ->select('b.gudang_id', 'b.nama')
+                    ->where('c.user_id', $user->user_id)
+                    ->where('b.status', 0)
+                    ->where('c.status', 0)
+                    ->get();
+
                 return DataTables::of($gudangs)->make(true);
 
             } elseif ($type == 'barangs') {
-                $barangs = DB::table('m_brg_spek as a')
-                ->join('m_brg as b','a.brg_id','=','b.brg_id')
-                ->select('a.spek_id', 'b.brg_id', 'b.nm_brg', 'a.spek')
-                ->where('a.status', 0)
-                ->get();
+                $gudang_id = $request->input('gudang_id');
+
+                $barangs = DB::table('tr_stok as a')
+                    ->join('m_gudang as b', 'a.gudang_id', '=', 'b.gudang_id')
+                    ->join('m_brg_spek as c', 'a.spek_id', '=', 'c.spek_id')
+                    ->join('m_brg as d', 'c.brg_id', '=', 'd.brg_id')
+                    ->select('c.spek_id', 'd.brg_id', 'd.nm_brg', 'c.spek')
+                    ->where('b.gudang_id', $gudang_id)
+                    ->where('a.cek', 0)
+                    ->get();
+
                 return DataTables::of($barangs)->make(true);
 
             } elseif ($type == 'data_stoks') {
                 $gudang_id = $request->input('gudang_id');
                 $spek_id = $request->input('spek_id');
 
-                $data_stoks = DB::table('tr_stok as a')
+                $startDate = $request->input('start_date');
+                $endDate = $request->input('end_date');
+
+                $query = DB::table('tr_stok as a')
                     ->join('m_brg_spek as b', 'a.spek_id', '=', 'b.spek_id')
                     ->join('m_brg as c', 'b.brg_id', '=', 'c.brg_id')
-                    ->select('a.tgl', 'c.nm_brg','b.spek', 'a.doc_id', 'a.ket', 'a.akhir')
+                    ->select('a.tgl', 'c.nm_brg', 'b.spek', 'a.doc_id', 'a.ket', 'a.akhir')
                     ->where('a.gudang_id', $gudang_id)
-                    ->where('a.spek_id', $spek_id)
-                    ->orderBy('a.tgl', 'desc')
-                    ->get();
+                    ->where('a.spek_id', $spek_id);
+
+                if ($startDate && $endDate) {
+                    $query->whereBetween('a.tgl', [$startDate, $endDate]);
+                }
+
+                $data_stoks = $query->orderBy('a.tgl', 'desc')->get();
 
                 return DataTables::of($data_stoks)->make(true);
             }
         }
         return view('pages.stok.index', compact('user'));
     }
+
 
 }
