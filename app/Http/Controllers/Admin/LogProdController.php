@@ -64,7 +64,7 @@ class LogProdController extends Controller
                     ->join('m_brg as f', 'd.brg_id', '=', 'f.brg_id')
                     ->select('a.msn_trgt_id', 'e.nama', 'b.shift', 'c.tgl', 'f.nm_brg')
                     ->where('tgl', $date)
-                    ->where('a.status', 0)
+                    // ->where('a.status', 0)
                     ->get();
 
                 return DataTables::of($machines)->make(true);
@@ -80,16 +80,16 @@ class LogProdController extends Controller
 
         try {
             // Hitung logprod_id secara aman
-            $logprod_id = 'LBP' . str_pad(LogProd::count() + 1, 3, '0', STR_PAD_LEFT);
 
             // Mulai transaksi
             DB::beginTransaction();
 
             // Insert setiap item
             foreach ($request->items as $items) {
+                $logprod_id = 'LBP/' . date('y/m') . '/' . str_pad(LogProd::where('logprod_id', 'like', 'LBP/' . date('y/m/') . '%')->count() + 1, 3, '0', STR_PAD_LEFT);
                 LogProd::create([
                     'logprod_id' => $logprod_id,
-                    'msn_trgt_id' => $data['msn_trgt_id'],
+                    'msn_trgt_id' => $items['msn_trgt_id'],
                     'tgl' => date('Y-m-d', strtotime($data['tgl'])),
                     'trouble' => $items['trouble'],
                     'penanganan' => $items['penanganan'],

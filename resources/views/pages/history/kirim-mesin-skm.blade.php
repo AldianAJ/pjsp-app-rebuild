@@ -104,6 +104,31 @@ Pengiriman ke Mesin
     <div class="col-12">
         <div class="card">
             <div class="card-body">
+                <!-- Filter Toolbar -->
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label for="filterTahun">Tanggal:</label>
+                        <select id="filterTahun" class="form-control" style="width: 100%">
+                            <option value="">Semua</option>
+                            <option value="{{ \Carbon\Carbon::now()->format('Y') }}" selected>
+                                {{ \Carbon\Carbon::now()->format('Y') }}</option>
+                            <!-- Populate options dynamically via JavaScript -->
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="filterWeek">Minggu:</label>
+                        <select id="filterWeek" class="form-control" style="width: 100%">
+                            <option value="">Semua</option>
+                            @foreach ($mingguList as $minggu)
+                            <option value="{{ $minggu['minggu'] }}" {{ \Carbon\Carbon::now()->format('W') ==
+                                $minggu['minggu'] ? 'selected' : '' }}>
+                                {{ $minggu['minggu'] }}
+                            </option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
                 <div class="table-responsive">
                     <table id="datatable" class="table align-middle table-nowrap">
                         <thead class="table-light">

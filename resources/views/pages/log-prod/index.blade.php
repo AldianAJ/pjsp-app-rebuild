@@ -291,7 +291,7 @@ Log Produksi
                     Swal.fire({
                         toast: true,
                         position: 'bottom-right',
-                        icon: session()->has('success') ? 'success' : 'error',
+                        icon: '{{ session()->has('success') ? 'success' : 'error'}}',
                         title: '{{ session()->has('success') ? session('success') : session('error') }}',
                         showConfirmButton: false,
                         timer: 5000,

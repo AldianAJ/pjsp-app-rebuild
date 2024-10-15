@@ -93,6 +93,14 @@ Tambah Log Produksi
                 });
                 updateItems();
 
+                document.getElementById('trouble').value = '';
+                document.getElementById('penanganan').value = '';
+                document.getElementById('waktu_mulai').value = '';
+                document.getElementById('waktu_selesai').value = '';
+                document.getElementById('lost_time').value = '';
+                document.getElementById('lost_time_text').value = '';
+                document.getElementById('ket').value = '';
+
             }
 
             window.removeItem = function(index) {
@@ -428,7 +436,7 @@ Tambah Log Produksi
                     Swal.fire({
                         toast: true,
                         position: 'bottom-right',
-                        icon: session()->has('success') ? 'success' : 'error',
+                        icon: '{{ session()->has('success') ? 'success' : 'error'}}',
                         title: '{{ session()->has('success') ? session('success') : session('error') }}',
                         showConfirmButton: false,
                         timer: 5000,
