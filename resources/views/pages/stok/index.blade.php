@@ -17,7 +17,6 @@
 
         .sd-divider {
             position: relative;
-            top: 15px;
             font-weight: bold;
             color: #666;
         }
@@ -36,6 +35,23 @@
             border-color: #5a9;
             box-shadow: 0 0 5px rgba(90, 153, 0, 0.3);
         }
+
+        .selected-barang {
+            margin-left: 10px;
+        }
+
+        #gudangInput {
+            display: none;
+            font-weight: bolder;
+            font-size: 16px;
+            width: 20%;
+        }
+
+        #selectedBarangField {
+            display: none;
+            font-size: 16px;
+            width: 20%;
+        }
     </style>
 @endpush
 
@@ -45,54 +61,56 @@
     <script src="{{ asset('assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js') }}"></script>
     <script src="{{ asset('assets/libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js"></script>
     <script src="{{ asset('assets/js/pages/datatables.init.js') }}"></script>
 
     <script>
         $(document).ready(function() {
-            const $gudangIdInput = $('#gudang_id');
+            const $gudangSelect = $('#gudangSelect');
+            const $gudangInput = $('#gudangInput');
+            const $showDataBarangButton = $('#showDataBarangButton');
             const $spek_idInput = $('#spek_id');
-            $('#stokRow').hide();
+            const $selectedBarangField = $('#selectedBarangField');
+            const $startDateInput = $('#start_date');
+            const $endDateInput = $('#end_date');
+            const $stokRow = $('#stokRow');
+            const $dataBarangModal = $('#dataBarang');
 
-            $('#start_date, #end_date').on('change', function() {
-                loadStockData();
-            });
+            $stokRow.hide(); // Menyembunyikan row stok
+            $selectedBarangField.hide(); // Menyembunyikan field barang yang dipilih
 
-            $('#showDataGudangButton').on('click', function() {
-                if ($.fn.dataTable.isDataTable('#datatable-gudang')) {
-                    $('#datatable-gudang').DataTable().clear().destroy();
-                }
-                $('#datatable-gudang').DataTable({
-                    ajax: {
-                        url: "{{ route('stok') }}",
-                        data: {
-                            type: 'gudangs'
-                        }
-                    },
-                    lengthMenu: [5],
-                    columns: [{
-                            data: null,
-                            render: (data, type, row, meta) => meta.row + 1
-                        },
-                        {
-                            data: "nama"
-                        },
-                        {
-                            data: null,
-                            render: (data, type, row) =>
-                                `<button type="button" class="btn btn-primary" onclick="selectGudang('${row.gudang_id}')">Pilih</button>`
-                        }
-                    ]
-                });
+            // Menginisialisasi tampilan berdasarkan jumlah gudang
+            @if ($MultipleGudang)
+                $gudangSelect.show();
+                $gudangInput.hide();
+            @else
+                $gudangSelect.hide();
+                $gudangInput.val('{{ $gudangs->first()->gudang_id }}').show();
+            @endif
 
-                $('#dataGudang').modal('show');
-            });
+            const today = new Date();
+            const endDate = today.toISOString().split('T')[0];
+            const startDate = new Date(today.setDate(today.getDate() - 14)).toISOString().split('T')[0];
 
-            window.selectGudang = function(gudangId) {
-                $gudangIdInput.val(gudangId);
-                $('#dataGudang').modal('hide');
-                showBarangModal(gudangId);
+            $endDateInput.val(endDate);
+            $startDateInput.val(startDate);
+
+            function updateButtonState() {
+                const hasGudangId = $gudangSelect.val() || $gudangInput.val();
+                $showDataBarangButton.prop('disabled', !hasGudangId);
+                $startDateInput.prop('disabled', !hasGudangId);
+                $endDateInput.prop('disabled', !hasGudangId);
             }
+
+            // Panggil di awal untuk men-set status tombol
+            updateButtonState();
+
+            $gudangSelect.change(updateButtonState);
+            $gudangInput.on('input', updateButtonState);
+
+            $showDataBarangButton.on('click', function() {
+                let gudangId = $gudangSelect.is(':visible') ? $gudangSelect.val() : $gudangInput.val();
+                showBarangModal(gudangId);
+            });
 
             function showBarangModal(gudangId) {
                 if ($.fn.dataTable.isDataTable('#datatable-barang')) {
@@ -120,24 +138,25 @@
                         {
                             data: null,
                             render: (data, type, row) =>
-                                `<button type="button" class="btn btn-primary" onclick="selectBarang('${row.spek_id}')">Pilih</button>`
+                                `<button type="button" class="btn btn-primary" onclick="selectBarang('${row.spek_id}', '${row.nm_brg}')">Pilih</button>`
                         }
                     ]
                 });
-                $('#dataBarang').modal('show');
+                $dataBarangModal.modal('show');
             }
 
-            window.selectBarang = function(barangId) {
+            window.selectBarang = function(barangId, barangName) {
                 $spek_idInput.val(barangId);
-                $('#dataBarang').modal('hide');
+                $selectedBarangField.val(barangName).show();
+                $dataBarangModal.modal('hide');
                 loadStockData();
             }
 
             function loadStockData() {
-                let gudangId = $gudangIdInput.val();
+                let gudangId = $gudangSelect.is(':visible') ? $gudangSelect.val() : $gudangInput.val();
                 let spek_id = $spek_idInput.val();
-                let startDate = $('#start_date').val();
-                let endDate = $('#end_date').val();
+                let startDate = $startDateInput.val();
+                let endDate = $endDateInput.val();
 
                 if ($.fn.dataTable.isDataTable('#datatable')) {
                     $('#datatable').DataTable().clear().destroy();
@@ -163,9 +182,6 @@
                             render: (data) => new Date(data).toLocaleDateString('id-ID')
                         },
                         {
-                            data: "nm_brg"
-                        },
-                        {
                             data: "spek"
                         },
                         {
@@ -176,12 +192,11 @@
                         },
                         {
                             data: "akhir"
-                        },
-                    ],
-                    initComplete: function() {
-                        $('#stokRow').show();
-                    }
+                        }
+                    ]
                 });
+
+                $stokRow.show();
             }
         });
     </script>
@@ -197,45 +212,36 @@
     </div>
 
     <div class="mb-4">
-        <button type="button" class="btn btn-dark waves-effect waves-light" id="showDataGudangButton">
-            <i class="bx bx-plus-circle align-middle me-2 font-size-18"></i>Pilih Gudang
+        <select id="gudangSelect" class="form-control" style="width: 20%;">
+            <option value="">-- Pilih Gudang --</option>
+            @foreach ($gudangs as $gudang)
+                <option value="{{ $gudang->gudang_id }}">{{ $gudang->nama }}</option>
+            @endforeach
+        </select>
+        <input type="text" id="gudangInput" class="form-control" value="{{ $gudangs->first()->gudang_id ?? '' }}" />
+    </div>
+
+    <div class="mb-4 d-flex align-items-center">
+        <button type="button" class="btn btn-dark waves-effect waves-light me-2" id="showDataBarangButton" disabled>
+            <i class="bx bx-plus-circle align-middle me-2 font-size-18"></i> Tampilkan Data Barang
         </button>
+        <input type="text" id="selectedBarangField" class="form-control" placeholder="Barang yang dipilih" readonly />
+    </div>
+
+    <div class="mb-4 d-flex align-items-center">
+        <div class="me-2">
+            <input type="date" id="start_date" class="form-control" placeholder="Pilih Tanggal Awal">
+        </div>
+        <div class="d-flex align-items-center">
+            <span class="me-2 sd-divider">s/d</span>
+        </div>
+        <div>
+            <input type="date" id="end_date" class="form-control" placeholder="Pilih Tanggal Akhir">
+        </div>
     </div>
 
     <!-- Hidden Inputs -->
-    <input type="hidden" id="gudang_id" value="">
     <input type="hidden" id="spek_id" value="">
-
-    <!-- Gudang Modal -->
-    <div class="modal fade" id="dataGudang" tabindex="-1" role="dialog" aria-labelledby="dataModalLabel"
-        aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h4 class="modal-title fw-bolder" id="dataModalLabel">Data Gudang</h4>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="table-responsive">
-                                <table id="datatable-gudang" class="table align-middle table-nowrap">
-                                    <thead class="table-light">
-                                        <tr>
-                                            <th>No</th>
-                                            <th>Nama Gudang</th>
-                                            <th>Action</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody></tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <!-- Barang Modal -->
     <div class="modal modal-lg fade" id="dataBarang" tabindex="-1" role="dialog" aria-labelledby="dataModalLabel"
@@ -273,27 +279,13 @@
         <div class="col-12">
             <div class="card">
                 <div class="card-body">
-                    <div class="mb-4 d-flex align-items-center">
-                        <div class="me-2">
-                            <label for="start_date" class="form-label">Tanggal Awal:</label>
-                            <input type="date" id="start_date" class="form-control" placeholder="Pilih Tanggal Awal">
-                        </div>
-                        <div class="d-flex align-items-center">
-                            <span class="me-2 sd-divider">s/d</span>
-                        </div>
-                        <div>
-                            <label for="end_date" class="form-label">Tanggal Akhir:</label>
-                            <input type="date" id="end_date" class="form-control" placeholder="Pilih Tanggal Akhir">
-                        </div>
-                    </div>
                     <div class="table-responsive">
                         <table id="datatable" class="table align-middle table-nowrap">
                             <thead class="table-light">
                                 <tr>
                                     <th>No</th>
                                     <th>Tanggal</th>
-                                    <th>Nama Barang</th>
-                                    <th>Spek</th>
+                                    <th>Spefikasi</th>
                                     <th>No. Dokumen</th>
                                     <th>Keterangan</th>
                                     <th>Saldo</th>
