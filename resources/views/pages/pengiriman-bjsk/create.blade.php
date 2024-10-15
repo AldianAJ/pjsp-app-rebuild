@@ -363,9 +363,9 @@ Tambah Pengiriman BJSK
     <div class="col-lg-12 mt-2">
         <div class="card">
             <div class="card-body">
-                <h4 class="card-title fw-bolder">List Kirim BJSK</h4>
+                <h4 class="card-title fw-bolder mb-4">List Kirim BJSK</h4>
                 <div class="table-responsive">
-                    <table class="table table-striped" id="selected-items-table">
+                    <table class="table align-middle table-nowrap mb-0" id="selected-items-table">
                         <thead class="table-light">
                             <tr>
                                 <th>No</th>
