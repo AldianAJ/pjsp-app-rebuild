@@ -156,8 +156,7 @@ Tambah Pengiriman ke Mesin
                 const konversi2 = parseFloat(document.getElementById('modal-konversi2').value) || 0;
                 const qty_std = parseFloat(AutoNumeric.getNumericString(document.getElementById(
                     'modal-qty-std'))) || 0;
-                const qty_std1 = qty_beli * konversi1;
-                const qty_std2 = qty_kecil / konversi2 * konversi1;
+                const qty_beli2 = (qty_kecil / konversi2)+qty_beli;
                 const satuan2 = document.getElementById('modal-satuan2').innerText;
                 const ket = document.getElementById('modal-ket').value;
                 const spek_id = document.getElementById('modal-spek-id').value;
@@ -179,8 +178,7 @@ Tambah Pengiriman ke Mesin
                     qty_kecil,
                     satuan3,
                     qty_std,
-                    qty_std1,
-                    qty_std2,
+                    qty_beli2,
                     satuan2,
                     ket,
                     spek_id,
@@ -226,8 +224,7 @@ Tambah Pengiriman ke Mesin
             <input type="hidden" name="items[${index}][qty_kecil]" value="${item.qty_kecil}">
             <input type="hidden" name="items[${index}][satuan_kecil]" value="${item.satuan3}">
             <input type="hidden" name="items[${index}][qty_std]" value="${item.qty_std}">
-            <input type="hidden" name="items[${index}][qty_std1]" value="${item.qty_std1}">
-            <input type="hidden" name="items[${index}][qty_std2]" value="${item.qty_std2}">
+            <input type="hidden" name="items[${index}][qty_beli2]" value="${item.qty_beli2}">
             <input type="hidden" name="items[${index}][satuan_std]" value="${item.satuan2}">
             <input type="hidden" name="items[${index}][ket]" value="${item.ket}">
             <input type="hidden" name="items[${index}][spek_id]" value="${item.spek_id}">

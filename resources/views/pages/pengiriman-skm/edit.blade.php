@@ -48,7 +48,7 @@ Edit Pengiriman Batangan
                             data: "satuan",
                         },
                         {
-                            data: "qty",
+                            data: "qty_kcl",
                             render: function(data, type, row) {
                                 return `
                                 <span class="qty-kcl-value" style="width: 5.5rem;">${data}</span>
@@ -57,7 +57,7 @@ Edit Pengiriman Batangan
                             }
                         },
                         {
-                            data: "satuan",
+                            data: "satuan_kcl",
                         },
                         {
                             data: "qty_std",
@@ -85,6 +85,7 @@ Edit Pengiriman Batangan
                     rowCallback: function(row, data) {
                         $(row).attr('data-spek-id', data.spek_id);
                         $(row).data('konversi1', data.konversi1);
+                        $(row).data('konversi2', data.konversi2);
                     }
                 });
             }
@@ -113,14 +114,18 @@ Edit Pengiriman Batangan
                 $row.find('.save-btn').removeClass('d-none');
                 $row.find('.cancel-btn').removeClass('d-none');
 
-                var qtyStd1 = '';
-                var qtyStd2 = '';
+                var qtyStd1 = 0;
+                var qtyStd2 = 0;
                 $row.find('.qty-input').on('keyup', function() {
                     var qtyBeli = parseFloat($(this).val()) || 0;
                     qtyStd1 = qtyBeli * konversi1;
+                    var qtyKcl = parseFloat($row.find('.qty-kcl-input').val()) || 0;
+                    qtyStd2 = qtyKcl / konversi2 * konversi1;
                     $row.find('.qty-input-konversi').val(qtyStd1+qtyStd2);
                 });
                 $row.find('.qty-kcl-input').on('keyup', function() {
+                    var qtyBeli = parseFloat($row.find('.qty-input').val()) || 0;
+                    qtyStd1 = qtyBeli * konversi1;
                     var qtyKcl = parseFloat($(this).val()) || 0;
                     qtyStd2 = qtyKcl / konversi2 * konversi1;
                     $row.find('.qty-input-konversi').val(qtyStd1+qtyStd2);
@@ -137,8 +142,6 @@ Edit Pengiriman Batangan
                 var $row = $(this).closest('tr');
                 var konversi1 = parseFloat($row.data('konversi1'));
                 var konversi2 = parseFloat($row.data('konversi2'));
-                var qtyStd1 = '';
-                var qtyStd2 = '';
 
                 var qtyInput = $row.find('.qty-input');
                 var qtyKclInput = $row.find('.qty-kcl-input');
@@ -147,8 +150,7 @@ Edit Pengiriman Batangan
                 var qty = parseFloat(qtyInput.val());
                 var qty_kcl = parseFloat(qtyKclInput.val());
                 var qty_std = parseFloat(qtyInputKonversi.val());
-                var qty_std1 = qty * konversi1;
-                var qty_std2 = qty_kcl / konversi2 * konversi1;
+                var qty2 = (qty_kcl / konversi2)+qty;
                 var spek_id = $row.data('spek-id');
 
                 $.ajax({
@@ -160,11 +162,9 @@ Edit Pengiriman Batangan
                         items: [{
                             spek_id: spek_id,
                             qty: qty,
-                            qty_std: qty_std1,
-                        }, {
-                            spek_id: spek_id,
-                            qty: qty_kcl,
-                            qty_std: qty_std2,
+                            qty_kcl: qty_kcl,
+                            qty2: qty2,
+                            qty_std: qty_std,
                         }]
                     },
                     success: function(response) {
@@ -172,6 +172,7 @@ Edit Pengiriman Batangan
                         $row.find('.qty-kcl-value').text(qty_kcl).removeClass('d-none');
                         $row.find('.qty-value-konversi').text(qty_std).removeClass('d-none');
                         qtyInput.addClass('d-none');
+                        qtyKclInput.addClass('d-none');
                         qtyInputKonversi.addClass('d-none');
                         $row.find('.save-btn').addClass('d-none');
                         $row.find('.edit-btn').removeClass('d-none');
@@ -407,6 +408,8 @@ Edit Pengiriman Batangan
                                 <th>Nama Barang</th>
                                 <th>Qty</th>
                                 <th>Satuan</th>
+                                <th>Qty Kecil</th>
+                                <th>Satuan Kecil</th>
                                 <th>Qty Konversi</th>
                                 <th>Satuan Konversi</th>
                                 <th>Action</th>

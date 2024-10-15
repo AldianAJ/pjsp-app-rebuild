@@ -26,7 +26,7 @@ class TrKrmMsnController extends Controller
 
     public function userAuth()
     {
-        $user = Auth::guard('user')->user();
+        $user = Auth::guard('web')->user();
         return $user;
     }
     public function index(Request $request)
@@ -122,28 +122,16 @@ class TrKrmMsnController extends Controller
                 'gdg_tujuan' => $request->gdg_tujuan,
                 'qty' => $item['qty_beli'],
                 'satuan' => $item['satuan_beli'],
-                'qty_std' => $item['qty_std1'],
+                'qty_kcl' => $item['qty_kecil'],
+                'satuan_kcl' => $item['satuan_kecil'],
+                'qty_std' => $item['qty_std'],
                 'satuan_std' => $item['satuan_std'],
                 'ket' => $msn_trgt_id,
             ]);
 
-            if ($item['qty_kecil'] > 0) {
-                TrMutasiDetail::create([
-                    'mutasi_id' => $no_krmmsn,
-                    'spek_id' => $item['spek_id'],
-                    'gdg_asal' => $request->gdg_asal,
-                    'gdg_tujuan' => $request->gdg_tujuan,
-                    'qty' => $item['qty_kecil'],
-                    'satuan' => $item['satuan_kecil'],
-                    'qty_std' => $item['qty_std2'],
-                    'satuan_std' => $item['satuan_std'],
-                    'ket' => $msn_trgt_id,
-                ]);
-            }
-
             $id = str_pad(TrStok::count() + 1, 3, '0', STR_PAD_LEFT);
             $stok_id = "{$gudang_id}/{$item['spek_id']}/{$id}";
-            $keluar = $item['qty_beli'];
+            $keluar = $item['qty_beli2'];
             $gudangs = Gudang::where('gudang_id', $gudang_id)->value('nama');
             $ket = "Pengiriman barang dari " . $gudangs;
 
@@ -162,7 +150,7 @@ class TrKrmMsnController extends Controller
             ]);
         }
 
-        return redirect()->route('pengiriman-skm')->with('success', 'Data permintaan berhasil ditambahkan.');
+        return response()->json(['success' => true, 'message' => 'Data permintaan berhasil ditambahkan.'], 200);
     }
 
     /**
@@ -205,7 +193,7 @@ class TrKrmMsnController extends Controller
             $details = DB::table('tr_mutasi_detail as a')
                 ->join('m_brg_spek as b', 'a.spek_id', '=', 'b.spek_id')
                 ->join('m_brg as c', 'b.brg_id', '=', 'c.brg_id')
-                ->select('b.spek_id', 'c.nm_brg', 'a.qty', 'a.satuan', 'a.qty_std', 'a.satuan_std', 'b.konversi1', 'b.konversi2')
+                ->select('b.spek_id', 'c.nm_brg', 'a.qty', 'a.satuan', 'a.qty_kcl', 'a.satuan_kcl', 'a.qty_std', 'a.satuan_std', 'b.konversi1', 'b.konversi2')
                 ->where('a.mutasi_id', $no_mutasi)
                 ->where('a.status', 0)
                 ->get();
@@ -230,9 +218,10 @@ class TrKrmMsnController extends Controller
                     $nama = BarangSpek::where('spek_id', $item['spek_id'])->value('spek');
                     $data_tr_mutasi_detail->update([
                         'qty' => $item['qty'],
+                        'qty_kcl' => $item['qty_kcl'],
                         'qty_std' => $item['qty_std'],
                     ]);
-                    $keluar = $item['qty'];
+                    $keluar = $item['qty2'];
                     $data_stok = TrStok::where('doc_id', $no_mutasi);
                     $data_stok->update([
                         'keluar' => $keluar,
@@ -255,5 +244,32 @@ class TrKrmMsnController extends Controller
             $responseMessage = 'Data transaksi berhasil diubah.';
         }
         return response()->json(['success' => true, 'message' => $responseMessage], 200);
+    }
+
+    public function indexHistory(Request $request)
+    {
+        $user = $this->userAuth();
+
+        $path = 'pengiriman-skm.';
+
+        if ($request->ajax()) {
+            $pengirimans = TrMutasi::where('status', 0)
+                ->where('mutasi_id', 'LIKE', 'TBI/SKM%')
+                ->orderBy('mutasi_id', 'desc')
+                ->get();
+
+            return DataTables::of($pengirimans)
+                ->addColumn('action', function ($object) use ($path) {
+                    $no = str_replace('/', '-', $object->mutasi_id);
+                    $html = '<a href="' . route($path . "edit", ["no_krmmsn" => $no]) . '" class="btn btn-success waves-effect waves-light mx-1">'
+                        . ' <i class="bx bx-edit align-middle me-2 font-size-18"></i> Edit</a>';
+                    $html .= '<button class="btn btn-secondary waves-effect waves-light btn-detail me-2" >'
+                        . '<i class="bx bx-detail font-size-18 align-middle me-2"></i>Detail</button>';
+                    return $html;
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+        }
+        return view('pages.history.kirim-mesin-skm', compact('user'));
     }
 }

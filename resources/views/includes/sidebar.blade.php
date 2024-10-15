@@ -178,7 +178,7 @@
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('pengiriman-skm') }}" class="waves-effect">
+                    <a href="{{ route('pengiriman-skm.create') }}" class="waves-effect">
                         <i class="bx bxs-duplicate"></i>
                         <span key="t-kirim-skm">Kirim ke Mesin</span>
                     </a>
@@ -222,6 +222,12 @@
                     <a href="{{ route('penerimaan-barang.history') }}" class=" waves-effect">
                         <i class="bx bx-task"></i>
                         <span key="t-terima">Penerimaan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('pengiriman-skm.history') }}" class=" waves-effect">
+                        <i class="bx bx-task"></i>
+                        <span key="t-terima">Kirim ke Mesin</span>
                     </a>
                 </li>
                 @endif
@@ -360,7 +366,7 @@
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('pengiriman-skm') }}" class="waves-effect">
+                    <a href="{{ route('pengiriman-skm.create') }}" class="waves-effect">
                         <i class="bx bxs-duplicate"></i>
                         <span key="t-kirim-skm">Kirim ke Mesin</span>
                     </a>
