@@ -31,14 +31,8 @@ class TrKrmSKMController extends Controller
         $user = $this->userAuth();
         $path = 'pengiriman-gudang-utama.';
 
-        $permintaans = DB::table('tr_reqskm as a')
-            ->leftJoin('tr_krmskm_detail as b', 'a.no_reqskm', '=', 'b.no_reqskm')
-            ->leftJoin('tr_krmskm as c', 'b.no_krmskm', '=', 'c.no_krmskm')
-            ->select('a.no_reqskm as id', 'a.tgl as tgl_minta', 'c.tgl_krm', 'c.no_krmskm')
-            ->where('a.status', 0)
-            ->distinct()
-            ->orderBy('a.no_reqskm', 'desc')
-            ->get();
+        $permintaans = 
+        
 
         $pengirimans = DB::table('tr_krmskm as a')
             ->leftJoin('tr_krmskm_detail as b', 'a.no_krmskm', '=', 'b.no_krmskm')
@@ -162,7 +156,6 @@ class TrKrmSKMController extends Controller
                 'masuk' => 0,
                 'keluar' => $keluar,
                 'akhir' => 0,
-                'cek' => 1,
             ]);
         }
 

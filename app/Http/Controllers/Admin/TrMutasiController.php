@@ -208,55 +208,62 @@ class TrMutasiController extends Controller
     }
 
     public function createBTG(Request $request)
-{
-    $user = $this->userAuth();
-    $prefix = 'MKR/SKM/';
-    $lastEntry = TrMutasi::where('mutasi_id', 'LIKE', $prefix . '%')
-        ->orderBy('mutasi_id', 'desc')
-        ->first();
+    {
+        $user = $this->userAuth();
+        $prefix = 'MKR/SKM/';
+        $lastEntry = TrMutasi::where('mutasi_id', 'LIKE', $prefix . '%')
+            ->orderBy('mutasi_id', 'desc')
+            ->first();
 
-    $mutasi_id = $prefix . date('y/m/' . str_pad(($lastEntry ? intval(substr($lastEntry->mutasi_id, strlen($prefix), 3)) + 1 : 1), 3, '0', STR_PAD_LEFT));
+        $mutasi_id = $prefix . date('y/m/' . str_pad(($lastEntry ? intval(substr($lastEntry->mutasi_id, strlen($prefix), 3)) + 1 : 1), 3, '0', STR_PAD_LEFT));
 
-    $date = $request->input('tgl');
+        $date = $request->tgl;
 
-    $msn_asal = DB::table('tr_target_week as a')
-        ->join('tr_target_harian as b', 'a.week_id', '=', 'b.week_id')
-        ->join('tr_target_shift as c', 'b.harian_id', '=', 'c.harian_id')
-        ->join('tr_target_mesin as d', 'c.shift_id', '=', 'd.shift_id')
-        ->join('m_mesin as e', 'd.mesin_id', '=', 'e.mesin_id')
-        ->where('d.status', 0)
-        ->where('e.mesin_id', 'LIKE', 'MK%')
-        ->whereDate('b.tgl', $date)
-        ->select('b.tgl', 'd.msn_trgt_id', 'd.mesin_id', 'e.nama')
-        ->distinct()
-        ->get();
-
-    $msn_tujuan = DB::table('tr_target_week as a')
-        ->join('tr_target_harian as b', 'a.week_id', '=', 'b.week_id')
-        ->join('tr_target_shift as c', 'b.harian_id', '=', 'c.harian_id')
-        ->join('tr_target_mesin as d', 'c.shift_id', '=', 'd.shift_id')
-        ->join('m_mesin as e', 'd.mesin_id', '=', 'e.mesin_id')
-        ->where('d.status', 0)
-        ->where('e.mesin_id', 'LIKE', 'HLP%')
-        ->whereDate('b.tgl', $date)
-        ->select('b.tgl', 'd.msn_trgt_id', 'd.mesin_id', 'e.nama')
-        ->distinct()
-        ->get();
-
-    if ($request->ajax()) {
-        $speks = DB::table('m_brg_spek as a')
-            ->join('m_brg as b', 'a.brg_id', '=', 'b.brg_id')
-            ->select('a.spek_id', 'b.nm_brg', 'a.satuan1', 'a.satuan2', 'a.konversi1', 'a.spek_id', 'a.spek')
-            ->where('a.spek_id', 'LIKE', 'WIP%')
-            ->where('a.satuan1', 'TRAY')
-            ->where('a.status', 0)
+        $msn_asal = DB::table('tr_target_week as a')
+            ->join('tr_target_harian as b', 'a.week_id', '=', 'b.week_id')
+            ->join('tr_target_shift as c', 'b.harian_id', '=', 'c.harian_id')
+            ->join('tr_target_mesin as d', 'c.shift_id', '=', 'd.shift_id')
+            ->join('m_mesin as e', 'd.mesin_id', '=', 'e.mesin_id')
+            ->where('d.status', 0)
+            ->where('e.mesin_id', 'LIKE', 'MK%')
+            ->whereDate('b.tgl', $date)
+            ->select('b.tgl', 'd.msn_trgt_id', 'c.shift', 'd.mesin_id', 'e.nama')
+            ->distinct()
             ->get();
 
-        return DataTables::of($speks)->make(true);
-    }
+        $msn_tujuan = DB::table('tr_target_week as a')
+            ->join('tr_target_harian as b', 'a.week_id', '=', 'b.week_id')
+            ->join('tr_target_shift as c', 'b.harian_id', '=', 'c.harian_id')
+            ->join('tr_target_mesin as d', 'c.shift_id', '=', 'd.shift_id')
+            ->join('m_mesin as e', 'd.mesin_id', '=', 'e.mesin_id')
+            ->where('d.status', 0)
+            ->where('e.mesin_id', 'LIKE', 'HLP%')
+            ->whereDate('b.tgl', $date)
+            ->select('b.tgl', 'd.msn_trgt_id', 'c.shift', 'd.mesin_id', 'e.nama')
+            ->distinct()
+            ->get();
 
-    return view('pages.pengiriman-batangan.create', compact('user', 'mutasi_id', 'msn_asal', 'msn_tujuan'));
-}
+        if ($request->ajax()) {
+            $speks = DB::table('m_brg_spek as a')
+                ->join('m_brg as b', 'a.brg_id', '=', 'b.brg_id')
+                ->select('a.spek_id', 'b.nm_brg', 'a.satuan1', 'a.satuan2', 'a.konversi1', 'a.spek_id', 'a.spek')
+                ->where('a.spek_id', 'LIKE', 'WIP%')
+                ->where('a.satuan1', 'TRAY')
+                ->where('a.status', 0)
+                ->get();
+
+            return DataTables::of($speks)->make(true);
+        }
+
+        if ($request->tgl) {
+            return response()->json([
+                'msn_asal' => $msn_asal,
+                'msn_tujuan' => $msn_tujuan
+            ]);
+        }
+
+        return view('pages.pengiriman-batangan.create', compact('user', 'mutasi_id', 'msn_asal', 'msn_tujuan'));
+    }
 
 
     /**
@@ -266,7 +273,8 @@ class TrMutasiController extends Controller
     {
         $mutasi_id = $request->mutasi_id;
         $mesin_tujuan_id = $request->msn_tujuan;
-        [$mesin_id, $msn_trgt_id] = explode('|', $request->msn_asal);
+        $mesin_asal_id = $request->msn_asal;
+        $msn_trgt_id = $request->msn_trgt_id;
 
         $check = TrMutasi::where('mutasi_id', $mutasi_id)->first();
         if ($check) {
@@ -283,7 +291,7 @@ class TrMutasiController extends Controller
             foreach ($request->items as $item) {
                 TrMutasiDetail::create([
                     'mutasi_id' => $mutasi_id,
-                    'gdg_asal' => $mesin_id,
+                    'gdg_asal' => $mesin_asal_id,
                     'gdg_tujuan' => $mesin_tujuan_id,
                     'spek_id' => $item['spek_id'],
                     'qty' => $item['qty'],
@@ -421,6 +429,8 @@ class TrMutasiController extends Controller
 
         $mutasi_id = $prefix . date('y/m/' . str_pad(($lastEntry ? intval(substr($lastEntry->mutasi_id, strlen($prefix), 3)) + 1 : 1), 3, '0', STR_PAD_LEFT));
 
+        $date = $request->tgl;
+
         $msn_asal = DB::table('tr_target_week as a')
             ->join('tr_target_harian as b', 'a.week_id', '=', 'b.week_id')
             ->join('tr_target_shift as c', 'b.harian_id', '=', 'c.harian_id')
@@ -428,8 +438,8 @@ class TrMutasiController extends Controller
             ->join('m_mesin as e', 'd.mesin_id', '=', 'e.mesin_id')
             ->where('d.status', 0)
             ->where('e.mesin_id', 'LIKE', 'HLP%')
-            ->whereDate('b.tgl', Carbon::today())
-            ->select('b.tgl', 'd.msn_trgt_id', 'd.mesin_id', 'e.nama')
+            ->whereDate('b.tgl', $date)
+            ->select('b.tgl', 'd.msn_trgt_id', 'c.shift','d.mesin_id', 'e.nama')
             ->distinct()
             ->get();
 
@@ -447,13 +457,20 @@ class TrMutasiController extends Controller
             return DataTables::of($speks)->make(true);
         }
 
+        if ($request->tgl) {
+            return response()->json([
+                'msn_asal' => $msn_asal,
+            ]);
+        }
+
         return view('pages.pengiriman-bjsk.create', compact('user', 'mutasi_id', 'gdg_tujuan', 'msn_asal'));
     }
 
     public function storeBJSK(Request $request)
     {
         $mutasi_id = $request->mutasi_id;
-        [$mesin_id, $msn_trgt_id] = explode('|', $request->msn_asal);
+        $mesin_asal_id = $request->msn_asal;
+        $msn_trgt_id = $request->msn_trgt_id;
 
         $check = TrMutasi::where('mutasi_id', $mutasi_id)->first();
         if ($check) {
@@ -470,7 +487,7 @@ class TrMutasiController extends Controller
             foreach ($request->items as $item) {
                 TrMutasiDetail::create([
                     'mutasi_id' => $mutasi_id,
-                    'gdg_asal' => $mesin_id,
+                    'gdg_asal' => $mesin_asal_id,
                     'gdg_tujuan' => $request->gudang_id,
                     'spek_id' => $item['spek_id'],
                     'qty' => $item['qty'],
