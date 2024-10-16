@@ -29,7 +29,6 @@ Tambah Pengiriman Batangan
         let selectedMsnTrgtId = '';
         let selectedItems = [];
 
-        // Initialize DataTable
         function initializeDataTable() {
             if ($.fn.DataTable.isDataTable('#datatable-spek')) {
                 $('#datatable-spek').DataTable().clear().destroy();
@@ -59,11 +58,9 @@ Tambah Pengiriman Batangan
                     }
                 ],
             });
-
             $('#dataSpek').modal('show');
         }
 
-        // Show Quantity Modal
         window.showQtyModal = function(brg_id, nm_brg, satuan1, satuan2, konversi1, spek_id, spek) {
             const modal = document.getElementById('qtyModal');
             document.getElementById('modal-brg-id').value = brg_id;
@@ -80,14 +77,12 @@ Tambah Pengiriman Batangan
             new bootstrap.Modal(modal).show();
         };
 
-        // Add Item on Button Click
         $('#qtyModal .btn-primary').on('click', function() {
             addItem();
             $('#qtyModal').modal('hide');
             $('#dataSpek').modal('show');
         });
 
-        // Initialize AutoNumeric
         new AutoNumeric('#modal-qty', {
             decimalCharacter: ',',
             digitGroupSeparator: '.'
@@ -112,7 +107,6 @@ Tambah Pengiriman Batangan
             AutoNumeric.set('#modal-qty', qty);
         });
 
-        // Add Item to Selected Items
         function addItem() {
             const brg_id = document.getElementById('modal-brg-id').value;
             const nm_brg = document.getElementById('modal-nm-brg').value;
@@ -138,13 +132,11 @@ Tambah Pengiriman Batangan
             resetModalFields();
         }
 
-        // Remove Item
         window.removeItem = function(index) {
             selectedItems.splice(index, 1);
             updateItems();
         }
 
-        // Update Items Table and Hidden Inputs
         function updateItems() {
             const itemsTable = document.getElementById('selected-items');
             const itemsContainer = document.getElementById('items-container');
@@ -177,25 +169,60 @@ Tambah Pengiriman Batangan
             saveButton.disabled = selectedItems.length === 0;
         }
 
-        // Reset Modal Fields
         function resetModalFields() {
             AutoNumeric.set('#modal-qty', 0);
             AutoNumeric.set('#modal-qty-std', 0);
         }
 
-        // Initialize Select2
         $('#msn_asal, #msn_tujuan').select2({ width: 'resolve' });
 
-        // Handle Select Change
         $('#msn_asal').on('change', function() {
             const selectedValue = $(this).val();
             const [mesin_id, msn_trgt_id] = selectedValue.split('|');
             selectedMsnTrgtId = msn_trgt_id;
         });
 
-        // Show Data Barang Button Click
         $('#showDataBarangButton').on('click', initializeDataTable);
     });
+
+    $('form').on('submit', function(e) {
+            e.preventDefault();
+
+            $.ajax({
+                url: $(this).attr('action'),
+                method: 'POST',
+                data: $(this).serialize(),
+                cache: false,
+                success: function(response) {
+                    if (response.code === 200) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Sukses',
+                            text: response.message,
+                        }).then(() => {
+                            location.reload();
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: response.message,
+                        }).then(() => {
+                            location.reload();
+                        });
+                    }
+                },
+                error: function(xhr) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Terjadi kesalahan, silakan coba lagi.',
+                    }).then(() => {
+                        location.reload();
+                    });
+                }
+            });
+        });
 </script>
 
 @endpush
@@ -240,8 +267,7 @@ Tambah Pengiriman Batangan
                     </div>
                     <div class="form-group mt-3">
                         <label for="tgl">Tanggal :</label>
-                        <input type="date" class="form-control" name="tgl"
-                            value="{{ old('tgl', \Carbon\Carbon::now()->format('Y-m-d')) }}" required>
+                        <input type="date" class="form-control" name="tgl" value="{{ old('tgl') }}" required>
                     </div>
                     <div class="form-group mt-3">
                         <label for="msn_asal">Mesin Asal :</label>
@@ -259,7 +285,6 @@ Tambah Pengiriman Batangan
                         <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
-
                     <div class="form-group mt-3">
                         <label for="msn_tujuan">Mesin Tujuan :</label>
                         <select name="msn_tujuan" id="msn_tujuan" style="width: 100%"
@@ -276,8 +301,7 @@ Tambah Pengiriman Batangan
                         <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
-
-                    <div id="items-container"></div> <!-- Container for items input fields -->
+                    <div id="items-container"></div>
                     <div class="d-flex justify-content-end mt-3">
                         <a href="{{ route('pengiriman-batangan') }}"
                             class="btn btn-secondary waves-effect waves-light me-2">

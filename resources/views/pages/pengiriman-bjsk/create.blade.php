@@ -142,13 +142,11 @@ Tambah Pengiriman BJSK
             AutoNumeric.set('#modal-qty-std', 0);
         }
 
-        // Remove Item Function
         window.removeItem = function(index) {
             selectedItems.splice(index, 1);
             updateItems();
         }
 
-        // Update Items Function
         function updateItems() {
             const itemsTable = document.getElementById('selected-items');
             const itemsContainer = document.getElementById('items-container');
@@ -189,6 +187,45 @@ Tambah Pengiriman BJSK
             selectedMsnTrgtId = msn_trgt_id;
         });
     });
+
+    $('form').on('submit', function(e) {
+            e.preventDefault();
+
+            $.ajax({
+                url: $(this).attr('action'),
+                method: 'POST',
+                data: $(this).serialize(),
+                cache: false,
+                success: function(response) {
+                    if (response.code === 200) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Sukses',
+                            text: response.message,
+                        }).then(() => {
+                            location.reload();
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: response.message,
+                        }).then(() => {
+                            location.reload();
+                        });
+                    }
+                },
+                error: function(xhr) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Terjadi kesalahan, silakan coba lagi.',
+                    }).then(() => {
+                        location.reload();
+                    });
+                }
+            });
+        });
 </script>
 
 @endpush
@@ -205,7 +242,6 @@ Tambah Pengiriman BJSK
 <!-- Main Form -->
 <div class="row">
     <div class="col-md-12">
-        <!-- Display validation errors -->
         @if ($errors->any())
         <div class="alert alert-danger">
             <ul>

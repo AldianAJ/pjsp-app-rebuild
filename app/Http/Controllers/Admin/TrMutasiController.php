@@ -208,83 +208,98 @@ class TrMutasiController extends Controller
     }
 
     public function createBTG(Request $request)
-    {
-        $user = $this->userAuth();
-        $prefix = 'MKR/SKM/';
-        $lastEntry = TrMutasi::where('mutasi_id', 'LIKE', $prefix . '%')
-            ->orderBy('mutasi_id', 'desc')
-            ->first();
+{
+    $user = $this->userAuth();
+    $prefix = 'MKR/SKM/';
+    $lastEntry = TrMutasi::where('mutasi_id', 'LIKE', $prefix . '%')
+        ->orderBy('mutasi_id', 'desc')
+        ->first();
 
-        $mutasi_id = $prefix . date('y/m/' . str_pad(($lastEntry ? intval(substr($lastEntry->mutasi_id, strlen($prefix), 3)) + 1 : 1), 3, '0', STR_PAD_LEFT));
+    $mutasi_id = $prefix . date('y/m/' . str_pad(($lastEntry ? intval(substr($lastEntry->mutasi_id, strlen($prefix), 3)) + 1 : 1), 3, '0', STR_PAD_LEFT));
 
-        $msn_asal = DB::table('tr_target_week as a')
-            ->join('tr_target_harian as b', 'a.week_id', '=', 'b.week_id')
-            ->join('tr_target_shift as c', 'b.harian_id', '=', 'c.harian_id')
-            ->join('tr_target_mesin as d', 'c.shift_id', '=', 'd.shift_id')
-            ->join('m_mesin as e', 'd.mesin_id', '=', 'e.mesin_id')
-            ->where('d.status', 0)
-            ->where('e.mesin_id', 'LIKE', 'MK%')
-            ->whereDate('b.tgl', Carbon::today())
-            ->select('b.tgl', 'd.msn_trgt_id', 'd.mesin_id', 'e.nama')
-            ->distinct()
+    $date = $request->input('tgl');
+
+    $msn_asal = DB::table('tr_target_week as a')
+        ->join('tr_target_harian as b', 'a.week_id', '=', 'b.week_id')
+        ->join('tr_target_shift as c', 'b.harian_id', '=', 'c.harian_id')
+        ->join('tr_target_mesin as d', 'c.shift_id', '=', 'd.shift_id')
+        ->join('m_mesin as e', 'd.mesin_id', '=', 'e.mesin_id')
+        ->where('d.status', 0)
+        ->where('e.mesin_id', 'LIKE', 'MK%')
+        ->whereDate('b.tgl', $date)
+        ->select('b.tgl', 'd.msn_trgt_id', 'd.mesin_id', 'e.nama')
+        ->distinct()
+        ->get();
+
+    $msn_tujuan = DB::table('tr_target_week as a')
+        ->join('tr_target_harian as b', 'a.week_id', '=', 'b.week_id')
+        ->join('tr_target_shift as c', 'b.harian_id', '=', 'c.harian_id')
+        ->join('tr_target_mesin as d', 'c.shift_id', '=', 'd.shift_id')
+        ->join('m_mesin as e', 'd.mesin_id', '=', 'e.mesin_id')
+        ->where('d.status', 0)
+        ->where('e.mesin_id', 'LIKE', 'HLP%')
+        ->whereDate('b.tgl', $date)
+        ->select('b.tgl', 'd.msn_trgt_id', 'd.mesin_id', 'e.nama')
+        ->distinct()
+        ->get();
+
+    if ($request->ajax()) {
+        $speks = DB::table('m_brg_spek as a')
+            ->join('m_brg as b', 'a.brg_id', '=', 'b.brg_id')
+            ->select('a.spek_id', 'b.nm_brg', 'a.satuan1', 'a.satuan2', 'a.konversi1', 'a.spek_id', 'a.spek')
+            ->where('a.spek_id', 'LIKE', 'WIP%')
+            ->where('a.satuan1', 'TRAY')
+            ->where('a.status', 0)
             ->get();
 
-        $msn_tujuan = DB::table('tr_target_week as a')
-            ->join('tr_target_harian as b', 'a.week_id', '=', 'b.week_id')
-            ->join('tr_target_shift as c', 'b.harian_id', '=', 'c.harian_id')
-            ->join('tr_target_mesin as d', 'c.shift_id', '=', 'd.shift_id')
-            ->join('m_mesin as e', 'd.mesin_id', '=', 'e.mesin_id')
-            ->where('d.status', 0)
-            ->where('e.mesin_id', 'LIKE', 'HLP%')
-            ->whereDate('b.tgl', Carbon::today())
-            ->select('b.tgl', 'd.msn_trgt_id', 'd.mesin_id', 'e.nama')
-            ->distinct()
-            ->get();
-
-        if ($request->ajax()) {
-            $speks = DB::table('m_brg_spek as a')
-                ->join('m_brg as b', 'a.brg_id', '=', 'b.brg_id')
-                ->select('a.spek_id', 'b.nm_brg', 'a.satuan1', 'a.satuan2', 'a.konversi1', 'a.spek_id', 'a.spek')
-                ->where('a.spek_id', 'LIKE', 'WIP%')
-                ->where('a.satuan1', 'TRAY')
-                ->where('a.status', 0)
-                ->get();
-
-            return DataTables::of($speks)->make(true);
-        }
-
-        return view('pages.pengiriman-batangan.create', compact('user', 'mutasi_id', 'msn_asal', 'msn_tujuan'));
+        return DataTables::of($speks)->make(true);
     }
+
+    return view('pages.pengiriman-batangan.create', compact('user', 'mutasi_id', 'msn_asal', 'msn_tujuan'));
+}
+
 
     /**
      * Store a newly created resource in storage.
      */
     public function storeBTG(Request $request)
     {
-        [$mesin_id, $msn_trgt_id] = explode('|', $request->msn_asal);
         $mutasi_id = $request->mutasi_id;
         $mesin_tujuan_id = $request->msn_tujuan;
+        [$mesin_id, $msn_trgt_id] = explode('|', $request->msn_asal);
 
-        TrMutasi::create([
-            'mutasi_id' => $mutasi_id,
-            'tgl' => $request->tgl,
-        ]);
-
-        foreach ($request->items as $item) {
-            TrMutasiDetail::create([
-                'mutasi_id' => $mutasi_id,
-                'gdg_asal' => $mesin_id,
-                'gdg_tujuan' => $mesin_tujuan_id,
-                'spek_id' => $item['spek_id'],
-                'qty' => $item['qty'],
-                'satuan' => $item['satuan'],
-                'qty_std' => $item['qty_std'],
-                'satuan_std' => $item['satuan_std'],
-                'ket' => $msn_trgt_id,
-            ]);
+        $check = TrMutasi::where('mutasi_id', $mutasi_id)->first();
+        if ($check) {
+            return response()->json(["message" => "No. Pengiriman Sudah Tersedia", "code" => 409], 200);
         }
 
-        return redirect()->route('pengiriman-batangan')->with('success', 'Data pengiriman batangan berhasil ditambahkan.');
+        DB::beginTransaction();
+        try {
+            TrMutasi::create([
+                'mutasi_id' => $mutasi_id,
+                'tgl' => $request->tgl,
+            ]);
+
+            foreach ($request->items as $item) {
+                TrMutasiDetail::create([
+                    'mutasi_id' => $mutasi_id,
+                    'gdg_asal' => $mesin_id,
+                    'gdg_tujuan' => $mesin_tujuan_id,
+                    'spek_id' => $item['spek_id'],
+                    'qty' => $item['qty'],
+                    'satuan' => $item['satuan'],
+                    'qty_std' => $item['qty_std'],
+                    'satuan_std' => $item['satuan_std'],
+                    'ket' => $msn_trgt_id,
+                ]);
+            }
+
+            DB::commit();
+            return response()->json(["message" => "Data pengiriman batangan berhasil ditambahkan", "code" => 200], 200);
+        } catch (\Exception $ex) {
+            DB::rollBack();
+            return response()->json(["message" => $ex->getMessage(), "code" => 500], 200);
+        }
     }
 
 
@@ -437,29 +452,42 @@ class TrMutasiController extends Controller
 
     public function storeBJSK(Request $request)
     {
-        [$mesin_id, $msn_trgt_id] = explode('|', $request->msn_asal);
         $mutasi_id = $request->mutasi_id;
+        [$mesin_id, $msn_trgt_id] = explode('|', $request->msn_asal);
 
-        TrMutasi::create([
-            'mutasi_id' => $mutasi_id,
-            'tgl' => $request->tgl,
-        ]);
-
-        foreach ($request->items as $item) {
-            TrMutasiDetail::create([
-                'mutasi_id' => $mutasi_id,
-                'gdg_asal' => $mesin_id,
-                'gdg_tujuan' => $request->gudang_id,
-                'spek_id' => $item['spek_id'],
-                'qty' => $item['qty'],
-                'satuan' => $item['satuan'],
-                'qty_std' => $item['qty_std'],
-                'satuan_std' => $item['satuan_std'],
-                'ket' => $msn_trgt_id,
-            ]);
+        $check = TrMutasi::where('mutasi_id', $mutasi_id)->first();
+        if ($check) {
+            return response()->json(["message" => "No. Pengiriman Sudah Tersedia", "code" => 409], 200);
         }
 
-        return redirect()->route('pengiriman-bjsk')->with('success', 'Data pengiriman bjsk berhasil ditambahkan.');
+        DB::beginTransaction();
+        try {
+            TrMutasi::create([
+                'mutasi_id' => $mutasi_id,
+                'tgl' => $request->tgl,
+            ]);
+
+            foreach ($request->items as $item) {
+                TrMutasiDetail::create([
+                    'mutasi_id' => $mutasi_id,
+                    'gdg_asal' => $mesin_id,
+                    'gdg_tujuan' => $request->gudang_id,
+                    'spek_id' => $item['spek_id'],
+                    'qty' => $item['qty'],
+                    'satuan' => $item['satuan'],
+                    'qty_std' => $item['qty_std'],
+                    'satuan_std' => $item['satuan_std'],
+                    'ket' => $msn_trgt_id,
+                ]);
+            }
+
+            DB::commit();
+            return response()->json(["message" => "Data pengiriman BJSK berhasil ditambahkan", "code" => 200], 200);
+        } catch (\Exception $ex) {
+            DB::rollBack();
+            return response()->json(["message" => $ex->getMessage(), "code" => 500], 200);
+        }
+
     }
 
 

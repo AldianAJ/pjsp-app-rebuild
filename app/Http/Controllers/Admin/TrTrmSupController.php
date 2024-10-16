@@ -19,7 +19,7 @@ class TrTrmSupController extends Controller
 {
     public function userAuth()
     {
-        $user = Auth::guard('user')->user();
+        $user = Auth::guard('web')->user();
         return $user;
     }
 

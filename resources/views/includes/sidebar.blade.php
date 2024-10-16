@@ -51,7 +51,7 @@
                 </li>
                 @endif
 
-                @if ($user->role == 'gdb')
+                @if ($user->role == 'gdb' || $user->role == 'devi1')
                 <li class="menu-title" key="t-menu">Menu</li>
                 <li>
                     <a href="{{ route('dashboard') }}">
@@ -129,7 +129,7 @@
                 </li>
                 @endif
 
-                @if ($user->role == 'skm')
+                @if ($user->role == 'skm' || $user->role == 'devi2')
                 <li class="menu-title" key="t-menu">Menu</li>
                 <li>
                     <a href="{{ route('dashboard') }}">

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Admin\Barang;
-use App\Models\Admin\Gudang;
 use App\Models\Admin\Supplier;
 use Illuminate\Http\Request;
 use Yajra\DataTables\DataTables;
@@ -137,7 +136,7 @@ class BarangController extends Controller
         ]);
     }
 
-    
+
     public function indexStok(Request $request)
     {
         $user = $this->userAuth();
