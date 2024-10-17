@@ -244,6 +244,12 @@
                 });
             });
 
+            function getMsnTrgtId() {
+                const selectedOption = document.getElementById('msn_asal');
+                const msnTrgtId = selectedOption.options[selectedOption.selectedIndex].dataset.msn_trgt_id;
+                document.getElementById('msn_trgt_id').value = msnTrgtId;
+            }
+
             async function loadOptions() {
                 try {
                     const tgl = document.getElementById('tgl').value;
@@ -274,12 +280,6 @@
                 } catch (error) {
                     console.error('Error fetching data:', error);
                 }
-            }
-
-            function getMsnTrgtId() {
-                const selectedOption = document.getElementById('msn_asal');
-                const msnTrgtId = selectedOption.options[selectedOption.selectedIndex].dataset.msn_trgt_id;
-                document.getElementById('msn_trgt_id').value = msnTrgtId;
             }
 
             document.addEventListener('DOMContentLoaded', loadOptions);

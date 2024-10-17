@@ -207,7 +207,7 @@ Edit Pengiriman Batangan
                     toast: true,
                     position: 'top-right'
                 }).then(() => {
-                    window.location.href = "{{ route('pengiriman-batangan') }}";
+                    window.location.href = "{{ route('pengiriman-batangan.indexBTG') }}";
                 });
             }
         });

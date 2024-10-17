@@ -387,11 +387,14 @@ class TrMutasiController extends Controller
     {
         $user = $this->userAuth();
         $prefix = 'PKG/SKM/';
-        $lastEntry = TrMutasi::where('mutasi_id', 'LIKE', $prefix . '%')
+        $currentYear = date('y');
+        $currentMonth = date('m');
+
+        $lastEntry = TrMutasi::where('mutasi_id', 'LIKE', "{$prefix}%")
             ->orderBy('mutasi_id', 'desc')
             ->first();
-
-        $mutasi_id = $prefix . date('y/m/' . str_pad(($lastEntry ? intval(substr($lastEntry->mutasi_id, strlen($prefix), 3)) + 1 : 1), 3, '0', STR_PAD_LEFT));
+        $newNumber = $lastEntry ? intval(substr($lastEntry->mutasi_id, -3)) + 1 : 1;
+        $mutasi_id = "{$prefix}" . date('y/m/' . str_pad($newNumber, 3, '0', STR_PAD_LEFT));
 
         $date = $request->tgl;
 

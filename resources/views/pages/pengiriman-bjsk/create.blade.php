@@ -201,32 +201,6 @@
 
             $('#showDataBarangButton').on('click', initializeDataTable);
 
-            async function loadOptions() {
-                try {
-                    const tgl = document.getElementById('tgl').value;
-                    const response = await fetch('{{ route('pengiriman-bjsk.create') }}?tgl=' + tgl);
-                    const optionsData = await response.json();
-
-                    const msn_asal_tgl = document.getElementById('msn_asal');
-
-                    msn_asal_tgl.innerHTML = '<option value="">-- Memuat Mesin --</option>';
-
-                    if (Array.isArray(optionsData.msn_asal)) {
-                        optionsData.msn_asal.forEach(option => {
-                            const newOption = document.createElement('option');
-                            newOption.value = option.mesin_id;
-                            newOption.text = '(Shift ' + option.shift + ') ' + option.nama;
-                            newOption.setAttribute('data-msn_trgt_id', option.msn_trgt_id);
-                            msn_asal_tgl.add(newOption);
-                        });
-                    }
-                } catch (error) {
-                    console.error('Error fetching data:', error);
-                }
-            }
-
-            document.addEventListener('DOMContentLoaded', loadOptions);
-
             $('form').on('submit', function(e) {
                 e.preventDefault();
 
@@ -272,6 +246,32 @@
             const msnTrgtId = selectedOption.options[selectedOption.selectedIndex].dataset.msn_trgt_id;
             document.getElementById('msn_trgt_id').value = msnTrgtId;
         }
+
+        async function loadOptions() {
+            try {
+                const tgl = document.getElementById('tgl').value;
+                const response = await fetch('{{ route('pengiriman-bjsk.create') }}?tgl=' + tgl);
+                const optionsData = await response.json();
+
+                const msn_asal_tgl = document.getElementById('msn_asal');
+
+                msn_asal_tgl.innerHTML = '<option value="">-- Memuat Mesin --</option>';
+
+                if (Array.isArray(optionsData.msn_asal)) {
+                    optionsData.msn_asal.forEach(option => {
+                        const newOption = document.createElement('option');
+                        newOption.value = option.mesin_id;
+                        newOption.text = '(Shift ' + option.shift + ') ' + option.nama;
+                        newOption.setAttribute('data-msn_trgt_id', option.msn_trgt_id);
+                        msn_asal_tgl.add(newOption);
+                    });
+                }
+            } catch (error) {
+                console.error('Error fetching data:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadOptions);
     </script>
 @endpush
 
