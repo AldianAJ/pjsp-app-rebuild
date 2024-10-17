@@ -229,12 +229,12 @@ Route::middleware('user')->group(function () {
     });
 
     Route::controller(PenjualanController::class)->group(function () {
-        Route::get('/penjualan', 'index')->name('penjualan');
         Route::get('/penjualan/create', 'create')->name('penjualan.create');
         Route::post('/penjualan/store', 'store')->name('penjualan.store');
-        Route::get('/penjualan/edit/{no_sj}', 'edit')->name('penjualan.edit');
-        Route::post('/penjualan/update/{no_sj}', 'update')->name('penjualan.update');
-        Route::get('/penjualan/detail', 'detail')->name('penjualan.detail');
+        Route::get('/penjualan/history', 'indexHistory')->name('penjualan.indexHistory');
+        Route::get('/penjualan/history/edit/{no_sj}', 'editHistory')->name('penjualan.editHistory');
+        Route::post('/penjualan/history/update/{no_sj}', 'updateHistory')->name('penjualan.updateHistory');
+        Route::get('/penjualan/history/detail', 'detailHistory')->name('penjualan.detailHistory');
         Route::get('/penjualan/exportPDF/{no_sj}', 'exportPDF')->name('penjualan.exportPDF');
     });
 });
