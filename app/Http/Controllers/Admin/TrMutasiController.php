@@ -180,42 +180,18 @@ class TrMutasiController extends Controller
         return response()->json(['success' => true, 'message' => $responseMessage], 200);
     }
 
-    public function indexBTG(Request $request)
-    {
-        $user = $this->userAuth();
-        $path = 'pengiriman-batangan.';
-
-        if ($request->ajax()) {
-            $mutasis = TrMutasi::where('status', 0)
-                ->where('mutasi_id', 'LIKE', 'MKR%')
-                ->orderBy('mutasi_id', 'desc')
-                ->get();
-
-            return DataTables::of($mutasis)
-                ->addColumn('action', function ($object) use ($path) {
-                    $no = str_replace('/', '-', $object->mutasi_id);
-                    $html = '<a href="' . route($path . "edit", ["mutasi_id" => $no]) . '" class="btn btn-success waves-effect waves-light mx-1">'
-                        . ' <i class="bx bx-edit align-middle me-2 font-size-18"></i> Edit</a>';
-                    $html .= '<button class="btn btn-secondary waves-effect waves-light btn-detail me-2" data-bs-toggle="modal" data-bs-target="#detailModal">'
-                        . '<i class="bx bx-detail font-size-18 align-middle me-2"></i>Detail</button>';
-                    return $html;
-                })
-                ->rawColumns(['action'])
-                ->make(true);
-        }
-
-        return view('pages.pengiriman-batangan.index', compact('user'));
-    }
-
     public function createBTG(Request $request)
     {
         $user = $this->userAuth();
         $prefix = 'MKR/SKM/';
-        $lastEntry = TrMutasi::where('mutasi_id', 'LIKE', $prefix . '%')
+        $currentYear = date('y');
+        $currentMonth = date('m');
+
+        $lastEntry = TrMutasi::where('mutasi_id', 'LIKE', "{$prefix}%")
             ->orderBy('mutasi_id', 'desc')
             ->first();
-
-        $mutasi_id = $prefix . date('y/m/' . str_pad(($lastEntry ? intval(substr($lastEntry->mutasi_id, strlen($prefix), 3)) + 1 : 1), 3, '0', STR_PAD_LEFT));
+        $newNumber = $lastEntry ? intval(substr($lastEntry->mutasi_id, -3)) + 1 : 1;
+        $mutasi_id = "{$prefix}" . date('y/m/' . str_pad($newNumber, 3, '0', STR_PAD_LEFT));
 
         $date = $request->tgl;
 
@@ -310,26 +286,33 @@ class TrMutasiController extends Controller
         }
     }
 
-
-    /**
-     * Display the specified resource.
-     */
-    public function detailBTG(Request $request)
+    public function indexBTG(Request $request)
     {
-        $details = DB::table('tr_mutasi as a')
-            ->join('tr_mutasi_detail as b', 'a.mutasi_id', '=', 'b.mutasi_id')
-            ->join('m_brg_spek as c', 'b.spek_id', '=', 'c.spek_id')
-            ->join('m_brg as d', 'c.brg_id', '=', 'd.brg_id')
-            ->where('a.mutasi_id', $request->mutasi_id)
-            ->select('d.nm_brg', 'c.spek', 'b.qty', 'b.satuan')
-            ->get();
+        $user = $this->userAuth();
+        $path = 'pengiriman-batangan.';
 
-        return DataTables::of($details)->make(true);
+        if ($request->ajax()) {
+            $mutasis = TrMutasi::where('status', 0)
+                ->where('mutasi_id', 'LIKE', 'MKR%')
+                ->orderBy('mutasi_id', 'desc')
+                ->get();
+
+            return DataTables::of($mutasis)
+                ->addColumn('action', function ($object) use ($path) {
+                    $no = str_replace('/', '-', $object->mutasi_id);
+                    $html = '<a href="' . route($path . "edit", ["mutasi_id" => $no]) . '" class="btn btn-success waves-effect waves-light mx-1">'
+                        . ' <i class="bx bx-edit align-middle me-2 font-size-18"></i> Edit</a>';
+                    $html .= '<button class="btn btn-secondary waves-effect waves-light btn-detail me-2" data-bs-toggle="modal" data-bs-target="#detailModal">'
+                        . '<i class="bx bx-detail font-size-18 align-middle me-2"></i>Detail</button>';
+                    return $html;
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+        }
+
+        return view('pages.pengiriman-batangan.index', compact('user'));
     }
 
-    /**
-     *  the form for editing the specified resource.
-     */
     public function editBTG(Request $request, string $mutasi_id)
     {
         $user = $this->userAuth();
@@ -350,8 +333,6 @@ class TrMutasiController extends Controller
                 ->get();
 
             return DataTables::of($details)->make(true);
-
-
         }
         return view('pages.pengiriman-batangan.edit', compact('user', 'tgl', 'mutasi_id', 'no_mutasi'));
     }
@@ -389,36 +370,19 @@ class TrMutasiController extends Controller
         return response()->json(['success' => true, 'message' => $responseMessage], 200);
     }
 
-    public function indexBJSK(Request $request)
+    public function detailBTG(Request $request)
     {
-        $user = $this->userAuth();
-        $path = 'pengiriman-bjsk.';
+        $details = DB::table('tr_mutasi as a')
+            ->join('tr_mutasi_detail as b', 'a.mutasi_id', '=', 'b.mutasi_id')
+            ->join('m_brg_spek as c', 'b.spek_id', '=', 'c.spek_id')
+            ->join('m_brg as d', 'c.brg_id', '=', 'd.brg_id')
+            ->where('a.mutasi_id', $request->mutasi_id)
+            ->select('d.nm_brg', 'c.spek', 'b.qty', 'b.satuan')
+            ->get();
 
-        if ($request->ajax()) {
-            $mutasis = TrMutasi::where('status', 0)
-                ->where('mutasi_id', 'LIKE', 'PKG%')
-                ->orderBy('mutasi_id', 'desc')
-                ->get();
-
-            return DataTables::of($mutasis)
-                ->addColumn('action', function ($object) use ($path) {
-                    $no = str_replace('/', '-', $object->mutasi_id);
-                    $html = '<a href="' . route($path . "edit", ["mutasi_id" => $no]) . '" class="btn btn-success waves-effect waves-light mx-1">'
-                        . ' <i class="bx bx-edit align-middle me-2 font-size-18"></i> Edit</a>';
-                    $html .= '<button class="btn btn-secondary waves-effect waves-light btn-detail me-2" data-bs-toggle="modal" data-bs-target="#detailModal">'
-                        . '<i class="bx bx-detail font-size-18 align-middle me-2"></i>Detail</button>';
-                    return $html;
-                })
-                ->rawColumns(['action'])
-                ->make(true);
-        }
-
-        return view('pages.pengiriman-bjsk.index', compact('user'));
+        return DataTables::of($details)->make(true);
     }
 
-    /**
-     *  the form for creating a new resource.
-     */
     public function createBJSK(Request $request)
     {
         $user = $this->userAuth();
@@ -439,7 +403,7 @@ class TrMutasiController extends Controller
             ->where('d.status', 0)
             ->where('e.mesin_id', 'LIKE', 'HLP%')
             ->whereDate('b.tgl', $date)
-            ->select('b.tgl', 'd.msn_trgt_id', 'c.shift','d.mesin_id', 'e.nama')
+            ->select('b.tgl', 'd.msn_trgt_id', 'c.shift', 'd.mesin_id', 'e.nama')
             ->distinct()
             ->get();
 
@@ -504,7 +468,33 @@ class TrMutasiController extends Controller
             DB::rollBack();
             return response()->json(["message" => $ex->getMessage(), "code" => 500], 200);
         }
+    }
 
+    public function indexBJSK(Request $request)
+    {
+        $user = $this->userAuth();
+        $path = 'pengiriman-bjsk.';
+
+        if ($request->ajax()) {
+            $mutasis = TrMutasi::where('status', 0)
+                ->where('mutasi_id', 'LIKE', 'PKG%')
+                ->orderBy('mutasi_id', 'desc')
+                ->get();
+
+            return DataTables::of($mutasis)
+                ->addColumn('action', function ($object) use ($path) {
+                    $no = str_replace('/', '-', $object->mutasi_id);
+                    $html = '<a href="' . route($path . "edit", ["mutasi_id" => $no]) . '" class="btn btn-success waves-effect waves-light mx-1">'
+                        . ' <i class="bx bx-edit align-middle me-2 font-size-18"></i> Edit</a>';
+                    $html .= '<button class="btn btn-secondary waves-effect waves-light btn-detail me-2" data-bs-toggle="modal" data-bs-target="#detailModal">'
+                        . '<i class="bx bx-detail font-size-18 align-middle me-2"></i>Detail</button>';
+                    return $html;
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+        }
+
+        return view('pages.pengiriman-bjsk.index', compact('user'));
     }
 
 
