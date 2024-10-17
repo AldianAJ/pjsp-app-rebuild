@@ -44,7 +44,7 @@ Target Harian
                 url: "{{ route('kinerja-hari') }}",
                 type: "GET",
                 data: function(d) {
-                    d.tahun = $('#filterTahun').val(); // Pass selected tahun
+                    d.tahun = {{ date('Y') }}; // Pass selected tahun
                     d.week = $('#filterWeek').val(); // Pass selected week
                 }
             },
@@ -54,7 +54,7 @@ Target Harian
                     data: "tahun"
                 },
                 {
-                    data: "WEEK"
+                    data: "week"
                 },
                 {
                     data: "barang.nm_brg"
@@ -83,7 +83,7 @@ Target Harian
             },
             processing: true,
             bDestroy: true,
-            lengthMenu: [5],
+            lengthMenu: [6],
             columns: [{
                     data: null, // Use null because we will provide custom rendering
                     render: function(data, type, row, meta) {
@@ -217,6 +217,84 @@ Target Harian
             } else {
                 console.error("Invalid data structure for week details.");
             }
+        });
+
+                // Handle Edit button click
+        $('#datatable').on('click', '.btn-editWeek', function() {
+            var table = $('#datatable').DataTable();
+            var $row = $(this).closest('tr');
+            var row = table.row($row);
+
+            // Store original data
+            var originalData = row.data();
+            $row.data('original', originalData);
+
+            // Convert qty cell to an input field
+            var qtyCell = $row.find('td').eq(3); // Assuming qty is the 4th column
+            var qtyText = qtyCell.text();
+            qtyCell.html('<input type="text" value="' + qtyText + '" class="form-control">');
+
+            // Switch to inline edit mode
+            $(this).text('Save').removeClass('btn-editWeek').addClass('btn-save');
+
+            // Show Save and Cancel buttons, hide Edit button
+
+            $row.find('.btn-cancel').show();
+        });
+
+        // Handle Save button click
+        $('#datatable').on('click', '.btn-save', function() {
+            var table = $('#datatable').DataTable();
+            var $row = $(this).closest('tr');
+            var row = table.row($row);
+
+            var originalData = $row.data('original');
+            // Collect updated qty value
+            var updatedQty = $row.find('td').eq(3).find('input').val();
+            var week_id = originalData.week_id;
+
+            // Send updated data to server via AJAX
+            $.ajax({
+                url: "{{ route('kinerja-minggu.update') }}", // Replace with your update route
+                type: "POST",
+                data: {
+                    _token: "{{ csrf_token() }}",
+                    qty: updatedQty,
+                    id: row.data().week_id // Assuming each row has a unique ID
+                },
+                success: function(response) {
+                    Swal.fire({
+                        toast: true,
+                        position: 'bottom-right',
+                        icon: 'success',
+                        title: response.message,
+                        showConfirmButton: false,
+                        timer: 5000
+                    });
+                    // Reload table data
+                    table.ajax.reload();
+                }
+            });
+
+        });
+
+        // Handle Cancel button click
+        $('#datatable').on('click', '.btn-cancel', function() {
+            var $row = $(this).closest('tr');
+            var row = table.row($row);
+
+            // Restore original data
+            var originalData = $row.data('original');
+            $row.find('td').each(function(index) {
+                if (index === 3) { // Only for qty column
+                    $(this).text(originalData.qty);
+                }
+            });
+
+            // Hide Save and Cancel buttons, show Edit button
+            $row.find('.btn-save').hide();
+            $row.find('.btn-cancel').hide();
+            $row.find('.btn-edit').show();
         });
 
         $('#datatableDetail').on('click', '.btn-edit, .btn-shift', function() {
@@ -394,6 +472,66 @@ Target Harian
 
         });
 
+        // Handle Edit button click
+        $('#datatableMesinDetail').on('click', '.btn-editMesin', function() {
+            var table = $('#datatableMesinDetail').DataTable();
+            var $row = $(this).closest('tr');
+            var row = table.row($row);
+
+            // Store original data
+            var originalData = row.data();
+            $row.data('original', originalData);
+
+            // Convert qty cell to an input field
+            var qtyCell = $row.find('td').eq(3); // Assuming qty is the 4th column
+            var qtyText = qtyCell.text();
+            qtyCell.html('<input type="text" value="' + qtyText + '" class="form-control">');
+
+            // Switch to inline edit mode
+            $(this).text('Save').removeClass('btn-editMesin').addClass('btn-save');
+
+            // Show Save and Cancel buttons, hide Edit button
+
+            $row.find('.btn-cancel').show();
+        });
+
+        // Handle Save button click
+        $('#datatableMesinDetail').on('click', '.btn-save', function() {
+            var table = $('#datatableMesinDetail').DataTable();
+            var $row = $(this).closest('tr');
+            var row = table.row($row);
+
+            var originalData = $row.data('original');
+            // Collect updated qty value
+            var updatedQty = $row.find('td').eq(3).find('input').val();
+            var msn_trgt_id = originalData.msn_trgt_id;
+            var qtyOri = originalData.qty;
+            // Send updated data to server via AJAX
+            $.ajax({
+                url: "{{ route('kinerja-mesin.update') }}", // Replace with your update route
+                type: "POST",
+                data: {
+                    _token: "{{ csrf_token() }}",
+                    qtyOri: qtyOri,
+                    qty: updatedQty,
+                    id: msn_trgt_id
+                },
+                success: function(response) {
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-right',
+                        icon: response.success ? 'success' : 'error',
+                        title: response.message,
+                        showConfirmButton: false,
+                        timer: 5000
+                    });
+                    // Reload table data
+                    table.ajax.reload();
+                }
+            });
+
+        });
+
         // Handle form submission
         $('form').on('submit', async function(event) {
             event.preventDefault();
@@ -503,15 +641,6 @@ Target Harian
 
                 <!-- Filter Toolbar -->
                 <div class="row mb-3">
-                    <div class="col-md-4">
-                        <label for="filterTahun">Tahun:</label>
-                        <select id="filterTahun" class="form-control" style="width: 100%">
-                            <option value="">Semua</option>
-                            <option value="{{ \Carbon\Carbon::now()->format('Y') }}" selected>
-                                {{ \Carbon\Carbon::now()->format('Y') }}</option>
-                            <!-- Populate options dynamically via JavaScript -->
-                        </select>
-                    </div>
                     <div class="col-md-4">
                         <label for="filterWeek">Minggu:</label>
                         <select id="filterWeek" class="form-control" style="width: 100%">

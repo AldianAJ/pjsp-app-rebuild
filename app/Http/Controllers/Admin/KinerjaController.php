@@ -67,8 +67,8 @@ class KinerjaController extends Controller
                     $html = '<button class="btn btn-secondary btn-detailHari waves-effect waves-light me-1" data-week-id="' . $object->week_id . '">'
                         . '<i class="bx bx-list-check align-middle me-2 font-size-18"></i> Detail</button>';
                     // if ($object->WEEK == date('W')) {
-                    //     $html .= '<button class="btn btn-success btn-editWeek waves-effect waves-light me-1" data-week-id="' . $object->week_id . '">'
-                    //         . '<i class="bx bx-edit align-middle me-2 font-size-18"></i> Edit</button>';
+                    $html .= '<button class="btn btn-success btn-editWeek waves-effect waves-light me-1" data-week-id="' . $object->week_id . '">'
+                        . '<i class="bx bx-edit align-middle me-2 font-size-18"></i> Edit</button>';
                     // }
 
                     return $html;
@@ -128,8 +128,8 @@ class KinerjaController extends Controller
         foreach ($request->items as $item) {
             $cek = Mingguan::where('tahun', $request->tahun)->where('week', $request->minggu)->where('brg_id', $item['brg_id'])->count();
             if ($cek > 0) {
-                // return response()->json(['success' => false, 'message' => 'Target ' . $item['nm_brg'] . ' sudah ada.'], 200);
-                return redirect()->route('kinerja-hari.create')->with('success', 'Target ' . $item['nm_brg'] . ' sudah ada.');
+                // return response()->json(['success' => false, 'message' => 'Rencana ' . $item['nm_brg'] . ' sudah ada.'], 200);
+                return redirect()->route('kinerja-hari.create')->with('success', 'Rencana ' . $item['nm_brg'] . ' sudah ada.');
             }
 
             $week_id = $request->tahun . $request->minggu . '/' . str_pad(Mingguan::count() + 1, 3, '0', STR_PAD_LEFT);
@@ -144,7 +144,7 @@ class KinerjaController extends Controller
                 'ket' => $item['ket'],
             ]);
         }
-        return redirect()->route('kinerja-hari')->with('success', 'Target mingguan berhasil ditambahkan.');
+        return redirect()->route('kinerja-hari')->with('success', 'Rencana mingguan berhasil ditambahkan.');
     }
 
     public function edit($id)
@@ -161,8 +161,8 @@ class KinerjaController extends Controller
         $data->update([
             'qty' => $request->qty,
         ]);
-        // return redirect()->route('kinerja-minggu')->with('success', 'Target mingguan berhasil diubah.');
-        return response()->json(['success' => true, 'message' => 'Target mingguan berhasil diubah.'], 200);
+        // return redirect()->route('kinerja-minggu')->with('success', 'Rencana mingguan berhasil diubah.');
+        return response()->json(['success' => true, 'message' => 'Rencana mingguan berhasil diubah.'], 200);
     }
 
     /**
@@ -210,6 +210,8 @@ class KinerjaController extends Controller
                     // if ($object->WEEK == date('W')) {
                     $html = '<button class="btn btn-info btn-edit waves-effect waves-light me-1" data-week-id="' . $object->week_id . '">'
                         . '<i class="bx bx-transfer-alt align-middle me-2 font-size-18"></i> Proses</button>';
+                    $html .= '<button class="btn btn-success btn-editWeek waves-effect waves-light me-1" data-week-id="' . $object->week_id . '">'
+                        . '<i class="bx bx-edit align-middle me-2 font-size-18"></i> Edit</button>';
                     // } else {
                     //     $html = '<button class="btn btn-secondary btn-detailHari waves-effect waves-light me-1" data-week-id="' . $object->week_id . '" data-week="' . $object->WEEK . '">'
                     //         . '<i class="bx bx-list-check align-middle me-2 font-size-18"></i> Detail</button>';
@@ -326,7 +328,7 @@ class KinerjaController extends Controller
             $sisaBerhasil = $weeklyTarget->qty - $totalHarian;
 
             if ($totalHarian > $weeklyTarget->qty) {
-                return response()->json(['success' => false, 'message' => 'Target melebihi target mingguan. Sisa target harian : ' . $sisa], 200);
+                return response()->json(['success' => false, 'message' => 'Rencana melebihi target mingguan. Sisa target harian : ' . $sisa], 200);
             }
         }
 
@@ -337,7 +339,7 @@ class KinerjaController extends Controller
             'qty' => $request->qty,
         ]);
 
-        return response()->json(['success' => true, 'message' => 'Target harian berhasil ditambahkan. Sisa target harian : ' . $sisaBerhasil], 200);
+        return response()->json(['success' => true, 'message' => 'Rencana harian berhasil ditambahkan. Sisa target harian : ' . $sisaBerhasil], 200);
     }
 
     public function updatehari(Request $request)
@@ -351,7 +353,7 @@ class KinerjaController extends Controller
             $sisaBerhasil = $weeklyTarget->qty - $totalHarian;
 
             if ($totalHarian > $weeklyTarget->qty) {
-                return response()->json(['success' => false, 'message' => 'Target melebihi target mingguan. Sisa target harian : ' . $sisa], 200);
+                return response()->json(['success' => false, 'message' => 'Rencana melebihi target mingguan. Sisa target harian : ' . $sisa], 200);
             }
         }
 
@@ -359,8 +361,8 @@ class KinerjaController extends Controller
         $data->update([
             'qty' => $request->qty,
         ]);
-        // return redirect()->route('kinerja-hari')->with('success', 'Target harian berhasil diubah.');
-        return response()->json(['success' => true, 'message' => 'Target harian berhasil diubah. Sisa target harian : ' . $sisaBerhasil], 200);
+        // return redirect()->route('kinerja-hari')->with('success', 'Rencana harian berhasil diubah.');
+        return response()->json(['success' => true, 'message' => 'Rencana harian berhasil diubah. Sisa target harian : ' . $sisaBerhasil], 200);
     }
 
     /**
@@ -442,7 +444,7 @@ class KinerjaController extends Controller
         $sisaBerhasil = $dailyTarget->qty - $totalShift;
 
         if ($totalShift > $dailyTarget->qty) {
-            return response()->json(['success' => false, 'message' => 'Target shift melebihi batas target mingguan. Sisa target shift : ' . $sisa], 200);
+            return response()->json(['success' => false, 'message' => 'Rencana shift melebihi batas target mingguan. Sisa target shift : ' . $sisa], 200);
         }
 
         Shift::create([
@@ -465,13 +467,13 @@ class KinerjaController extends Controller
         $sisaBerhasil = $dailyTarget->qty - $totalShift;
 
         if ($totalShift > $dailyTarget->qty) {
-            return response()->json(['success' => false, 'message' => 'Target shift melebihi batas target mingguan. Sisa target shift : ' . $sisa], 200);
+            return response()->json(['success' => false, 'message' => 'Rencana shift melebihi batas target mingguan. Sisa target shift : ' . $sisa], 200);
         }
         $data = Shift::find($request->id);
         $data->update([
             'qty' => $request->qty,
         ]);
-        return response()->json(['success' => true, 'message' => 'Target shift berhasil diubah. Sisa target shift : ' . $sisaBerhasil], 200);
+        return response()->json(['success' => true, 'message' => 'Rencana shift berhasil diubah. Sisa target shift : ' . $sisaBerhasil], 200);
     }
 
     /**
@@ -508,7 +510,7 @@ class KinerjaController extends Controller
 
             return DataTables::of($targetMesin)
                 ->addColumn('action', function ($object) {
-                    $html = '<button class="btn btn-success btn-editShift waves-effect waves-light me-1" data-shift-id="' . $object->shift_id . '">'
+                    $html = '<button class="btn btn-success btn-editMesin waves-effect waves-light me-1" data-shift-id="' . $object->shift_id . '">'
                         . '<i class="bx bx-edit align-middle me-2 font-size-18"></i> Edit</button>';
 
                     return $html;
@@ -538,19 +540,8 @@ class KinerjaController extends Controller
 
         $cek = TargetMesin::where('shift_id', $request->shift_id)->where('mesin_id', $request->mesin_id)->count();
         if ($cek > 0) {
-            return response()->json(['success' => false, 'message' => 'Target mesin ' . $request->mesin_id . ' sudah ada.'], 200);
+            return response()->json(['success' => false, 'message' => 'Rencana mesin ' . $request->mesin_id . ' sudah ada.'], 200);
         }
-
-        $shiftTarget = Shift::findOrFail($request->shift_id);
-
-        // $totalMesin = $shiftTarget->targetMesin()->where('shift_id', $request->shift_id)->sum('qty');
-        // $sisa = $shiftTarget->qty - $totalMesin;
-        // $totalMesin += $request->qty;
-        // $sisaBerhasil = $shiftTarget->qty - $totalMesin;
-
-        // if ($totalMesin > $shiftTarget->qty) {
-        //     return response()->json(['success' => false, 'message' => 'Target melebihi batas target shift. Sisa target mesin : ' . $sisa], 200);
-        // }
 
         TargetMesin::create([
             'msn_trgt_id' => $mesin_id,
@@ -560,6 +551,15 @@ class KinerjaController extends Controller
             'status' => 0,
         ]);
 
-        return response()->json(['success' => true, 'message' => 'Target mesin ' . $request->mesin_id . ' berhasil ditambahkan.'], 200);
+        return response()->json(['success' => true, 'message' => 'Rencana mesin ' . $request->mesin_id . ' berhasil ditambahkan.'], 200);
+    }
+
+    public function updatemesin(Request $request)
+    {
+        $data = TargetMesin::find($request->id);
+        $data->update([
+            'qty' => $request->qty,
+        ]);
+        return response()->json(['success' => true, 'message' => 'Rencana shift berhasil diubah.'], 200);
     }
 }
