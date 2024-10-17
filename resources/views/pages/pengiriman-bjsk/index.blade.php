@@ -32,7 +32,7 @@ Kirim BJSK
     let mainTable;
 
         mainTable = $('#datatable').DataTable({
-            ajax: "{{ route('pengiriman-bjsk') }}",
+            ajax: "{{ route('pengiriman-bjsk.indexBJSK') }}",
             ordering: false,
             columns: [{
                     data: "mutasi_id"
@@ -66,7 +66,7 @@ Kirim BJSK
                 serverSide: true,
                 ajax: {
                     type: "GET",
-                    url: "{{ route('pengiriman-bjsk.detail') }}",
+                    url: "{{ route('pengiriman-bjsk.detailBJSK') }}",
                     data: {
                         mutasi_id: selectedData.mutasi_id
                     }
@@ -124,11 +124,6 @@ Kirim BJSK
     <div class="col-12">
         <div class="card">
             <div class="card-body">
-                <div class="d-flex justify-content-end mb-2">
-                    <a href="{{ route('pengiriman-bjsk.create') }}" class="btn btn-primary my-2">
-                        <i class="bx bx-plus-circle align-middle me-2 font-size-18"></i> Tambah
-                    </a>
-                </div>
                 <div class="table-responsive">
                     <table id="datatable" class="table align-middle table-nowrap">
                         <thead class="table-light">

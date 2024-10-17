@@ -166,13 +166,13 @@
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('pengiriman-batangan') }}" class="waves-effect">
+                    <a href="{{ route('pengiriman-batangan.create') }}" class="waves-effect">
                         <i class="bx bxs-duplicate"></i>
                         <span key="t-kirim-btg">Kirim Batangan</span>
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('pengiriman-bjsk') }}" class="waves-effect">
+                    <a href="{{ route('pengiriman-bjsk.create') }}" class="waves-effect">
                         <i class="bx bxs-duplicate"></i>
                         <span key="t-kirim-bjsk">Kirim BJSK</span>
                     </a>
@@ -230,6 +230,18 @@
                         <span key="t-terima">Kirim ke Mesin</span>
                     </a>
                 </li>
+                <li>
+                    <a href="{{ route('pengiriman-batangan.indexBTG') }}" class=" waves-effect">
+                        <i class="bx bx-task"></i>
+                        <span key="t-terima">Pengiriman Batangan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('pengiriman-bjsk.indexBJSK') }}" class=" waves-effect">
+                        <i class="bx bx-task"></i>
+                        <span key="t-terima">Pengiriman BJSK</span>
+                    </a>
+                </li>
                 @endif
 
                 @if ($user->role == 'mkr1' || $user->role == 'mkr2')
@@ -242,13 +254,13 @@
                 </li>
                 <li class="menu-title" key="t-transactions">Form</li>
                 <li>
-                    <a href="{{ route('pengiriman-batangan') }}" class="waves-effect">
+                    <a href="{{ route('pengiriman-batangan.create') }}" class="waves-effect">
                         <i class="bx bxs-duplicate"></i>
                         <span key="t-kirim-btg">Kirim Batangan</span>
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('pengiriman-bjsk') }}" class="waves-effect">
+                    <a href="{{ route('pengiriman-bjsk.create') }}" class="waves-effect">
                         <i class="bx bxs-duplicate"></i>
                         <span key="t-kirim-bjsk">Kirim BJSK</span>
                     </a>
@@ -257,6 +269,20 @@
                     <a href="{{ route('closing-mesin') }}" class="waves-effect">
                         <i class="bx bxs-receipt"></i>
                         <span key="t-kinerja">Closing Mesin</span>
+                    </a>
+                </li>
+
+                <li class="menu-title" key="t-riwayat">Riwayat</li>
+                <li>
+                    <a href="{{ route('pengiriman-batangan.indexBTG') }}" class=" waves-effect">
+                        <i class="bx bx-task"></i>
+                        <span key="t-terima">Pengiriman Batangan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('pengiriman-bjsk.indexJSK') }}" class=" waves-effect">
+                        <i class="bx bx-task"></i>
+                        <span key="t-terima">Pengiriman BJSK</span>
                     </a>
                 </li>
                 @endif
@@ -272,13 +298,13 @@
                 </li>
                 <li class="menu-title" key="t-transactions">Form</li>
                 <li>
-                    <a href="{{ route('pengiriman-batangan') }}" class="waves-effect">
+                    <a href="{{ route('pengiriman-batangan.create') }}" class="waves-effect">
                         <i class="bx bxs-duplicate"></i>
                         <span key="t-kirim-btg">Kirim Batangan</span>
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('pengiriman-bjsk') }}" class="waves-effect">
+                    <a href="{{ route('pengiriman-bjsk.create') }}" class="waves-effect">
                         <i class="bx bxs-duplicate"></i>
                         <span key="t-kirim-bjsk">Kirim BJSK</span>
                     </a>
@@ -287,6 +313,20 @@
                     <a href="{{ route('closing-mesin') }}" class="waves-effect">
                         <i class="bx bxs-receipt"></i>
                         <span key="t-kinerja">Closing Mesin</span>
+                    </a>
+                </li>
+
+                <li class="menu-title" key="t-riwayat">Riwayat</li>
+                <li>
+                    <a href="{{ route('pengiriman-batangan.indexBTG') }}" class=" waves-effect">
+                        <i class="bx bx-task"></i>
+                        <span key="t-terima">Pengiriman Batangan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('pengiriman-bjsk.indexBJSK') }}" class=" waves-effect">
+                        <i class="bx bx-task"></i>
+                        <span key="t-terima">Pengiriman BJSK</span>
                     </a>
                 </li>
                 @endif

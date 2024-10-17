@@ -149,12 +149,12 @@ class TrTrmSupController extends Controller
                         . '<i class="bx bx-edit align-middle me-2 font-size-18"></i> Edit</a>';
                     $detailButton = '<button class="btn btn-secondary waves-effect waves-light btn-detail mx-1" data-bs-toggle="modal" data-bs-target="#detailModal">'
                         . '<i class="bx bx-detail font-size-18 align-middle me-2"></i>Detail</button>';
-                    $PDFbutton = '<a href="' . route($path . "exportPDF", ["no_trm" => $no]) . '" class="btn btn-primary waves-effect waves-light mx-1">'
-                        . ' <i class="bx bx-printer align-middle me-2 font-size-18"></i> Cetak PDF</a>';
+                    // $PDFbutton = '<a href="' . route($path . "exportPDF", ["no_trm" => $no]) . '" class="btn btn-primary waves-effect waves-light mx-1">'
+                    //     . ' <i class="bx bx-printer align-middle me-2 font-size-18"></i> Cetak PDF</a>';
 
                     return $object->status == 1
-                        ? $detailButton . $PDFbutton
-                        : $editButton . $detailButton . $PDFbutton;
+                        ? $detailButton
+                        : $editButton . $detailButton;
                 })
                 ->rawColumns(['action'])
                 ->make(true);

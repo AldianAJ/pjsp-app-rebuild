@@ -32,7 +32,7 @@ Kirim Batangan
     let mainTable;
 
         mainTable = $('#datatable').DataTable({
-            ajax: "{{ route('pengiriman-batangan') }}",
+            ajax: "{{ route('pengiriman-batangan.indexBTG') }}",
             ordering: false,
             columns: [{
                     data: "mutasi_id"
@@ -66,7 +66,7 @@ Kirim Batangan
                 serverSide: true,
                 ajax: {
                     type: "GET",
-                    url: "{{ route('pengiriman-batangan.detail') }}",
+                    url: "{{ route('pengiriman-batangan.detailBTG') }}",
                     data: {
                         mutasi_id: selectedData.mutasi_id
                     }
@@ -124,11 +124,6 @@ Kirim Batangan
     <div class="col-12">
         <div class="card">
             <div class="card-body">
-                <div class="d-flex justify-content-end mb-2">
-                    <a href="{{ route('pengiriman-batangan.create') }}" class="btn btn-primary my-2">
-                        <i class="bx bx-plus-circle align-middle me-2 font-size-18"></i> Tambah
-                    </a>
-                </div>
                 <div class="table-responsive">
                     <table id="datatable" class="table align-middle table-nowrap">
                         <thead class="table-light">
