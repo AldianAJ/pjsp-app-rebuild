@@ -284,26 +284,28 @@ class TrReqSKMController extends Controller
             $barang_krms = DB::table('tr_krmskm_detail as a')
                 ->join('tr_reqskm_detail as b', function ($join) {
                     $join->on('a.no_reqskm', '=', 'b.no_reqskm')
-                        ->on('a.brg_id', '=', 'b.brg_id');
+                        ->on('a.spek_id', '=', 'b.spek_id');
                 })
                 ->join('m_brg_spek as c', 'a.spek_id', '=', 'c.spek_id')
                 ->join('m_brg as d', 'c.brg_id', '=', 'd.brg_id')
                 ->select(
                     'a.brg_id',
                     'd.nm_brg',
+                    'c.spek_id',
+                    'c.spek',
                     'b.qty_beli as qty_minta',
                     'a.qty_beli as qty_kirim',
                     'a.satuan_beli'
                 )
                 ->where('a.no_krmskm', $no_krm)
                 ->where('a.status', 0)
-                ->groupBy('a.brg_id', 'd.nm_brg', 'a.satuan_beli', 'b.qty_beli', 'a.qty_beli')
+                ->groupBy('a.brg_id', 'd.nm_brg','c.spek_id', 'c.spek','a.satuan_beli', 'b.qty_beli', 'a.qty_beli')
                 ->get();
 
             return DataTables::of($barang_krms)
                 ->addColumn('action', function ($object) {
                     return '<div class="d-flex form-check font-size-18">
-                        <input type="checkbox" class="form-check-input check-barang" value="' . $object->brg_id . '"></div>';
+                        <input type="checkbox" class="form-check-input check-barang" value="' . $object->spek_id . '"></div>';
                 })
                 ->rawColumns(['action'])
                 ->make(true);
@@ -317,63 +319,71 @@ class TrReqSKMController extends Controller
 
         $no_krmskms = $request->no_krmskm;
         $penerima = $request->user_id;
-        $check_barang = $request->brg_id;
-        $gudang_id = TrKrmSKM::where('no_krmskm', $no_krmskms)->value('gudang_id');
+        $check_barang = $request->spek_id;
 
-        $qty = TrKrmSKMDetail::where('no_krmskm', $no_krmskms)
-            ->where('brg_id', $check_barang)
-            ->value('qty_beli');
 
-        TrKrmSKM::where('no_krmskm', $no_krmskms)
-            ->update([
-                'tgl_trm' => $request->tgl_trm,
-                'penerima' => $penerima,
-            ]);
+        DB::beginTransaction();
+        try {
+            $gudang_id = TrKrmSKM::where('no_krmskm', $no_krmskms)->value('gudang_id');
 
-        foreach ($check_barang as $barangId) {
-            $detailPengiriman = TrKrmSKMDetail::where('no_krmskm', $no_krmskms)
-                ->where('brg_id', $barangId)
-                ->first();
+            $qty = TrKrmSKMDetail::where('no_krmskm', $no_krmskms)
+                ->where('spek_id', $check_barang)
+                ->value('qty_beli');
 
-            if ($detailPengiriman) {
-                $detailPengiriman->update([
-                    'diterima' => 0,
+            TrKrmSKM::where('no_krmskm', $no_krmskms)
+                ->update([
+                    'tgl_trm' => $request->tgl_trm,
+                    'penerima' => $penerima,
+                ]);
+
+            foreach ($check_barang as $spekId) {
+                $detailPengiriman = TrKrmSKMDetail::where('no_krmskm', $no_krmskms)
+                    ->where('spek_id', $spekId)
+                    ->first();
+
+                if ($detailPengiriman) {
+                    $detailPengiriman->update([
+                        'diterima' => 0,
+                    ]);
+                }
+
+                $id = str_pad(TrStok::count() + 1, 3, '0', STR_PAD_LEFT);
+                $stok_id = "{$gudang_id}/{$spekId}/{$id}";
+                $masuk = $qty;
+                $gudangs = Gudang::where('gudang_id', $gudang_id)->value('nama');
+                $ket = 'Penerimaan barang dari ' . $gudangs;
+
+                TrStok::create([
+                    'stok_id' => $stok_id,
+                    'tgl' => $request->tgl_trm,
+                    'spek_id' => $spekId,
+                    'gudang_id' => $gudang_id,
+                    'doc_id' => $no_krmskms,
+                    'ket' => $ket,
+                    'awal' => 0,
+                    'masuk' => $masuk,
+                    'keluar' => 0,
+                    'akhir' => 0,
                 ]);
             }
 
-            $id = str_pad(TrStok::count() + 1, 3, '0', STR_PAD_LEFT);
-            $stok_id = "{$gudang_id}/{$barangId}/{$id}";
-            $masuk = $qty;
-            $gudangs = Gudang::where('gudang_id', $gudang_id)->value('nama');
-            $ket = 'Penerimaan barang dari ' . $gudangs;
+            $pengirimans = TrKrmSKM::where('status', 0)->first();
+            if ($pengirimans) {
+                $pengirimans->update([
+                    'status' => 1,
+                ]);
+            }
 
-            TrStok::create([
-                'stok_id' => $stok_id,
-                'tgl' => $request->tgl_trm,
-                'brg_id' => $barangId,
-                'gudang_id' => $gudang_id,
-                'doc_id' => $no_krmskms,
-                'ket' => $ket,
-                'awal' => 0,
-                'masuk' => $masuk,
-                'keluar' => 0,
-                'akhir' => 0,
-                'cek' => 1,
-            ]);
-        }
-
-        $pengirimans = TrKrmSKM::where('status', 0)->first();
-        if ($pengirimans) {
-            $pengirimans->update([
+            TrKrmSKMDetail::where('status', 0)->update([
                 'status' => 1,
             ]);
+
+            DB::commit();
+            return response()->json(["message" => "Data penerimaan barang berhasil ditambahkan", "code" => 200], 200);
+        } catch (\Exception $ex) {
+            DB::rollBack();
+            return response()->json(["message" => $ex->getMessage(), "code" => 500], 200);
         }
-
-        TrKrmSKMDetail::where('status', 0)->update([
-            'status' => 1,
-        ]);
-
-        return redirect()->route('penerimaan-barang')->with('success', 'Data penerimaan barang berhasil ditambahkan.');
     }
 
     public function terimaDetail(Request $request)
@@ -408,7 +418,7 @@ class TrReqSKMController extends Controller
                 ->make(true);
         }
 
-        return view('pages.history.penerimaan-barang', compact('user'));
+        return view('pages.history.terima-barang-skm', compact('user'));
     }
 
     public function detailTerimaHistory(Request $request)

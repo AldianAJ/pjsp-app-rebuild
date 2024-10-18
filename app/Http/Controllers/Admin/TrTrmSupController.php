@@ -23,7 +23,6 @@ class TrTrmSupController extends Controller
         return $user;
     }
 
-
     public function create(Request $request)
     {
         $user = $this->userAuth();
@@ -219,7 +218,6 @@ class TrTrmSupController extends Controller
         $responseMessages = [];
 
         DB::beginTransaction();
-
         try {
             if (!empty($request->items)) {
                 foreach ($request->items as $item) {

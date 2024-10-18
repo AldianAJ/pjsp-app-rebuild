@@ -398,7 +398,7 @@
                         <li class="menu-title" key="t-form">Form</li>
                         <li>
                             <a href="{{ route('penjualan.create') }}" class="waves-effect">
-                                <i class="bx bxs-widget"></i>
+                                <i class="bx bxs-file-plus"></i>
                                 <span key="t-penjualan">Surat Jalan</span>
                             </a>
                         </li>

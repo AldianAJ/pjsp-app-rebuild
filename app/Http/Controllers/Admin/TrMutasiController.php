@@ -8,24 +8,19 @@ use App\Models\Admin\BarangSpek;
 use App\Models\Admin\TrMutasi;
 use App\Models\Admin\TrMutasiDetail;
 use App\Models\Admin\Gudang;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\DataTables;
 
 class TrMutasiController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+
     public function userAuth()
     {
         $user = Auth::guard('user')->user();
         return $user;
     }
-    /**
-     * Display a listing of the resource.
-     */
+
     public function index(Request $request)
     {
         $user = $this->userAuth();
@@ -53,9 +48,6 @@ class TrMutasiController extends Controller
         return view('pages.return-barang.index', compact('user'));
     }
 
-    /**
-     *  the form for creating a new resource.
-     */
     public function create(Request $request)
     {
         $user = $this->userAuth();
@@ -76,9 +68,6 @@ class TrMutasiController extends Controller
         return view('pages.return-barang.create', compact('user', 'mutasi_id', 'gdg_asal', 'gdg_tujuan'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $mutasi_id = $request->mutasi_id;
@@ -104,9 +93,6 @@ class TrMutasiController extends Controller
         return redirect()->route('return-barang')->with('success', 'Data return barang berhasil ditambahkan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function detail(Request $request)
     {
         $details = DB::table('tr_mutasi as a')
@@ -120,9 +106,6 @@ class TrMutasiController extends Controller
         return DataTables::of($details)->make(true);
     }
 
-    /**
-     *  the form for editing the specified resource.
-     */
     public function edit(Request $request, string $mutasi_id)
     {
         $user = $this->userAuth();
@@ -146,9 +129,6 @@ class TrMutasiController extends Controller
         return view('pages.return-barang.edit', compact('user', 'tgl', 'mutasi_id', 'no_mutasi'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, string $mutasi_id)
     {
         $no_mutasi = str_replace('-', '/', $mutasi_id);
@@ -240,10 +220,6 @@ class TrMutasiController extends Controller
         return view('pages.pengiriman-batangan.create', compact('user', 'mutasi_id', 'msn_asal', 'msn_tujuan'));
     }
 
-
-    /**
-     * Store a newly created resource in storage.
-     */
     public function storeBTG(Request $request)
     {
         $mutasi_id = $request->mutasi_id;
@@ -343,37 +319,41 @@ class TrMutasiController extends Controller
         return view('pages.pengiriman-batangan.edit', compact('user', 'tgl', 'mutasi_id', 'no_mutasi', 'msn_asal', 'msn_tujuan'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function updateBTG(Request $request, string $mutasi_id)
     {
         $no_mutasi = str_replace('-', '/', $mutasi_id);
         $responseMessage = '';
 
-        if (!empty($request->items)) {
-            foreach ($request->items as $item) {
-                $data_tr_mutasi_detail = TrMutasiDetail::where('mutasi_id', operator: $no_mutasi)
-                    ->where('spek_id', $item['spek_id'])
-                    ->first();
+        DB::beginTransaction();
+        try {
+            if (!empty($request->items)) {
+                foreach ($request->items as $item) {
+                    $data_tr_mutasi_detail = TrMutasiDetail::where('mutasi_id', operator: $no_mutasi)
+                        ->where('spek_id', $item['spek_id'])
+                        ->first();
 
-                if ($data_tr_mutasi_detail) {
-                    $nama = BarangSpek::where('spek_id', $item['spek_id'])->value('spek');
-                    $data_tr_mutasi_detail->update([
-                        'qty1' => $item['qty1'],
-                        'qty_std' => $item['qty_std']
-                    ]);
-                    $responseMessage = 'Data ' . $nama . ' berhasil diubah. Menjadi Qty : ' . $item['qty1'];
+                    if ($data_tr_mutasi_detail) {
+                        $nama = BarangSpek::where('spek_id', $item['spek_id'])->value('spek');
+                        $data_tr_mutasi_detail->update([
+                            'qty1' => $item['qty1'],
+                            'qty_std' => $item['qty_std']
+                        ]);
+                        $responseMessage = 'Data ' . $nama . ' berhasil diubah. Menjadi Qty : ' . $item['qty1'];
+                    }
                 }
+            } else {
+                $data_tr_mutasi = TrMutasi::where('mutasi_id', $no_mutasi)->first();
+                $data_tr_mutasi->update([
+                    'tgl' => $request->tgl,
+                ]);
+                $responseMessage = 'Data transaksi berhasil diubah.';
             }
-        } else {
-            $data_tr_mutasi = TrMutasi::where('mutasi_id', $no_mutasi)->first();
-            $data_tr_mutasi->update([
-                'tgl' => $request->tgl,
-            ]);
-            $responseMessage = 'Data transaksi berhasil diubah.';
+            DB::commit();
+            return response()->json(["message" => $responseMessage, "code" => 200], 200);
+        } catch (\Exception $ex) {
+            DB::rollBack();
+            return response()->json(["message" => 'Terjadi kesalahan: ' . $ex->getMessage(), "code" => 500], 500);
         }
-        return response()->json(['success' => true, 'message' => $responseMessage], 200);
     }
 
     public function detailBTG(Request $request)
@@ -520,9 +500,6 @@ class TrMutasiController extends Controller
         return DataTables::of($details)->make(true);
     }
 
-    /**
-     *  the form for editing the specified resource.
-     */
     public function editBJSK(Request $request, string $mutasi_id)
     {
         $user = $this->userAuth();
@@ -558,33 +535,39 @@ class TrMutasiController extends Controller
         $no_mutasi = str_replace('-', '/', $mutasi_id);
         $responseMessage = '';
 
-        if (!empty($request->items)) {
-            foreach ($request->items as $item) {
-                $data_tr_mutasi_detail = TrMutasiDetail::where('mutasi_id', operator: $no_mutasi)
-                    ->where('id', $item['id'])
-                    ->where('spek_id', $item['spek_id'])
-                    ->first();
+        DB::beginTransaction();
+        try {
+            if (!empty($request->items)) {
+                foreach ($request->items as $item) {
+                    $data_tr_mutasi_detail = TrMutasiDetail::where('mutasi_id', operator: $no_mutasi)
+                        ->where('id', $item['id'])
+                        ->where('spek_id', $item['spek_id'])
+                        ->first();
 
-
-                if ($data_tr_mutasi_detail) {
-                    $nama = BarangSpek::where('spek_id', $item['spek_id'])->value('spek');
-                    $data_tr_mutasi_detail->update([
-                        'gdg_asal' => $item['mesin_id'],
-                        'qty1' => $item['qty1'],
-                        'qty_std' => $item['qty_std'],
-                        'ket' => $item['msn_trgt_id']
-                    ]);
-                    $responseMessage = 'Data ' . $nama . ' berhasil diubah. Menjadi Qty : ' . $item['qty1'];
+                    if ($data_tr_mutasi_detail) {
+                        $nama = BarangSpek::where('spek_id', $item['spek_id'])->value('spek');
+                        $data_tr_mutasi_detail->update([
+                            'gdg_asal' => $item['mesin_id'],
+                            'qty1' => $item['qty1'],
+                            'qty_std' => $item['qty_std'],
+                            'ket' => $item['msn_trgt_id']
+                        ]);
+                        $responseMessage = 'Data ' . $nama . ' berhasil diubah. Menjadi Qty : ' . $item['qty1'];
+                    }
                 }
+            } else {
+                $data_tr_mutasi = TrMutasi::where('mutasi_id', $no_mutasi)->first();
+                $data_tr_mutasi->update([
+                    'tgl' => $request->tgl,
+                ]);
+                $responseMessage = 'Data transaksi berhasil diubah.';
             }
-        } else {
-            $data_tr_mutasi = TrMutasi::where('mutasi_id', $no_mutasi)->first();
-            $data_tr_mutasi->update([
-                'tgl' => $request->tgl,
-            ]);
-            $responseMessage = 'Data transaksi berhasil diubah.';
-        }
-        return response()->json(['success' => true, 'message' => $responseMessage], 200);
-    }
 
+            DB::commit();
+            return response()->json(["message" => $responseMessage, "code" => 200], 200);
+        } catch (\Exception $ex) {
+            DB::rollBack();
+            return response()->json(["message" => 'Terjadi kesalahan: ' . $ex->getMessage(), "code" => 500], 500);
+        }
+    }
 }
