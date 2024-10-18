@@ -196,15 +196,15 @@ Route::middleware('user')->group(function () {
         Route::get('/pengiriman-batangan/create', 'createBTG')->name('pengiriman-batangan.create');
         Route::post('/pengiriman-batangan/store', 'storeBTG')->name('pengiriman-batangan.store');
         Route::get('/pengiriman-batangan/history', 'indexBTG')->name('pengiriman-batangan.indexBTG');
-        Route::get('/pengiriman-batangan/history/edit/{mutasi_id}', 'editBTG')->name('pengiriman-batangan.edit');
-        Route::post('/pengiriman-batangan/history/update/{mutasi_id}', 'updateBTG')->name('pengiriman-batangan.update');
+        Route::get('/pengiriman-batangan/history/edit/{mutasi_id}', 'editBTG')->name('pengiriman-batangan.editBTG');
+        Route::post('/pengiriman-batangan/history/update/{mutasi_id}', 'updateBTG')->name('pengiriman-batangan.updateBTG');
         Route::get('/pengiriman-batangan/history/detail', 'detailBTG')->name('pengiriman-batangan.detailBTG');
 
         Route::get('/pengiriman-bjsk/create', 'createBJSK')->name('pengiriman-bjsk.create');
         Route::post('/pengiriman-bjsk/store', 'storeBJSK')->name('pengiriman-bjsk.store');
         Route::get('/pengiriman-bjsk/history', 'indexBJSK')->name('pengiriman-bjsk.indexBJSK');
-        Route::get('/pengiriman-bjsk/history/edit/{mutasi_id}', 'editBJSK')->name('pengiriman-bjsk.edit');
-        Route::post('/pengiriman-bjsk/history/update/{mutasi_id}', 'updateBJSK')->name('pengiriman-bjsk.update');
+        Route::get('/pengiriman-bjsk/history/edit/{mutasi_id}', 'editBJSK')->name('pengiriman-bjsk.editBJSK');
+        Route::post('/pengiriman-bjsk/history/update/{mutasi_id}', 'updateBJSK')->name('pengiriman-bjsk.updateBJSK');
         Route::get('/pengiriman-bjsk/history/detail', 'detailBJSK')->name('pengiriman-bjsk.detailBJSK');
     });
 

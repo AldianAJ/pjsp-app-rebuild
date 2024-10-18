@@ -90,13 +90,13 @@ Kirim Batangan
                         // }
                     },
                     {
-                        data: 'qty',
+                        data: 'qty1',
                         // render: function(data, type, row) {
                         //     return row.tr_trmsup_detail[0].qty;
                         // }
                     },
                     {
-                        data: 'satuan',
+                        data: 'satuan1',
                         // render: function(data, type, row) {
                         //     return row.tr_trmsup_detail[0].barang.satuan_beli;
                         // }

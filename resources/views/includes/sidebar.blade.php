@@ -286,7 +286,7 @@
                             </a>
                         </li>
                         <li>
-                            <a href="{{ route('pengiriman-bjsk.indexJSK') }}" class=" waves-effect">
+                            <a href="{{ route('pengiriman-bjsk.indexBJSK') }}" class=" waves-effect">
                                 <i class="bx bx-task"></i>
                                 <span key="t-terima">Pengiriman BJSK</span>
                             </a>

@@ -51,11 +51,6 @@ class PenjualanController extends Controller
         return view('pages.penjualan.create', compact('user', 'no_sj', 'hms_poo', 'armadas', 'cust_id'));
     }
 
-
-
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $no_sj = $request->no_sj;
@@ -93,9 +88,10 @@ class PenjualanController extends Controller
                 ]);
 
                 $gudangs = Gudang::select('gudang_id', 'nama')->where('status', 0)->where('gudang_id', 'GU006')->first();
+                $nama_cust = Cust::where('cust_id', $cust_id)->value('nama');
                 $id = str_pad(TrStok::count() + 1, 3, '0', STR_PAD_LEFT);
                 $stok_id = "{$gudangs->gudang_id}/{$item['spek_id']}/{$id}";
-                $ket = "Pengiriman barang dari " . $gudangs->nama . " ke " . $cust_id;
+                $ket = "Pengiriman barang dari " . $gudangs->nama . " ke " . $nama_cust;
 
                 $keluar = $item['qty_po'];
 
