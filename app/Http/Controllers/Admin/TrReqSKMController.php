@@ -22,7 +22,7 @@ class TrReqSKMController extends Controller
      */
     public function userAuth()
     {
-        $user = Auth::guard('user')->user();
+        $user = Auth::guard('web')->user();
 
         return $user;
     }
@@ -318,9 +318,9 @@ class TrReqSKMController extends Controller
     {
 
         $no_krmskms = $request->no_krmskm;
-        $penerima = $request->user_id;
+        $userId = Auth::user();
+        $penerima = $userId->user_id;
         $check_barang = $request->spek_id;
-
 
         DB::beginTransaction();
         try {
