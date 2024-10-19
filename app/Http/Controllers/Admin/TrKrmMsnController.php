@@ -120,13 +120,14 @@ class TrKrmMsnController extends Controller
                 'spek_id' => $item['spek_id'],
                 'gdg_asal' => $request->gdg_asal,
                 'gdg_tujuan' => $request->gdg_tujuan,
-                'qty' => $item['qty_beli'],
-                'satuan' => $item['satuan_beli'],
-                'qty_kcl' => $item['qty_kecil'],
-                'satuan_kcl' => $item['satuan_kecil'],
+                'qty1' => $item['qty_beli'],
+                'satuan1' => $item['satuan_beli'],
+                'qty2' => $item['qty_kecil'],
+                'satuan2' => $item['satuan_kecil'],
                 'qty_std' => $item['qty_std'],
                 'satuan_std' => $item['satuan_std'],
-                'ket' => $msn_trgt_id,
+                'msn_trgt_id' => $msn_trgt_id,
+                'ket' => $item['ket'],
             ]);
 
             $id = str_pad(TrStok::count() + 1, 3, '0', STR_PAD_LEFT);
@@ -193,7 +194,7 @@ class TrKrmMsnController extends Controller
             $details = DB::table('tr_mutasi_detail as a')
                 ->join('m_brg_spek as b', 'a.spek_id', '=', 'b.spek_id')
                 ->join('m_brg as c', 'b.brg_id', '=', 'c.brg_id')
-                ->select('b.spek_id', 'c.nm_brg', 'a.qty', 'a.satuan', 'a.qty_kcl', 'a.satuan_kcl', 'a.qty_std', 'a.satuan_std', 'b.konversi1', 'b.konversi2')
+                ->select('b.spek_id', 'c.nm_brg', 'a.qty1', 'a.satuan1', 'a.qty2', 'a.satuan2', 'a.qty_std', 'a.satuan_std', 'b.konversi1', 'b.konversi2')
                 ->where('a.mutasi_id', $no_mutasi)
                 ->where('a.status', 0)
                 ->get();

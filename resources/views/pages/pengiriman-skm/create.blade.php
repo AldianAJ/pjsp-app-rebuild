@@ -85,8 +85,7 @@ Tambah Pengiriman ke Mesin
                 document.getElementById('modal-konversi1').value = konversi1;
                 document.getElementById('modal-konversi2').value = konversi2;
                 document.getElementById('modal-satuan2').innerText = satuan2;
-                document.getElementById('modal-ket').value = msn_trgt_id;
-                // document.getElementById('modal-ket').value = spek;
+                document.getElementById('modal-ket').value = '';
                 document.getElementById('modal-spek-id').value = spek_id;
 
                 $('#dataSpek').modal('hide');
@@ -132,14 +131,6 @@ Tambah Pengiriman ke Mesin
 
                 AutoNumeric.set('#modal-qty-std', qtyStd1+qtyStd2);
             });
-
-            // $('#modal-qty-std').on('keyup', function() {
-            //     const qtyStd = parseFloat(AutoNumeric.getNumericString(this)) || 0;
-            //     const konversi1 = ($('#modal-konversi1').val());
-            //     const qtyBeli = qtyStd / konversi1;
-
-            //     AutoNumeric.set('#modal-qty-beli', qtyBeli);
-            // });
 
             let selectedItems = [];
 
@@ -478,6 +469,7 @@ Tambah Pengiriman ke Mesin
                                 <th>Nama</th>
                                 <th>Ket</th>
                                 <th>Qty</th>
+                                <th>Satuan</th>
                                 <th>Qty Kecil</th>
                                 <th>Satuan</th>
                                 <th>Action</th>

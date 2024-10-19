@@ -36,7 +36,7 @@ Edit Pengiriman Batangan
                             data: "nm_brg",
                         },
                         {
-                            data: "qty",
+                            data: "qty1",
                             render: function(data, type, row) {
                                 return `
                                 <span class="qty-value" style="width: 5.5rem;">${data}</span>
@@ -45,10 +45,10 @@ Edit Pengiriman Batangan
                             }
                         },
                         {
-                            data: "satuan",
+                            data: "satuan1",
                         },
                         {
-                            data: "qty_kcl",
+                            data: "qty2",
                             render: function(data, type, row) {
                                 return `
                                 <span class="qty-kcl-value" style="width: 5.5rem;">${data}</span>
@@ -57,7 +57,7 @@ Edit Pengiriman Batangan
                             }
                         },
                         {
-                            data: "satuan_kcl",
+                            data: "satuan2",
                         },
                         {
                             data: "qty_std",

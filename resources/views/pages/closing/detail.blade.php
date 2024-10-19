@@ -185,10 +185,7 @@ Closing Mesin
                                 autoFocus: true,
                                 enableFinishButton: false,
                                 onStepChanged: function(event, currentIndex) {
-                                    $('.number').each(function() {
-                                        let value = $(this).val().replace(/[^0-9]/g, '');
-                                        $(this).val(formatNumber(value));
-                                    });
+
                                 },
                             });
                             resetJQuerySteps('#form-detail-maker',3);
