@@ -78,7 +78,7 @@ class PenjualanController extends Controller
                 TrSJDetail::create([
                     'no_sj' => $trSj->no_sj,
                     'spek_id' => $item['spek_id'],
-                    'qty_karton' => $item['qty_po'],
+                    'qty_karton' => $item['selisih_krm'],
                     'qty_ball' => 0,
                     'qty_slop' => 0,
                     'qty_pack' => 0,
@@ -93,7 +93,7 @@ class PenjualanController extends Controller
                 $stok_id = "{$gudangs->gudang_id}/{$item['spek_id']}/{$id}";
                 $ket = "Pengiriman barang dari " . $gudangs->nama . " ke " . $nama_cust;
 
-                $keluar = $item['qty_po'];
+                $keluar = $item['selisih_krm'];
 
                 TrStok::create([
                     'stok_id' => $stok_id,

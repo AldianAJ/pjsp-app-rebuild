@@ -1,31 +1,31 @@
 @extends('layouts.app')
 
 @section('title')
-Tambah Pengiriman Batangan
+    Tambah Pengiriman BJSK
 @endsection
 
 @push('after-app-style')
-<link href="{{ asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
-<style>
-    .select2-container .select2-selection--single {
-        padding: 0.30rem 0.45rem;
-        height: 38.2px;
-    }
-</style>
+    <link href="{{ asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
+    <style>
+        .select2-container .select2-selection--single {
+            padding: 0.30rem 0.45rem;
+            height: 38.2px;
+        }
+    </style>
 @endpush
 
 @push('after-app-script')
-<script src="{{ asset('assets/libs/datatables.net/js/jquery.dataTables.min.js') }}"></script>
-<script src="{{ asset('assets/libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js') }}"></script>
-<!-- Responsive examples -->
-<script src="{{ asset('assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js') }}"></script>
-<script src="{{ asset('assets/libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js') }}"></script>
-<script src="{{ asset('assets/js/pages/datatables.init.js') }}"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/autonumeric/4.10.5/autoNumeric.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-<script>
-    $(document).ready(function() {
+    <script src="{{ asset('assets/libs/datatables.net/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js') }}"></script>
+    <!-- Responsive examples -->
+    <script src="{{ asset('assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js') }}"></script>
+    <script src="{{ asset('assets/js/pages/datatables.init.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/autonumeric/4.10.5/autoNumeric.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $(document).ready(function() {
             let selectedItems = [];
 
             $('input[name="tgl"]').on('change', function() {
@@ -76,13 +76,13 @@ Tambah Pengiriman Batangan
                 const modal = document.getElementById('qtyModal');
                 const msn_trgt_id = document.getElementById('msn_trgt_id').value;
                 document.getElementById('modal-brg-id').value = brg_id;
-                document.getElementById('modal-nm-brg').value = nm_brg;
+                document.getElementById('modal-nm-brg').value = spek;
                 document.getElementById('modal-qty1').value = '';
                 document.getElementById('modal-satuan1').innerText = satuan1;
                 document.getElementById('modal-qty-std').value = '';
                 document.getElementById('modal-konversi1').value = konversi1;
                 document.getElementById('modal-satuan2').innerText = satuan2;
-                document.getElementById('modal-ket').value = msn_trgt_id;
+                document.getElementById('modal-ket').value = '';
                 document.getElementById('modal-spek-id').value = spek_id;
 
                 $('#dataSpek').modal('hide');
@@ -113,14 +113,14 @@ Tambah Pengiriman Batangan
 
             $('#modal-qty-std').on('keyup', function() {
                 const qtyStd = parseFloat(AutoNumeric.getNumericString(this)) || 0;
-                const konversi1 = parseFloat($('#modal-konversi1').val()) || 1; // Prevent division by zero
+                const konversi1 = parseFloat($('#modal-konversi1').val()) || 1;
                 const qty1 = qtyStd / konversi1;
                 AutoNumeric.set('#modal-qty1', qty1);
             });
 
             function addItem() {
                 const brg_id = document.getElementById('modal-brg-id').value;
-                const nm_brg = document.getElementById('modal-nm-brg').value;
+                const spek = document.getElementById('modal-nm-brg').value;
                 const qty1 = parseFloat(AutoNumeric.getNumericString(document.getElementById('modal-qty1'))) || 0;
                 const satuan1 = document.getElementById('modal-satuan1').innerText;
                 const konversi1 = parseFloat(document.getElementById('modal-konversi1').value) || 0;
@@ -141,13 +141,13 @@ Tambah Pengiriman Batangan
 
                 selectedItems.push({
                     brg_id,
-                    nm_brg,
                     qty1,
                     satuan1,
                     qty_std,
                     satuan2,
                     ket,
-                    spek_id
+                    spek_id,
+                    spek
                 });
                 updateItems();
                 resetModalFields();
@@ -166,7 +166,7 @@ Tambah Pengiriman Batangan
                 itemsTable.innerHTML = selectedItems.map((item, index) => `
                 <tr>
                     <td>${index + 1}</td>
-                    <td>${item.nm_brg}</td>
+                    <td>${item.spek}</td>
                     <td>${item.ket}</td>
                     <td>${item.qty1}</td>
                     <td>${item.satuan1}</td>
@@ -183,7 +183,8 @@ Tambah Pengiriman Batangan
                 <input type="hidden" name="items[${index}][qty1]" value="${item.qty1}">
                 <input type="hidden" name="items[${index}][satuan1]" value="${item.satuan1}">
                 <input type="hidden" name="items[${index}][qty_std]" value="${item.qty_std}">
-                <input type="hidden" name="items[${index}][ket]" value="${item.ket}">
+                <input type="hidden" name="items[${index}][msn_trgt_id]" value="${item.msn_trgt_id}">
+                    <input type="hidden" name="items[${index}][ket]" value="${item.ket}">
                 <input type="hidden" name="items[${index}][satuan_std]" value="${item.satuan2}">
                 `).join('');
 
@@ -272,190 +273,192 @@ Tambah Pengiriman Batangan
         }
 
         document.addEventListener('DOMContentLoaded', loadOptions);
-</script>
+    </script>
 @endpush
 
 @section('content')
-<!-- Page Title -->
-<div class="row">
-    <div class="col-12">
-        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
-            <h4 class="mb-sm-0 font-size-18">Tambah Pengiriman Batangan</h4>
-        </div>
-    </div>
-</div>
-
-<!-- Main Form -->
-<div class="row">
-    <div class="col-md-12">
-        <!-- Display validation errors -->
-        @if ($errors->any())
-        <div class="alert alert-danger">
-            <ul>
-                @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-        @endif
-    </div>
-</div>
-
-<div class="row">
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">Data Transaksi</h5>
-                <form action="{{ route('pengiriman-bjsk.store') }}" method="post" enctype="multipart/form-data">
-                    @csrf
-                    <div class="form-group mt-3">
-                        <label for="mutasi_id">No. Pengiriman Batangan :</label>
-                        <input type="text" name="mutasi_id" id="mutasi_id" class="form-control" value="{{ $mutasi_id }}"
-                            readonly>
-                    </div>
-                    <div class="form-group mt-3">
-                        <label for="tgl">Tanggal</label>
-                        <input type="date" class="form-control" name="tgl" id="tgl"
-                            value="{{ old('tgl', \Carbon\Carbon::now()->format('Y-m-d')) }}" required>
-                    </div>
-                    <div class="form-group mt-3">
-                        <label for="msn_asal">Mesin Asal :</label>
-                        <select name="msn_asal" id="msn_asal" style="width: 100%"
-                            class="form-control @error('msn_asal') is-invalid @enderror" required
-                            onchange="getMsnTrgtId()">
-                            <option value="">-- Pilih Mesin Asal --</option>
-                        </select>
-                        @error('msn_asal')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-                    <div class="form-group mt-3">
-                        <label for="">Gudang Tujuan :</label>
-                        <input type="hidden" name="gudang_id" value="{{ $gdg_tujuan->gudang_id }}" required>
-                        <input type="text" class="form-control" value="{{ $gdg_tujuan->nama }}" readonly>
-                    </div>
-                    <input type="hidden" name="msn_trgt_id" id="msn_trgt_id" value="">
-                    <div id="items-container"></div>
-                    <div class="d-flex justify-content-end mt-3">
-                        <button type="submit" class="btn btn-primary waves-effect waves-light" id="saveButton" disabled>
-                            <i class="bx bx bxs-save align-middle me-2 font-size-18"></i>Simpan
-                        </button>
-                    </div>
-                </form>
+    <!-- Page Title -->
+    <div class="row">
+        <div class="col-12">
+            <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+                <h4 class="mb-sm-0 font-size-18">Tambah Pengiriman BJSK</h4>
             </div>
         </div>
     </div>
-    <div class="col-md-6">
-        <button type="button" class="btn btn-dark waves-effect waves-light" id="showDataBarangButton">
-            <i class="bx bx-plus-circle align-middle me-2 font-size-18"></i>Tambah Data Barang
-        </button>
-    </div>
-</div>
 
-<!-- Modal for Input Quantity -->
-<div class="modal fade" id="dataSpek" tabindex="-1" role="dialog" aria-labelledby="dataSpekLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 class="modal-title fw-bolder" id="dataSpekLabel">Data Barang</h3>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    <!-- Main Form -->
+    <div class="row">
+        <div class="col-md-12">
+            <!-- Display validation errors -->
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Data Transaksi</h5>
+                    <form action="{{ route('pengiriman-bjsk.store') }}" method="post" enctype="multipart/form-data">
+                        @csrf
+                        <div class="form-group mt-3">
+                            <label for="mutasi_id">No. Pengiriman Batangan :</label>
+                            <input type="text" name="mutasi_id" id="mutasi_id" class="form-control"
+                                value="{{ $mutasi_id }}" readonly>
+                        </div>
+                        <div class="form-group mt-3">
+                            <label for="tgl">Tanggal</label>
+                            <input type="date" class="form-control" name="tgl" id="tgl"
+                                value="{{ old('tgl', \Carbon\Carbon::now()->format('Y-m-d')) }}" required>
+                        </div>
+                        <div class="form-group mt-3">
+                            <label for="msn_asal">Mesin Asal :</label>
+                            <select name="msn_asal" id="msn_asal" style="width: 100%"
+                                class="form-control @error('msn_asal') is-invalid @enderror" required
+                                onchange="getMsnTrgtId()">
+                                <option value="">-- Pilih Mesin Asal --</option>
+                            </select>
+                            @error('msn_asal')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        <div class="form-group mt-3">
+                            <label for="">Gudang Tujuan :</label>
+                            <input type="hidden" name="gudang_id" value="{{ $gdg_tujuan->gudang_id }}" required>
+                            <input type="text" class="form-control" value="{{ $gdg_tujuan->nama }}" readonly>
+                        </div>
+                        <input type="hidden" name="msn_trgt_id" id="msn_trgt_id" value="">
+                        <div id="items-container"></div>
+                        <div class="d-flex justify-content-end mt-3">
+                            <button type="submit" class="btn btn-primary waves-effect waves-light" id="saveButton"
+                                disabled>
+                                <i class="bx bx bxs-save align-middle me-2 font-size-18"></i>Simpan
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
-            <div class="modal-body">
-                <div class="row">
-                    <div class="col-md-12">
-                        <div class="table-responsive">
-                            <table id="datatable-spek" class="table align-middle table-nowrap">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>No</th>
-                                        <th>Nama Barang</th>
-                                        <th>Spek</th>
-                                        <th>Satuan</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                </tbody>
-                            </table>
+        </div>
+        <div class="col-md-6">
+            <button type="button" class="btn btn-dark waves-effect waves-light" id="showDataBarangButton">
+                <i class="bx bx-plus-circle align-middle me-2 font-size-18"></i>Tambah Data Barang
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal for Input Quantity -->
+    <div class="modal fade" id="dataSpek" tabindex="-1" role="dialog" aria-labelledby="dataSpekLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title fw-bolder" id="dataSpekLabel">Data Barang</h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="table-responsive">
+                                <table id="datatable-spek" class="table align-middle table-nowrap">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>No</th>
+                                            <th>Nama Barang</th>
+                                            <th>Detail Barang</th>
+                                            <th>Satuan</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Selesai</button>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Selesai</button>
+                </div>
             </div>
         </div>
     </div>
-</div>
 
-<div class="modal fade" id="qtyModal" tabindex="-1" role="dialog" aria-labelledby="qtyModalLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 class="modal-title fw-bolder" id="qtyModalLabel">Input Qty</h3>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <input type="hidden" id="modal-brg-id">
-                <div class="mb-3">
-                    <label for="modal-nm-brg" class="form-label">Nama Barang</label>
-                    <input type="text" class="form-control" id="modal-nm-brg" readonly>
+    <div class="modal fade" id="qtyModal" tabindex="-1" role="dialog" aria-labelledby="qtyModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title fw-bolder" id="qtyModalLabel">Input Qty</h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <input type="hidden" id="modal-spek-id">
-                <div class="mb-3">
-                    <label for="modal-qty1" class="form-label">Qty</label>
-                    <div class="d-flex align-items-center">
-                        <input type="text" inputmode="numeric" class="form-control me-2" id="modal-qty1" min="1"
-                            required>
-                        <label for="modal-satuan1" class="form-label fw-bolder" id="modal-satuan1"></label>
+                <div class="modal-body">
+                    <input type="hidden" id="modal-brg-id">
+                    <div class="mb-3">
+                        <label for="modal-nm-brg" class="form-label">Nama Barang</label>
+                        <input type="text" class="form-control" id="modal-nm-brg" readonly>
+                    </div>
+                    <input type="hidden" id="modal-spek-id">
+                    <div class="mb-3 d-flex justify-content-between">
+                        <div class="me-2">
+                            <label for="modal-qty1" class="form-label">Qty</label>
+                            <div class="d-flex align-items-center">
+                                <input type="text" inputmode="numeric" class="form-control me-1" id="modal-qty1"
+                                    min="1" required>
+                                <label for="modal-satuan1" class="form-label fw-bolder" id="modal-satuan1"></label>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="modal-qty-std" class="form-label">Qty Konversi</label>
+                            <div class="d-flex align-items-center">
+                                <input type="text" inputmode="numeric" class="form-control me-1" id="modal-qty-std"
+                                    min="1" required>
+                                <label for="modal-satuan2" class="form-label fw-bolder" id="modal-satuan2"></label>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="modal-konversi1">
+                    <div class="mb-3">
+                        <label for="modal-ket" class="form-label">Keterangan</label>
+                        <textarea class="form-control" id="modal-ket"></textarea>
                     </div>
                 </div>
-                <input type="hidden" id="modal-konversi1">
-                <div class="mb-3">
-                    <label for="modal-qty-std" class="form-label">Qty Konversi</label>
-                    <div class="d-flex align-items-center">
-                        <input type="text" inputmode="numeric" class="form-control me-2" id="modal-qty-std" min="1"
-                            required>
-                        <label for="modal-satuan2" class="form-label fw-bolder" id="modal-satuan2"></label>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-primary" onclick="addItem()">Tambah</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-12 mt-2">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title fw-bolder">List Kirim Batangan</h4>
+                    <div class="table-responsive">
+                        <table class="table table-striped" id="selected-items-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>No</th>
+                                    <th>Nama</th>
+                                    <th>Ket</th>
+                                    <th>Qty</th>
+                                    <th>Satuan</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="selected-items">
+                            </tbody>
+                        </table>
                     </div>
                 </div>
-
-                <div class="mb-3">
-                    <label for="modal-ket" class="form-label">Keterangan</label>
-                    <textarea class="form-control" id="modal-ket"></textarea>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
-                <button type="button" class="btn btn-primary" onclick="addItem()">Tambah</button>
             </div>
         </div>
     </div>
-</div>
-
-<div class="row">
-    <div class="col-lg-12 mt-2">
-        <div class="card">
-            <div class="card-body">
-                <h4 class="card-title fw-bolder">List Kirim Batangan</h4>
-                <div class="table-responsive">
-                    <table class="table table-striped" id="selected-items-table">
-                        <thead class="table-light">
-                            <tr>
-                                <th>No</th>
-                                <th>Nama</th>
-                                <th>Ket</th>
-                                <th>Qty</th>
-                                <th>Satuan</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="selected-items">
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
 @endsection

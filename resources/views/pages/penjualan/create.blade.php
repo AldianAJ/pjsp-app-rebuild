@@ -37,15 +37,16 @@
                             $.each(data.data, function(index, spek) {
                                 $('#datatable-spek tbody').append(
                                     `<tr>
-                                    <td>${index + 1}</td>
-                                    <td>${spek.spek}</td>
-                                    <td>${Math.floor(spek.qty_po)}</td>
-                                    <td>${spek.satuan1}</td>
-                                    <td>
-                                        <button class="btn btn-primary select-spek"
-                                                onclick="selectSpek('${spek.spek}', ${Math.floor(spek.qty_po)}, '${spek.satuan1}', '${spek.satuan1}', ${spek.konversi1}, '${spek.satuan2}', '${spek.spek_id}')">Pilih</button>
-                                    </td>
-                                </tr>`
+                                        <td>${index + 1}</td>
+                                        <td>${spek.spek}</td>
+                                        <td>${Math.floor(spek.qty_po)}</td>
+                                        <td>${Math.floor(spek.selisih_krm)}</td>
+                                        <td>${spek.satuan1}</td>
+                                        <td>
+                                            <button class="btn btn-primary select-spek"
+                                                    onclick="selectSpek('${spek.spek}','${spek.satuan1}', ${spek.konversi1}, '${spek.satuan2}', '${spek.spek_id}', ${Math.floor(spek.selisih_krm)})">Pilih</button>
+                                        </td>
+                                    </tr>`
                                 );
                             });
                             $('#spekModal').modal('show');
@@ -54,24 +55,26 @@
                 }
             });
 
-            window.selectSpek = function(spek, qty, satuan1Param, satuan1, konversi, satuan2, spekId) {
+            window.selectSpek = function(spek, satuan1, konversi, satuan2, spekId, selisih_krm) {
                 $('#spek').val(spek);
-                $('#qty_po').val(Math.floor(qty));
+                $('#selisih_krm').val(Math.floor(selisih_krm));
                 $('#konversi1').val(konversi);
                 $('#satuan').text(satuan1);
-                $('#qty_po').data('satuan1', satuan1Param);
-                $('#qty_po').data('konversi', konversi);
-                $('#qty_po').data('satuan2', satuan2);
-                $('#keterangan').val(`${Math.floor(qty)} ${satuan1Param} @${qty * konversi} ${satuan2}`);
+                $('#selisih_krm').data('satuan1', satuan1);
+                $('#selisih_krm').data('konversi', konversi);
+                $('#selisih_krm').data('satuan2', satuan2);
+                $('#selisih_krm').data('max-qty', selisih_krm);
+                $('#keterangan').val(
+                    `${Math.floor(selisih_krm)} ${satuan1} @${selisih_krm * konversi} ${satuan2}`);
                 $('#spek').data('spek-id', spekId);
                 $('#qtyModal').modal('show');
             };
 
-            $('#qty_po').on('input', function() {
+            $('#selisih_krm').on('input', function() {
                 var qty = Math.floor($(this).val());
-                var satuan1 = $('#qty_po').data('satuan1');
-                var konversi = parseFloat($('#qty_po').data('konversi')) || 0;
-                var satuan2 = $('#qty_po').data('satuan2');
+                var satuan1 = $('#selisih_krm').data('satuan1');
+                var konversi = parseFloat($('#selisih_krm').data('konversi')) || 0;
+                var satuan2 = $('#selisih_krm').data('satuan2');
 
                 var qtySatuan2 = qty * konversi;
 
@@ -87,27 +90,41 @@
             $('#addItem').click(function() {
                 itemCount++;
                 var spek = $('#spek').val();
-                var qty_po = parseFloat($('#qty_po').val());
+                var selisih_krm = parseFloat($('#selisih_krm').val());
                 var no_batch = $('#no_batch').val();
                 var keterangan = $('#keterangan').val();
                 var spekId = $('#spek').data('spek-id');
-                var konversi = parseFloat($('#qty_po').data('konversi')) || 0;
+                var satuan1 = $('#selisih_krm').data('satuan1');
+                var konversi = parseFloat($('#selisih_krm').data('konversi')) || 0;
+                var maxQty = parseFloat($('#selisih_krm').data('max-qty'));
 
-                var qtySatuan2 = qty_po * konversi;
+                console.log(`selisih_krm: ${selisih_krm}, maxQty: ${maxQty}`); // Ambil maxQty dari data
+
+                if (selisih_krm > maxQty) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Warning',
+                        text: `Qty tidak boleh melebihi : ${maxQty} ${satuan1}`,
+                    });
+                    $('#selisih_krm').val(maxQty);
+                    return;
+                }
+
+                var qtySatuan2 = selisih_krm * konversi;
 
                 $('#selected-items tbody').append(
                     `<tr data-spek-id="${spekId}">
-                    <td>${itemCount}</td>
-                    <td>${spek}</td>
-                    <td>${no_batch}</td>
-                    <td>${keterangan}</td>
-                    <td><button class="btn btn-danger remove-item"><i class="bx bxs-trash align-middle font-size-14"></i></button></td>
-                </tr>`
+            <td>${itemCount}</td>
+            <td>${spek}</td>
+            <td>${no_batch}</td>
+            <td>${keterangan}</td>
+            <td><button class="btn btn-danger remove-item"><i class="bx bxs-trash align-middle font-size-14"></i></button></td>
+        </tr>`
                 );
 
                 $('#selected-items tbody tr:last-child').data('qty-pack', qtySatuan2);
 
-                $('#qty_po').val('');
+                $('#selisih_krm').val('');
                 $('#no_batch').val('');
                 $('#keterangan').val('');
                 $('#qtyModal').modal('hide');
@@ -129,13 +146,13 @@
                     const row = $(this);
                     const spek_id = row.data('spek-id');
                     const no_batch = row.find('td').eq(2).text();
-                    const qty_po = parseFloat(row.find('td').eq(3).text().split(' ')[0]);
+                    const selisih_krm = parseFloat(row.find('td').eq(3).text().split(' ')[0]);
                     const qty_total = row.data('qty-pack');
 
                     items.push({
                         spek_id: spek_id,
                         no_batch: no_batch,
-                        qty_po: qty_po,
+                        selisih_krm: selisih_krm,
                         qty_total: qty_total,
                         ket: row.find('td').eq(3).text()
                     });
@@ -152,7 +169,6 @@
                     value: JSON.stringify(items),
                 }).appendTo('form');
 
-                // Ajax submission
                 $.ajax({
                     url: $(this).attr('action'),
                     method: 'POST',
@@ -309,6 +325,7 @@
                                             <th>No</th>
                                             <th>Spek</th>
                                             <th>Qty PO</th>
+                                            <th>Qty Sisa PO</th>
                                             <th>Satuan</th>
                                             <th>Action</th>
                                         </tr>
@@ -341,9 +358,10 @@
                         <input type="text" id="spek" class="form-control" readonly>
                     </div>
                     <div class="mb-3">
-                        <label for="qty_po" class="form-label">Qty PO :</label>
+                        <label for="selisih_krm" class="form-label">Qty PO :</label>
                         <div class="d-flex align-items-center">
-                            <input type="text" inputmode="numeric" id="qty_po" class="form-control me-2" required>
+                            <input type="text" inputmode="numeric" id="selisih_krm" class="form-control me-2"
+                                required>
                             <label for="satuan" class="form-label fw-bolder" id="satuan"></label>
                         </div>
                     </div>

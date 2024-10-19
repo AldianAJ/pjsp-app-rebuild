@@ -249,7 +249,8 @@ class TrMutasiController extends Controller
                     'satuan1' => $item['satuan1'],
                     'qty_std' => $item['qty_std'],
                     'satuan_std' => $item['satuan_std'],
-                    'ket' => $msn_trgt_id,
+                    'msn_trgt_id' => $msn_trgt_id,
+                    'ket' => $item['ket']
                 ]);
             }
 
@@ -412,7 +413,7 @@ class TrMutasiController extends Controller
 
         if ($request->tgl) {
             return response()->json([
-                'msn_asal' => $msn_asal,
+                'msn_asal' => $msn_asal, 
             ]);
         }
 
@@ -447,7 +448,8 @@ class TrMutasiController extends Controller
                     'satuan1' => $item['satuan1'],
                     'qty_std' => $item['qty_std'],
                     'satuan_std' => $item['satuan_std'],
-                    'ket' => $msn_trgt_id,
+                    'msn_trgt_id' => $msn_trgt_id,
+                    'ket' => $item['ket'],
                 ]);
             }
 

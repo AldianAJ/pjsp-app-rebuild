@@ -239,13 +239,13 @@
                         <li>
                             <a href="{{ route('pengiriman-batangan.indexBTG') }}" class=" waves-effect">
                                 <i class="bx bx-task"></i>
-                                <span key="t-terima">Pengiriman Batangan</span>
+                                <span key="t-terima">Kirim Batangan</span>
                             </a>
                         </li>
                         <li>
                             <a href="{{ route('pengiriman-bjsk.indexBJSK') }}" class=" waves-effect">
                                 <i class="bx bx-task"></i>
-                                <span key="t-terima">Pengiriman BJSK</span>
+                                <span key="t-terima">Kirim BJSK</span>
                             </a>
                         </li>
                     @endif
@@ -282,13 +282,13 @@
                         <li>
                             <a href="{{ route('pengiriman-batangan.indexBTG') }}" class=" waves-effect">
                                 <i class="bx bx-task"></i>
-                                <span key="t-terima">Pengiriman Batangan</span>
+                                <span key="t-terima">Kirim Batangan</span>
                             </a>
                         </li>
                         <li>
                             <a href="{{ route('pengiriman-bjsk.indexBJSK') }}" class=" waves-effect">
                                 <i class="bx bx-task"></i>
-                                <span key="t-terima">Pengiriman BJSK</span>
+                                <span key="t-terima">Kirim BJSK</span>
                             </a>
                         </li>
                     @endif
@@ -326,13 +326,13 @@
                         <li>
                             <a href="{{ route('pengiriman-batangan.indexBTG') }}" class=" waves-effect">
                                 <i class="bx bx-task"></i>
-                                <span key="t-terima">Pengiriman Batangan</span>
+                                <span key="t-terima">Kirim Batangan</span>
                             </a>
                         </li>
                         <li>
                             <a href="{{ route('pengiriman-bjsk.indexBJSK') }}" class=" waves-effect">
                                 <i class="bx bx-task"></i>
-                                <span key="t-terima">Pengiriman BJSK</span>
+                                <span key="t-terima">Kirim BJSK</span>
                             </a>
                         </li>
                     @endif
