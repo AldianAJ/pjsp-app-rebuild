@@ -163,8 +163,6 @@ class TrMutasiController extends Controller
     {
         $user = $this->userAuth();
         $prefix = 'MKR/SKM/';
-        $currentYear = date('y');
-        $currentMonth = date('m');
 
         $lastEntry = TrMutasi::where('mutasi_id', 'LIKE', "{$prefix}%")
             ->orderBy('mutasi_id', 'desc')
@@ -373,8 +371,6 @@ class TrMutasiController extends Controller
     {
         $user = $this->userAuth();
         $prefix = 'PKG/SKM/';
-        $currentYear = date('y');
-        $currentMonth = date('m');
 
         $lastEntry = TrMutasi::where('mutasi_id', 'LIKE', "{$prefix}%")
             ->orderBy('mutasi_id', 'desc')

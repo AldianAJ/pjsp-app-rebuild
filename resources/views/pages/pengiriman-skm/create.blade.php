@@ -60,10 +60,8 @@ Tambah Pengiriman ke Mesin
             });
 
             $('input[name="tgl"]').on('change', function() {
-                // Mendapatkan elemen select
                 const select = document.getElementById('gdg_tujuan');
 
-                // Mengosongkan opsi sebelumnya (jika ada)
                 select.innerHTML = '<option value="">-- Memuat Mesin --</option>';
                 loadOptions();
             });

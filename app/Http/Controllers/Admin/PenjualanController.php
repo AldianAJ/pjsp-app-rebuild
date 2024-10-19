@@ -31,7 +31,12 @@ class PenjualanController extends Controller
     public function create(Request $request)
     {
         $user = $this->userAuth();
-        $no_sj = 'SJ/RSR-HMS' . '/' . date('y/m/' . str_pad(TrSJ::count() + 1, 3, '0', STR_PAD_LEFT));
+
+        $lastEntry = TrSJ::orderBy('no_sj', 'desc')
+            ->first();
+        $newNumber = $lastEntry ? intval(substr($lastEntry->no_sj, -3)) + 1 : 1;
+        $no_sj = "SJ/RSR-HMS/" . date('y/m/' . str_pad($newNumber, 3, '0', STR_PAD_LEFT));
+
         $hms_poo = TrHMSPO::with(['tr_hms_po_detail'])->where('status', 0)->get();
         $cust_id = Cust::where('cust_id', 'CS0001')->value('cust_id');
         $armadas = Armada::where('status', 0)->get();
