@@ -180,7 +180,7 @@ class BarangController extends Controller
 
                 $query = DB::table('tr_stok as a')
                     ->join('m_brg_spek as b', 'a.spek_id', '=', 'b.spek_id')
-                    ->select('a.tgl', 'b.spek', 'a.doc_id', 'a.ket', 'a.akhir')
+                    ->select('a.tgl', 'b.spek', 'a.doc_id', 'a.ket', 'a.awal','a.masuk','a.keluar','a.akhir')
                     ->where('a.gudang_id', $gudang_id)
                     ->where('a.spek_id', $spek_id);
 

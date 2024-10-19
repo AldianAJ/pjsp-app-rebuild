@@ -56,7 +56,7 @@ Penerimaan Barang
 
         $('#datatable').on('click', '.btn-detail', function() {
             let selectedData = mainTable.row($(this).closest('tr')).data();
-            $("#id-krm").text(selectedData.no_krmskm);
+            $("#id-krm").text(selectedData.no_krmskms);
 
             if ($.fn.DataTable.isDataTable('#detail-datatable')) {
                 $('#detail-datatable').DataTable().destroy();
@@ -68,7 +68,7 @@ Penerimaan Barang
                     type: "GET",
                     url: "{{ route('penerimaan-barang.terimaDetail') }}",
                     data: {
-                        no_krmskm: selectedData.no_krmskm
+                        no_krmskms: selectedData.no_krmskms
                     }
                 },
                 lengthMenu: [5],
@@ -167,28 +167,4 @@ Penerimaan Barang
         </div>
     </div>
 </div>
-
-@if (session()->has('success'))
-<script src="{{ asset('assets/libs/sweetalert2/sweetalert2.min.js') }}"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-                Swal.fire({
-                    toast: true,
-                    position: 'top-right',
-                    icon: 'success',
-                    title: '{{ session('success') }}',
-                    showConfirmButton: false,
-                    timer: 5000,
-                    didOpen: (toast) => {
-                        toast.addEventListener('mouseenter', Swal.stopTimer)
-                        toast.addEventListener('mouseleave', Swal.resumeTimer)
-                    },
-                    customClass: {
-                        popup: 'colored-toast'
-                    },
-                    showCloseButton: true
-                });
-            });
-</script>
-@endif
 @endsection

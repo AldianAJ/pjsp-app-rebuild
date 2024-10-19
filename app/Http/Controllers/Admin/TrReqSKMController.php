@@ -334,6 +334,7 @@ class TrReqSKMController extends Controller
                 ->update([
                     'tgl_trm' => $request->tgl_trm,
                     'penerima' => $penerima,
+                    'status' => 1,
                 ]);
 
             foreach ($check_barang as $spekId) {
@@ -343,6 +344,7 @@ class TrReqSKMController extends Controller
 
                 if ($detailPengiriman) {
                     $detailPengiriman->update([
+                        'status' => 1,
                         'diterima' => 0,
                     ]);
                 }
@@ -367,17 +369,6 @@ class TrReqSKMController extends Controller
                 ]);
             }
 
-            $pengirimans = TrKrmSKM::where('status', 0)->first();
-            if ($pengirimans) {
-                $pengirimans->update([
-                    'status' => 1,
-                ]);
-            }
-
-            TrKrmSKMDetail::where('status', 0)->update([
-                'status' => 1,
-            ]);
-
             DB::commit();
             return response()->json(["message" => "Data penerimaan barang berhasil ditambahkan", "code" => 200], 200);
         } catch (\Exception $ex) {
@@ -392,7 +383,7 @@ class TrReqSKMController extends Controller
             ->join('tr_krmskm_detail as b', 'a.no_krmskm', '=', 'b.no_krmskm')
             ->join('m_brg as c', 'b.brg_id', '=', 'c.brg_id')
             ->join('m_brg_spek as d', 'b.spek_id', '=', 'd.spek_id')
-            ->where('a.no_krmskm', $request->no_krmskm)
+            ->where('a.no_krmskm', $request->no_krmskms)
             ->where('b.diterima', 0)
             ->select('c.nm_brg', 'd.spek', 'b.qty_beli', 'b.satuan_beli')
             ->get();

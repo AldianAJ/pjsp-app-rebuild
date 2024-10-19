@@ -129,7 +129,6 @@ class PenjualanController extends Controller
                 ->join('m_cust as d', 'a.cust_id', '=', 'd.cust_id')
                 ->join('m_armada as e', 'a.no_pol', '=', 'e.no_pol')
                 ->select('a.no_sj', 'a.tgl', 'd.nama', 'b.no_po', 'a.no_segel', 'e.no_pol', 'a.driver')
-                ->where('b.status', 0)
                 ->where('a.status', 0)
                 ->distinct()
                 ->orderBy('no_sj', 'desc')
