@@ -36,6 +36,9 @@ Edit Pengiriman Batangan
                             data: "nm_brg",
                         },
                         {
+                            data: "spek",
+                        },
+                        {
                             data: "qty1",
                             render: function(data, type, row) {
                                 return `
@@ -331,9 +334,9 @@ Edit Pengiriman Batangan
     </div>
 </div>
 
-<div class="modal fade modal-lg" id="editDataBarangModal" tabindex="-1" role="dialog"
+<div class="modal modal-xl fade" id="editDataBarangModal" tabindex="-1" role="dialog"
     aria-labelledby="editDataBarangModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h3 class="modal-title fw-bolder" id="editDataBarangModalLabel">Data Barang</h3>
@@ -346,6 +349,7 @@ Edit Pengiriman Batangan
                             <tr>
                                 <th>No</th>
                                 <th>Nama Barang</th>
+                                <th>Detail Barang</th>
                                 <th>Qty</th>
                                 <th>Satuan</th>
                                 <th>Qty Konversi</th>

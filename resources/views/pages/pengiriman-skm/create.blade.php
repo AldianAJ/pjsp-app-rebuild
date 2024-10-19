@@ -33,7 +33,7 @@ Tambah Pengiriman ke Mesin
                     },
                     processing: true,
                     ordering: false,
-                    lengthMenu: [5],
+                    lengthMenu: [10],
                     columns: [{
                             data: null,
                             render: (data, type, row, meta) => meta.row + 1

@@ -174,27 +174,25 @@ class TrMutasiController extends Controller
 
         $date = $request->tgl;
 
-        $msn_asal = DB::table('tr_target_week as a')
-            ->join('tr_target_harian as b', 'a.week_id', '=', 'b.week_id')
-            ->join('tr_target_shift as c', 'b.harian_id', '=', 'c.harian_id')
-            ->join('tr_target_mesin as d', 'c.shift_id', '=', 'd.shift_id')
-            ->join('m_mesin as e', 'd.mesin_id', '=', 'e.mesin_id')
-            ->where('d.status', 0)
-            ->where('e.mesin_id', 'LIKE', 'MK%')
-            ->whereDate('b.tgl', $date)
-            ->select('b.tgl', 'd.msn_trgt_id', 'c.shift', 'd.mesin_id', 'e.nama')
+        $msn_asal = DB::table('tr_target_harian as a')
+            ->join('tr_target_shift as b', 'a.harian_id', '=', 'b.harian_id')
+            ->join('tr_target_mesin as c', 'b.shift_id', '=', 'c.shift_id')
+            ->join('m_mesin as d', 'c.mesin_id', '=', 'd.mesin_id')
+            ->where('c.status', 0)
+            ->where('d.mesin_id', 'LIKE', 'MK%')
+            ->whereDate('a.tgl', $date)
+            ->select('a.tgl', 'c.msn_trgt_id', 'b.shift', 'd.mesin_id', 'd.nama')
             ->distinct()
             ->get();
 
-        $msn_tujuan = DB::table('tr_target_week as a')
-            ->join('tr_target_harian as b', 'a.week_id', '=', 'b.week_id')
-            ->join('tr_target_shift as c', 'b.harian_id', '=', 'c.harian_id')
-            ->join('tr_target_mesin as d', 'c.shift_id', '=', 'd.shift_id')
-            ->join('m_mesin as e', 'd.mesin_id', '=', 'e.mesin_id')
-            ->where('d.status', 0)
-            ->where('e.mesin_id', 'LIKE', 'HLP%')
-            ->whereDate('b.tgl', $date)
-            ->select('b.tgl', 'd.msn_trgt_id', 'c.shift', 'd.mesin_id', 'e.nama')
+        $msn_tujuan = DB::table('tr_target_harian as a')
+            ->join('tr_target_shift as b', 'a.harian_id', '=', 'b.harian_id')
+            ->join('tr_target_mesin as c', 'b.shift_id', '=', 'c.shift_id')
+            ->join('m_mesin as d', 'c.mesin_id', '=', 'd.mesin_id')
+            ->where('c.status', 0)
+            ->where('d.mesin_id', 'LIKE', 'HLP%')
+            ->whereDate('a.tgl', $date)
+            ->select('a.tgl', 'c.msn_trgt_id', 'b.shift', 'd.mesin_id', 'd.nama')
             ->distinct()
             ->get();
 
@@ -310,7 +308,7 @@ class TrMutasiController extends Controller
             $details = DB::table('tr_mutasi_detail as a')
                 ->join('m_brg_spek as b', 'a.spek_id', '=', 'b.spek_id')
                 ->join('m_brg as c', 'b.brg_id', '=', 'c.brg_id')
-                ->select('b.spek_id', 'c.nm_brg', 'a.qty1', 'a.satuan1', 'a.qty_std', 'a.satuan_std', 'b.konversi1')
+                ->select('b.spek_id', 'b.spek', 'c.nm_brg', 'a.qty1', 'a.satuan1', 'a.qty_std', 'a.satuan_std', 'b.konversi1')
                 ->where('a.mutasi_id', $no_mutasi)
                 ->where('a.status', 0)
                 ->get();
@@ -364,6 +362,7 @@ class TrMutasiController extends Controller
             ->join('m_brg_spek as c', 'b.spek_id', '=', 'c.spek_id')
             ->join('m_brg as d', 'c.brg_id', '=', 'd.brg_id')
             ->where('a.mutasi_id', $request->mutasi_id)
+            ->where('a.status', 0)
             ->select('d.nm_brg', 'c.spek', 'b.qty1', 'b.satuan1')
             ->get();
 
@@ -385,15 +384,14 @@ class TrMutasiController extends Controller
 
         $date = $request->tgl;
 
-        $msn_asal = DB::table('tr_target_week as a')
-            ->join('tr_target_harian as b', 'a.week_id', '=', 'b.week_id')
-            ->join('tr_target_shift as c', 'b.harian_id', '=', 'c.harian_id')
-            ->join('tr_target_mesin as d', 'c.shift_id', '=', 'd.shift_id')
-            ->join('m_mesin as e', 'd.mesin_id', '=', 'e.mesin_id')
-            ->where('d.status', 0)
-            ->where('e.mesin_id', 'LIKE', 'HLP%')
-            ->whereDate('b.tgl', $date)
-            ->select('b.tgl', 'd.msn_trgt_id', 'c.shift', 'd.mesin_id', 'e.nama')
+        $msn_asal = DB::table('tr_target_harian as a')
+            ->join('tr_target_shift as b', 'a.harian_id', '=', 'b.harian_id')
+            ->join('tr_target_mesin as c', 'b.shift_id', '=', 'c.shift_id')
+            ->join('m_mesin as d', 'c.mesin_id', '=', 'd.mesin_id')
+            ->where('c.status', 0)
+            ->where('d.mesin_id', 'LIKE', 'HLP%')
+            ->whereDate('a.tgl', $date)
+            ->select('a.tgl', 'c.msn_trgt_id', 'b.shift', 'd.mesin_id', 'd.nama')
             ->distinct()
             ->get();
 
@@ -413,7 +411,7 @@ class TrMutasiController extends Controller
 
         if ($request->tgl) {
             return response()->json([
-                'msn_asal' => $msn_asal, 
+                'msn_asal' => $msn_asal,
             ]);
         }
 
@@ -496,6 +494,8 @@ class TrMutasiController extends Controller
             ->join('m_brg_spek as c', 'b.spek_id', '=', 'c.spek_id')
             ->join('m_brg as d', 'c.brg_id', '=', 'd.brg_id')
             ->where('a.mutasi_id', $request->mutasi_id)
+            ->where('a.status', 0)
+            ->where('b.status', 0)
             ->select('d.nm_brg', 'c.spek', 'b.qty1', 'b.satuan1')
             ->get();
 
