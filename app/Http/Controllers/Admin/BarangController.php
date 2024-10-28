@@ -18,9 +18,6 @@ class BarangController extends Controller
         return $user;
     }
 
-    /**
-     * Display a listing of the resource.
-     */
     public function index(Request $request)
     {
         $user = $this->userAuth();
@@ -39,9 +36,6 @@ class BarangController extends Controller
         return view('pages.barang.index', compact('user'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         $user = $this->userAuth();
@@ -50,9 +44,6 @@ class BarangController extends Controller
         return view('pages.barang.create', compact('barang_id', 'user', 'suppliers'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $request->validate([
@@ -80,17 +71,6 @@ class BarangController extends Controller
         return redirect()->route('barang')->with('success', 'Data barang berhasil ditambahkan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show()
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $brg_id)
     {
         $data = Barang::where('brg_id', $brg_id)->first();
@@ -98,9 +78,6 @@ class BarangController extends Controller
         return view('pages.barang.edit', compact('data', 'suppliers', 'brg_id'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, string $brg_id)
     {
         $request->validate([

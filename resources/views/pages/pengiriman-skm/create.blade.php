@@ -6,6 +6,12 @@ Tambah Pengiriman ke Mesin
 
 @push('after-app-style')
 <link href="{{ asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
+<style>
+    .select2-container .select2-selection--single {
+        padding: 0.30rem 0.45rem;
+        height: 38.2px;
+    }
+</style>
 @endpush
 
 @push('after-app-script')
@@ -17,62 +23,69 @@ Tambah Pengiriman ke Mesin
 <script src="{{ asset('assets/js/pages/datatables.init.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/autonumeric/4.10.5/autoNumeric.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
     $(document).ready(function() {
-            $('#showDataBarangButton').on('click', function() {
-                if ($.fn.DataTable.isDataTable('#datatable-spek')) {
-                    $('#datatable-spek').DataTable().clear().destroy();
-                }
+        let selectedItems = [];
 
-                $('#datatable-spek').DataTable({
-                    ajax: {
-                        url: "{{ route('pengiriman-skm.create') }}",
-                        data: {
-                            type: 'speks',
-                        }
-                    },
-                    processing: true,
-                    ordering: false,
-                    lengthMenu: [10],
-                    columns: [{
-                            data: null,
-                            render: (data, type, row, meta) => meta.row + 1
-                        },
-                        {
-                            data: "nm_brg"
-                        },
-                        {
-                            data: "spek"
-                        },
-                        {
-                            data: "satuan1"
-                        },
-                        {
-                            data: null,
-                            render: (data, type, row) => `<button type="button" class="btn btn-primary font-size-14 waves-effect waves-light" onclick="showQtyModal('${row.brg_id}', '${row.nm_brg}', '${row.satuan1}', '${row.satuan2}', '${row.konversi1}', '${row.satuan3}', '${row.konversi2}', '${row.spek_id}', '${row.spek}')">
-                                Pilih
-                                </button>`
-                        }
-                    ],
-                });
-
-                $('#dataSpek').modal('show');
-            });
+            loadOptions();
 
             $('input[name="tgl"]').on('change', function() {
-                const select = document.getElementById('gdg_tujuan');
+                const msn_tujuan_tgl = document.getElementById('msn_tujuan');
 
-                select.innerHTML = '<option value="">-- Memuat Mesin --</option>';
+                msn_tujuan_tgl.innerHTML = '<option value="">-- Memuat Mesin --</option>';
                 loadOptions();
             });
 
-            window.showQtyModal = function(brg_id, nm_brg, satuan1, satuan2, konversi1, satuan3, konversi2, spek_id, spek) {
+            function checkButtonState() {
+                const msn_tujuan = $('#msn_tujuan').val();
+                $('#showDataBarangButton').prop('disabled', !msn_tujuan);
+            }
+
+            $('#msn_tujuan').on('change', function() {
+                checkButtonState();
+            });
+
+            $('#showDataBarangButton').on('click', function() {
+        if ($.fn.DataTable.isDataTable('#datatable-spek')) {
+            $('#datatable-spek').DataTable().clear().destroy();
+        }
+
+        const brg_id = $('#msn_tujuan').find(':selected').data('brg_id');
+        $('#datatable-spek').DataTable({
+            ajax: {
+                url: "{{ route('pengiriman-skm.createKRMMSN') }}",
+                data: { brg_id: brg_id }
+            },
+            processing: true,
+            ordering: false,
+            lengthMenu: [10],
+            columns: [{
+                data: null,
+                render: (data, type, row, meta) => meta.row + 1
+            },
+            {
+                data: "nm_brg"
+            },
+            {
+                data: "spek"
+            },
+            {
+                data: "satuan1"
+            },
+            {
+                data: null,
+                render: (data, type, row) => `<button type="button" class="btn btn-primary" onclick="showQtyModal('${row.brg_id}', '${row.nm_brg}', '${row.satuan1}', '${row.satuan2}', '${row.satuan3}', '${row.konversi1}', '${row.konversi2}', '${row.spek_id}', '${row.spek}')">Pilih</button>`
+            }]
+        });
+
+        $('#dataSpek').modal('show');
+    });
+
+            window.showQtyModal = function(brg_id, nm_brg, satuan1, satuan2, satuan3, konversi1, konversi2, spek_id,
+                spek) {
                 const modal = document.getElementById('qtyModal');
                 const msn_trgt_id = document.getElementById('msn_trgt_id').value;
-                $('#qtyModal').find('input[type="text"]').val('');
-                AutoNumeric.set('#modal-qty-beli', '');
-                AutoNumeric.set('#modal-qty-kecil', '');
-                AutoNumeric.set('#modal-qty-std', '');
                 document.getElementById('modal-brg-id').value = brg_id;
                 document.getElementById('modal-nm-brg').value = nm_brg;
                 document.getElementById('modal-qty-beli').value = '';
@@ -109,14 +122,12 @@ Tambah Pengiriman ke Mesin
                 digitGroupSeparator: '.'
             });
 
-            var qtyStd1 = 0;
-            var qtyStd2 = 0;
             $('#modal-qty-beli').on('keyup', function() {
                 const qtyBeli = parseFloat(AutoNumeric.getNumericString(this)) || 0;
                 const konversi1 = parseFloat($('#modal-konversi1').val());
                 qtyStd1 = qtyBeli * konversi1;
 
-                AutoNumeric.set('#modal-qty-std', qtyStd1+qtyStd2);
+                AutoNumeric.set('#modal-qty-std', qtyStd1 + qtyStd2);
             });
 
             $('#modal-qty-kecil').on('keyup', function() {
@@ -127,30 +138,32 @@ Tambah Pengiriman ke Mesin
                     qtyStd2 = qtyKecil / konversi2 * konversi1;
                 }
 
-                AutoNumeric.set('#modal-qty-std', qtyStd1+qtyStd2);
+                AutoNumeric.set('#modal-qty-std', qtyStd1 + qtyStd2);
             });
 
-            let selectedItems = [];
+            $('#msn_tujuan').select2({
+                width: 'resolve'
+            });
 
             function addItem() {
                 const brg_id = document.getElementById('modal-brg-id').value;
                 const nm_brg = document.getElementById('modal-nm-brg').value;
-                const qty_beli = parseFloat(AutoNumeric.getNumericString(document.getElementById(
+                const qty1 = parseFloat(AutoNumeric.getNumericString(document.getElementById(
                     'modal-qty-beli'))) || 0;
                 const satuan1 = document.getElementById('modal-satuan1').innerText;
                 const konversi1 = parseFloat(document.getElementById('modal-konversi1').value) || 0;
-                const qty_kecil = parseFloat(AutoNumeric.getNumericString(document.getElementById(
+                const qty2 = parseFloat(AutoNumeric.getNumericString(document.getElementById(
                     'modal-qty-kecil'))) || 0;
                 const satuan3 = document.getElementById('modal-satuan3').innerText;
                 const konversi2 = parseFloat(document.getElementById('modal-konversi2').value) || 0;
                 const qty_std = parseFloat(AutoNumeric.getNumericString(document.getElementById(
                     'modal-qty-std'))) || 0;
-                const qty_beli2 = (qty_kecil / konversi2)+qty_beli;
+                const qty12 = (qty2 / konversi2) + qty1;
                 const satuan2 = document.getElementById('modal-satuan2').innerText;
                 const ket = document.getElementById('modal-ket').value;
                 const spek_id = document.getElementById('modal-spek-id').value;
 
-                if (qty_beli <= 0 || qty_std <= 0) {
+                if (qty1 <= 0 || qty_std <= 0) {
                     Swal.fire({
                         icon: 'error',
                         title: 'Tidak Bisa',
@@ -162,12 +175,12 @@ Tambah Pengiriman ke Mesin
                 selectedItems.push({
                     brg_id,
                     nm_brg,
-                    qty_beli,
+                    qty1,
                     satuan1,
-                    qty_kecil,
+                    qty2,
                     satuan3,
                     qty_std,
-                    qty_beli2,
+                    qty12,
                     satuan2,
                     ket,
                     spek_id,
@@ -194,9 +207,9 @@ Tambah Pengiriman ke Mesin
                 <td>${index + 1}</td>
                 <td>${item.nm_brg}</td>
                 <td>${item.ket}</td>
-                <td>${item.qty_beli}</td>
+                <td>${item.qty1}</td>
                 <td>${item.satuan1}</td>
-                <td>${item.qty_kecil}</td>
+                <td>${item.qty2}</td>
                 <td>${item.satuan3}</td>
                 <td>
                     <button class="btn btn-danger waves-effect waves-light" onclick="removeItem(${index})">
@@ -208,12 +221,12 @@ Tambah Pengiriman ke Mesin
 
                 itemsContainer.innerHTML = selectedItems.map((item, index) => `
             <input type="hidden" name="items[${index}][brg_id]" value="${item.brg_id}">
-            <input type="hidden" name="items[${index}][qty_beli]" value="${item.qty_beli}">
+            <input type="hidden" name="items[${index}][qty1]" value="${item.qty1}">
             <input type="hidden" name="items[${index}][satuan_beli]" value="${item.satuan1}">
-            <input type="hidden" name="items[${index}][qty_kecil]" value="${item.qty_kecil}">
+            <input type="hidden" name="items[${index}][qty2]" value="${item.qty2}">
             <input type="hidden" name="items[${index}][satuan_kecil]" value="${item.satuan3}">
             <input type="hidden" name="items[${index}][qty_std]" value="${item.qty_std}">
-            <input type="hidden" name="items[${index}][qty_beli2]" value="${item.qty_beli2}">
+            <input type="hidden" name="items[${index}][qty12]" value="${item.qty12}">
             <input type="hidden" name="items[${index}][satuan_std]" value="${item.satuan2}">
             <input type="hidden" name="items[${index}][ket]" value="${item.ket}">
             <input type="hidden" name="items[${index}][spek_id]" value="${item.spek_id}">
@@ -223,41 +236,36 @@ Tambah Pengiriman ke Mesin
             }
         });
 
-        // Fungsi untuk memuat opsi dari server
         async function loadOptions() {
-            try {
-                // Mengambil data dari server menggunakan fetch API
-                const tgl = document.getElementById('tgl').value;
-                const response = await fetch('{{ route('pengiriman-skm.create') }}?tgl=' + tgl);
-                const optionsData = await response.json();
+        try {
+            const tgl = $('input[name="tgl"]').val();
+            const response = await fetch('{{ route('pengiriman-skm.createKRMMSN') }}?tgl=' + tgl);
+            const optionsData = await response.json();
 
-                // Mendapatkan elemen select
-                const select = document.getElementById('gdg_tujuan');
+            const msn_tujuan_tgl = document.getElementById('msn_tujuan');
 
-                // Mengosongkan opsi sebelumnya (jika ada)
-                select.innerHTML = '<option value="">-- Pilih Mesin Tujuan --</option>';
+            msn_tujuan_tgl.innerHTML = '<option value="">-- Memuat Mesin --</option>';
 
-                // Looping data dari server dan menambahkan opsi ke select
-                optionsData.forEach(option => {
-                    const newOption = document.createElement('option');
-                    // document.getElementById('msn_trgt_id').value = option.msn_trgt_id;
-                    newOption.value =  option.mesin_id; // Nilai untuk setiap option (misalnya, ID)
-                    newOption.text = '(Shift ' + option.shift + ') ' + option.nama; // Teks yang akan ditampilkan
-                    newOption.setAttribute('data-msn_trgt_id', option.msn_trgt_id);
-                    select.add(newOption);
-                });
-            } catch (error) {
-                console.error('Error fetching data:', error);
-            }
+            if (Array.isArray(optionsData.msn_tujuan)) {
+                    optionsData.msn_tujuan.forEach(option => {
+                        const newOption = document.createElement('option');
+                        newOption.value = option.mesin_id;
+                        newOption.text = '(Shift ' + option.shift + ') ' + option.nama;
+                        newOption.setAttribute('data-msn_trgt_id', option.msn_trgt_id);
+                        msn_tujuan_tgl.add(newOption);
+                    });
+                }
+        } catch (error) {
+            console.error('Error fetching data:', error);
         }
+    }
 
         function getMsnTrgtId() {
-            const selectedOption = document.getElementById('gdg_tujuan');
+            const selectedOption = document.getElementById('msn_tujuan');
             const msnTrgtId = selectedOption.options[selectedOption.selectedIndex].dataset.msn_trgt_id;
             document.getElementById('msn_trgt_id').value = msnTrgtId;
         }
 
-        // Memanggil loadOptions saat halaman pertama kali dimuat
         document.addEventListener('DOMContentLoaded', loadOptions);
 </script>
 @endpush
@@ -293,60 +301,42 @@ Tambah Pengiriman ke Mesin
         <div class="card">
             <div class="card-body">
                 <h5 class="card-title">Data Transaksi</h5>
-                <form action="{{ route('pengiriman-skm.store') }}" method="post" enctype="multipart/form-data">
+                <form action="{{ route('pengiriman-skm.storeKRMMSN') }}" method="post" enctype="multipart/form-data">
                     @csrf
-                    {{-- <div class="form-group mt-3">
-                        <label for="no_trm">No. Dokumen</label>
-                        <input type="text" class="form-control" name="no_trm" value="{{ old('no_trm', $no_trm) }}"
-                            required>
-                    </div> --}}
+                    <div class="form-group mt-3">
+                        <label for="no_trm">No. Pengiriman :</label>
+                        <input type="text" name="no_trm" id="no_trm" class="form-control" value="{{ $mutasi_id }}"
+                            readonly>
+                    </div>
                     <div class="form-group mt-3">
                         <label for="tgl">Tanggal</label>
                         <input type="date" class="form-control" name="tgl" id="tgl"
                             value="{{ old('tgl', \Carbon\Carbon::now()->format('Y-m-d')) }}" required>
                     </div>
-                    <input type="hidden" name="msn_trgt_id" id="msn_trgt_id" value="">
                     <div class="form-group mt-3">
-                        <label for="gdg_asal">Gudang Asal :</label>
-                        <input type="text" class="form-control" name="gudang" id="gudang"
-                            value="{{ $gudangs[0]->nama }}" readonly>
-                        <input type="hidden" class="form-control" name="gdg_asal" id="gdg_asal" value="{{ $gudang_id }}"
-                            readonly>
-                        {{-- <select name="gdg_asal" id="gdg_asal" style="width: 100%"
-                            class="form-control @error('gdg_asal') is-invalid @enderror" style="width: 100%;" required>
-                            <option value="{{ $gudang_id }}" selected>{{ $gudangs[0]->nama }}</option>
-                            @foreach ($mesins as $mesin)
-                            <option value="{{ $mesin->mesin_id }}">
+                        <label for="">Gudang asal :</label>
+                        <input type="hidden" name="gdg_asal" value="{{ $gdg_asal->gudang_id }}" required>
+                        <input type="text" class="form-control" value="{{ $gdg_asal->nama }}" readonly>
+                    </div>
+                    <div class="form-group mt-3">
+                        <label for="msn_tujuan">Mesin Tujuan :</label>
+                        <select name="msn_tujuan" id="msn_tujuan" style="width: 100%"
+                            class="form-control @error('msn_tujuan') is-invalid @enderror" required>
+                            <option value="">-- Pilih Mesin Tujuan --</option>
+                            @foreach ($msn_tujuan as $mesin)
+                            <option value="{{ $mesin->mesin_id }}" @if (old('msn_tujuan')==$mesin->mesin_id) selected
+                                @endif>
                                 {{ $mesin->nama }}
                             </option>
                             @endforeach
-                        </select> --}}
-                        @error('gdg_asal')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="form-group mt-3">
-                        <label for="gdg_tujuan">Mesin Tujuan :</label>
-                        <select name="gdg_tujuan" id="gdg_tujuan" style="width: 100%"
-                            class="form-control @error('gdg_tujuan') is-invalid @enderror" style="width: 100%;" required
-                            onchange="getMsnTrgtId()">
-                            <option value="">-- Memuat Mesin --</option>
-                            {{-- @foreach ($mesins as $mesin)
-                            <option value="{{ $mesin->mesin_id }}">
-                                {{ $mesin->nama }}
-                            </option>
-                            @endforeach --}}
                         </select>
-                        @error('gdg_tujuan')
+                        @error('msn_tujuan')
                         <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
+                    <input type="hidden" name="msn_trgt_id" id="msn_trgt_id" value="">
                     <div id="items-container"></div> <!-- Container for items input fields -->
                     <div class="d-flex justify-content-end mt-3">
-                        <a href="{{ route('pengiriman-skm') }}" class="btn btn-secondary waves-effect waves-light me-2">
-                            <i class="bx bx-caret-left align-middle me-2 font-size-18"></i>Kembali
-                        </a>
                         <button type="submit" class="btn btn-primary waves-effect waves-light" id="saveButton" disabled>
                             <i class="bx bx bxs-save align-middle me-2 font-size-18"></i>Simpan
                         </button>
@@ -440,7 +430,6 @@ Tambah Pengiriman ke Mesin
                         <label for="modal-satuan2" class="form-label fw-bolder" id="modal-satuan2"></label>
                     </div>
                 </div>
-
                 <div class="mb-3">
                     <label for="modal-ket" class="form-label">Keterangan</label>
                     <textarea class="form-control" id="modal-ket"></textarea>
@@ -458,7 +447,7 @@ Tambah Pengiriman ke Mesin
     <div class="col-lg-12 mt-2">
         <div class="card">
             <div class="card-body">
-                <h5 class="card-title">List Kirim Barang</h5>
+                <h4 class="card-title fw-bolder mb-4">List Kirim Barang</h4>
                 <div class="table-responsive">
                     <table class="table table-striped" id="selected-items-table">
                         <thead class="table-light">

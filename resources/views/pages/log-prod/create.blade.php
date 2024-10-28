@@ -19,225 +19,247 @@ Tambah Log Produksi
 <script>
     $('#minggu').select2({
             selectOnClose: true,
-            width: 'resolve' // need to override the changed default
+            width: 'resolve'
         });
 
         $('input[name="tgl"]').on('input blur', function() {
             const selectedDate = $(this).val();
 
-                if ($.fn.DataTable.isDataTable('#datatable-machines')) {
-                    $('#datatable-machines').DataTable().clear().destroy();
-                }
+            if ($.fn.DataTable.isDataTable('#datatable-machines')) {
+                $('#datatable-machines').DataTable().clear().destroy();
+            }
 
-                $('#datatable-machines').DataTable({
-                    ajax: {
-                        url: "{{ route('log-produksi.create') }}",
-                        data: {
-                            type: 'machines',
-                            date: selectedDate
-                        }
+            $('#datatable-machines').DataTable({
+                ajax: {
+                    url: "{{ route('log-produksi.create') }}",
+                    data: {
+                        type: 'machines',
+                        date: selectedDate
+                    }
+                },
+                columns: [{
+                        data: null,
+                        render: (data, type, row, meta) => meta.row + 1
                     },
-                    columns: [{
-                            data: null,
-                            render: (data, type, row, meta) => meta.row + 1
-                        },
-                        {
-                            data: "nm_brg"
-                        },
-                        {
-                            data: "shift"
-                        },
-                        {
-                            data: "nama"
-                        },
-                        {
-                            data: null,
-                            render: (data, type, row) => `
-                        <button type="button" class="btn btn-primary font-size-14 waves-effect waves-light" onclick="pilihMesin('${row.msn_trgt_id}','${row.shift}','${row.nm_brg}')">
-                        Pilih
-                    </button>`
-                        }
-                    ]
-                });
-
-                $('#dataMesin').modal('show');
+                    {
+                        data: "nm_brg"
+                    },
+                    {
+                        data: "shift"
+                    },
+                    {
+                        data: "nama"
+                    },
+                    {
+                        data: null,
+                        render: (data, type, row) => `
+                <button type="button" class="btn btn-primary font-size-14 waves-effect waves-light" onclick="pilihMesin('${row.msn_trgt_id}','${row.shift}','${row.nm_brg}')">
+                    Pilih
+                </button>`
+                    }
+                ]
             });
 
-            let selectedItems = [];
+            $('#dataMesin').modal('show');
+        });
 
-            function addItem() {
-                const msn_trgt_id = document.getElementById('msn_trgt_id').value;
-                const shift = document.getElementById('shift').value;
-                const produksi = document.getElementById('produksi').value;
-                const trouble = document.getElementById('trouble').value;
-                const penanganan = document.getElementById('penanganan').value;
-                const waktu_mulai = document.getElementById('waktu_mulai').value;
-                const waktu_selesai = document.getElementById('waktu_selesai').value;
-                const lost_time = document.getElementById('lost_time').value;
-                const lost_time_text = document.getElementById('lost_time_text').value;
-                const ket = document.getElementById('ket').value;
-                const pic = document.getElementById('pic').value;
+        let selectedItems = [];
 
-                selectedItems.push({
-                    msn_trgt_id,
-                    shift,
-                    produksi,
-                    trouble,
-                    penanganan,
-                    waktu_mulai,
-                    waktu_selesai,
-                    lost_time,
-                    lost_time_text,
-                    ket,
-                    pic,
-                });
-                updateItems();
+        function addItem() {
+            const msn_trgt_id = document.getElementById('msn_trgt_id').value;
+            const shift = document.getElementById('shift').value;
+            const produksi = document.getElementById('produksi').value;
+            const trouble = document.getElementById('trouble').value;
+            const penanganan = document.getElementById('penanganan').value;
+            const waktu_mulai = document.getElementById('waktu_mulai').value;
+            const waktu_selesai = document.getElementById('waktu_selesai').value;
+            const lost_time = document.getElementById('lost_time').value;
+            const lost_time_text = document.getElementById('lost_time_text').value;
+            const ket = document.getElementById('ket').value;
+            const pic = document.getElementById('pic').value;
 
-                document.getElementById('trouble').value = '';
-                document.getElementById('penanganan').value = '';
-                document.getElementById('waktu_mulai').value = '';
-                document.getElementById('waktu_selesai').value = '';
-                document.getElementById('lost_time').value = '';
-                document.getElementById('lost_time_text').value = '';
-                document.getElementById('ket').value = '';
+            selectedItems.push({
+                msn_trgt_id,
+                shift,
+                produksi,
+                trouble,
+                penanganan,
+                waktu_mulai,
+                waktu_selesai,
+                lost_time,
+                lost_time_text,
+                ket,
+                pic,
+            });
+            updateItems();
 
-            }
+            document.getElementById('trouble').value = '';
+            document.getElementById('penanganan').value = '';
+            document.getElementById('waktu_mulai').value = '';
+            document.getElementById('waktu_selesai').value = '';
+            document.getElementById('lost_time').value = '';
+            document.getElementById('lost_time_text').value = '';
+            document.getElementById('ket').value = '';
+        }
 
-            window.removeItem = function(index) {
-                selectedItems.splice(index, 1);
-                updateItems();
-            }
+        window.removeItem = function(index) {
+            selectedItems.splice(index, 1);
+            updateItems();
+        }
 
-            function updateItems() {
-                const itemsTable = document.getElementById('selected-items');
-                const itemsContainer = document.getElementById('items-container');
-                const saveButton = document.getElementById('saveButton');
+        function updateItems() {
+            const itemsTable = document.getElementById('selected-items');
+            const itemsContainer = document.getElementById('items-container');
+            const saveButton = document.getElementById('saveButton');
 
-                itemsTable.innerHTML = selectedItems.map((item, index) => `
-                    <tr>
-                        <td>${index + 1}</td>
-                        <td>${item.produksi}</td>
-                        <td>${item.shift}</td>
-                        <td>${item.trouble}</td>
-                        <td>${item.penanganan}</td>
-                        <td>${item.waktu_mulai}</td>
-                        <td>${item.waktu_selesai}</td>
-                        <td>${item.lost_time_text}</td>
-                        <td>${item.ket}</td>
-                        <td>
-                            <button class="btn btn-danger waves-effect waves-light" onclick="removeItem(${index})">
-                                <i class="bx bxs-trash align-middle font-size-14"></i>
-                            </button>
-                        </td>
-                    </tr>
-                `).join('');
+            itemsTable.innerHTML = selectedItems.map((item, index) => `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${item.produksi}</td>
+                <td>${item.shift}</td>
+                <td>${item.trouble}</td>
+                <td>${item.penanganan}</td>
+                <td>${item.waktu_mulai}</td>
+                <td>${item.waktu_selesai}</td>
+                <td>${item.lost_time_text}</td>
+                <td>${item.ket}</td>
+                <td>
+                    <button class="btn btn-danger waves-effect waves-light" onclick="removeItem(${index})">
+                        <i class="bx bxs-trash align-middle font-size-14"></i>
+                    </button>
+                </td>
+            </tr>
+        `).join('');
 
-                        itemsContainer.innerHTML = selectedItems.map((item, index) => `
-                    <input type="hidden" name="items[${index}][msn_trgt_id]" value="${item.msn_trgt_id}">
-                    <input type="hidden" name="items[${index}][trouble]" value="${item.trouble}">
-                    <input type="hidden" name="items[${index}][penanganan]" value="${item.penanganan}">
-                    <input type="hidden" name="items[${index}][waktu_mulai]" value="${item.waktu_mulai}">
-                    <input type="hidden" name="items[${index}][waktu_selesai]" value="${item.waktu_selesai}">
-                    <input type="hidden" name="items[${index}][lost_time]" value="${item.lost_time}">
-                    <input type="hidden" name="items[${index}][lost_time_text]" value="${item.lost_time_text}">
-                    <input type="hidden" name="items[${index}][ket]" value="${item.ket}">
-                    <input type="hidden" name="items[${index}][pic]" value="${item.pic}">
-                `).join('');
+            itemsContainer.innerHTML = selectedItems.map((item, index) => `
+            <input type="hidden" name="items[${index}][msn_trgt_id]" value="${item.msn_trgt_id}">
+            <input type="hidden" name="items[${index}][trouble]" value="${item.trouble}">
+            <input type="hidden" name="items[${index}][penanganan]" value="${item.penanganan}">
+            <input type="hidden" name="items[${index}][waktu_mulai]" value="${item.waktu_mulai}">
+            <input type="hidden" name="items[${index}][waktu_selesai]" value="${item.waktu_selesai}">
+            <input type="hidden" name="items[${index}][lost_time]" value="${item.lost_time}">
+            <input type="hidden" name="items[${index}][lost_time_text]" value="${item.lost_time_text}">
+            <input type="hidden" name="items[${index}][ket]" value="${item.ket}">
+            <input type="hidden" name="items[${index}][pic]" value="${item.pic}">
+        `).join('');
 
-                saveButton.disabled = selectedItems.length === 0;
-            }
+            saveButton.disabled = selectedItems.length === 0;
+        }
 
         function pilihMesin(msn_trgt_id, shift, nm_brg) {
             document.getElementById('msn_trgt_id').value = msn_trgt_id;
             document.getElementById('shift').value = shift;
             document.getElementById('produksi').value = nm_brg;
             $('#troubleModalLabel').html(`Log Produksi (${nm_brg}, Shift ${shift})`);
-            // $('#troubleModalLabel').html(`Log Produksi`);
-
             $('#dataMesin').modal('hide');
             $('#troubleModal').modal('show');
         }
 
-        $('#waktu_mulai', '#waktu_selesai').on('change', function() {
-            calculateTimeDifference();
-        });
+        document.getElementById('waktu_mulai').addEventListener('input', calculateTimeDifference);
+        document.getElementById('waktu_selesai').addEventListener('input', calculateTimeDifference);
 
-        function pilihTgl(){
+        function calculateTimeDifference() {
+            const startTime = document.getElementById('waktu_mulai').value;
+            const endTime = document.getElementById('waktu_selesai').value;
+
+            if (!endTime) {
+                document.getElementById('lost_time').value = 0;
+                document.getElementById('lost_time_text').value = '0 menit';
+                return;
+            }
+
+            let start = new Date('1970-01-01T' + startTime + 'Z');
+            let end = new Date('1970-01-01T' + endTime + 'Z');
+
+            if (end < start) end.setDate(end.getDate() + 1);
+
+            const totalMinutes = Math.floor((end - start) / 60000);
+            const hours = Math.floor(totalMinutes / 60);
+            const minutes = totalMinutes % 60;
+
+            document.getElementById('lost_time').value = totalMinutes;
+            document.getElementById('lost_time_text').value = `${hours > 0 ? hours + ' jam ' : ''}${minutes} menit`;
+        }
+
+        function pilihTgl() {
             const selectedDate = document.getElementById('tgl').value;
 
-                if ($.fn.DataTable.isDataTable('#datatable-machines')) {
-                    $('#datatable-machines').DataTable().clear().destroy();
-                }
+            if ($.fn.DataTable.isDataTable('#datatable-machines')) {
+                $('#datatable-machines').DataTable().clear().destroy();
+            }
 
-                $('#datatable-machines').DataTable({
-                    ajax: {
-                        url: "{{ route('log-produksi.create') }}",
-                        data: {
-                            type: 'machines',
-                            date: selectedDate
-                        }
+            $('#datatable-machines').DataTable({
+                ajax: {
+                    url: "{{ route('log-produksi.create') }}",
+                    data: {
+                        type: 'machines',
+                        date: selectedDate
+                    }
+                },
+                columns: [{
+                        data: null,
+                        render: (data, type, row, meta) => meta.row + 1
                     },
-                    columns: [{
-                            data: null,
-                            render: (data, type, row, meta) => meta.row + 1
-                        },
-                        {
-                            data: "nm_brg"
-                        },
-                        {
-                            data: "shift"
-                        },
-                        {
-                            data: "nama"
-                        },
-                        {
-                            data: null,
-                            render: (data, type, row) => `
-                        <button type="button" class="btn btn-primary font-size-14 waves-effect waves-light" onclick="pilihMesin('${row.msn_trgt_id}','${row.shift}','${row.nm_brg}')">
-                        Pilih
-                    </button>`
-                        }
-                    ]
-                });
+                    {
+                        data: "nm_brg"
+                    },
+                    {
+                        data: "shift"
+                    },
+                    {
+                        data: "nama"
+                    },
+                    {
+                        data: null,
+                        render: (data, type, row) => `
+                <button type="button" class="btn btn-primary font-size-14 waves-effect waves-light" onclick="pilihMesin('${row.msn_trgt_id}','${row.shift}','${row.nm_brg}')">
+                    Pilih
+                </button>`
+                    }
+                ]
+            });
 
-                $('#dataMesin').modal('show');
+            $('#dataMesin').modal('show');
         }
-        // Fungsi untuk menghitung selisih waktu
-        function calculateTimeDifference() {
-            // Ambil nilai dari input waktu mulai dan selesai
-            var startTime = document.getElementById('waktu_mulai').value;
-            var endTime = document.getElementById('waktu_selesai').value;
 
-            // Ubah nilai input waktu menjadi objek Date
-            var start = new Date('1970-01-01T' + startTime + 'Z');
-            var end = new Date('1970-01-01T' + endTime + 'Z');
+        $('form').on('submit', function(e) {
+            e.preventDefault();
 
-            // Jika waktu selesai lebih kecil dari waktu mulai (misalnya lewat tengah malam)
-            if (end < start) {
-                end.setDate(end.getDate() + 1); // Tambah satu hari untuk waktu selesai
-            }
-
-            // Hitung selisih dalam milidetik
-            var timeDiff = end - start;
-
-            // Hitung total menit
-            var totalMinutes = Math.floor(timeDiff / 1000 / 60);  // Total menit
-
-            // Konversi milidetik ke menit dan jam
-            var hours = Math.floor(timeDiff / 1000 / 60 / 60);  // Hitung jam
-            var minutes = Math.floor((timeDiff / 1000 / 60) % 60); // Hitung menit
-
-            // Format hasil
-            var result = '';
-            if (hours > 0) {
-                result += hours + ' jam ';
-            }
-            result += minutes + ' menit';
-
-            // Tampilkan hasil selisih waktu
-            document.getElementById('lost_time').value = totalMinutes;
-            document.getElementById('lost_time_text').value = result;
-        }
+            $.ajax({
+                url: $(this).attr('action'),
+                method: 'POST',
+                data: $(this).serialize(),
+                cache: false,
+                success: function(response) {
+                    if (response.code === 200) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Sukses',
+                            text: response.message,
+                        }).then(() => {
+                            location.reload();
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: response.message,
+                        }).then(() => {
+                            location.reload();
+                        });
+                    }
+                },
+                error: function(xhr) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Terjadi kesalahan, silakan coba lagi.',
+                    }).then(() => {
+                        location.reload();
+                    });
+                }
+            });
+        });
 </script>
 @endpush
 
@@ -268,7 +290,7 @@ Tambah Log Produksi
 </div>
 
 <div class="row">
-    <div class="col-md-6">
+    <div class="col-md-4">
         <div class="card">
             <div class="card-body">
                 <h5 class="card-title">Data Transaksi</h5>
@@ -278,23 +300,21 @@ Tambah Log Produksi
                         <div class="form-group mt-3">
                             <label for="tgl">Tanggal</label>
                             <div class="input-group">
-                                <div class="col-xl-10 me-2">
+                                <div class="col-sm-8 me-2">
                                     <input type="date" class="form-control" name="tgl" id="tgl"
                                         value="{{ old('tgl', \Carbon\Carbon::now()->format('Y-m-d')) }}" required>
                                 </div>
-                                <button type="button" class="btn btn-primary btn-sm me-2"
+                                <button type="button" class="btn btn-primary btn-sm me-2 font-size-14 fw-bold"
                                     onclick="pilihTgl()">Pilih</button>
                             </div>
                         </div>
-
                         <input type="hidden" name="msn_trgt_id" id="msn_trgt_id" value="">
                         <input type="hidden" name="shift" id="shift" value="">
                         <input type="hidden" name="produksi" id="produksi" value="">
                     </div>
-                    <div id="items-container"></div> <!-- Container for items input fields -->
-                    <div class="d-flex justify-content-end mt-3">
-                        <a href="{{ route('log-produksi') }}" class="btn btn-secondary me-1">Kembali</a>
-                        <button type="submit" class="btn btn-primary waves-effect waves-light" id="saveButton" disabled>
+                    <div id="items-container"></div>
+                    <div class="mt-4">
+                        <button type="submit" id="saveButton" class="btn btn-primary waves-effect waves-light" disabled>
                             <i class="bx bx bxs-save align-middle me-2 font-size-18"></i>Simpan
                         </button>
                     </div>
@@ -309,7 +329,7 @@ Tambah Log Produksi
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="machineModalLabel">Pilih Mesin</h5>
+                <h3 class="modal-title fw-bolder" id="machineModalLabel">Pilih Mesin</h3>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
@@ -345,49 +365,51 @@ Tambah Log Produksi
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="troubleModalLabel">Log Produksi</h5>
+                <h3 class="modal-title fw-bolder" id="troubleModalLabel">Log Produksi</h3>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <input type="hidden" id="modal-brg-id">
                 <div class="mb-3">
-                    <label for="trouble" class="form-label">Trouble</label>
-                    <textarea class="form-control" name="trouble" id="trouble" rows="6"></textarea>
+                    <label for="trouble" class="form-label">Trouble :</label>
+                    <textarea class="form-control" name="trouble" id="trouble" rows="2"
+                        placeholder="Masukkan rincian trouble ..."></textarea>
                 </div>
                 <input type="hidden" id="msn_trgt_id">
                 <input type="hidden" id="shift">
                 <input type="hidden" id="produksi">
                 <div class="mb-3">
-                    <label for="penanganan" class="form-label">Penanganan</label>
-                    <textarea class="form-control" name="penanganan" id="penanganan" rows="6"></textarea>
+                    <label for="penanganan" class="form-label">Penanganan :</label>
+                    <textarea class="form-control" name="penanganan" id="penanganan" rows="2"
+                        placeholder="Masukkan rincian penanganan ..."></textarea>
                 </div>
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label for="waktu_mulai" class="form-label">Waktu Mulai</label>
+                        <label for="waktu_mulai" class="form-label">Waktu Mulai :</label>
                         <input type="time" class="form-control" name="waktu_mulai" id="waktu_mulai"
                             onblur="calculateTimeDifference()">
                     </div>
-
-                    <div class="col-md-6">
-                        <label for="waktu_selesai" class="form-label">Waktu Selesai</label>
+                    <div class="col-md-6 mb-3">
+                        <label for="waktu_selesai" class="form-label">Waktu Selesai :</label>
                         <input type="time" class="form-control" name="waktu_selesai" id="waktu_selesai"
                             onblur="calculateTimeDifference()">
                     </div>
                 </div>
-                <div class="mb-3">
-                    <label for="lost_time_text" class="form-label">Lost Time</label>
-                    <input type="text" class="form-control" name="lost_time_text" id="lost_time_text">
+                <div class="row mb-3">
+                    <div class="col-md-6 mb-3">
+                        <label for="lost_time_text" class="form-label">Lost Time :</label>
+                        <input type="text" class="form-control" name="lost_time_text" id="lost_time_text" readonly>
+                        <input type="hidden" class="form-control" name="lost_time" id="lost_time">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="pic" class="form-label">PIC :</label>
+                        <input type="text" class="form-control" name="pic" id="pic" value="{{ $user->nama }}" readonly>
+                    </div>
                 </div>
-                <input type="hidden" class="form-control" name="lost_time" id="lost_time">
-
                 <div class="mb-3">
-                    <label for="ket" class="form-label">Keterangan</label>
-                    <textarea class="form-control" name="ket" id="ket" rows="6"></textarea>
-                </div>
-                <div class="mb-3">
-                    <label for="pic" class="form-label">PIC</label>
-                    <input type="text" class="form-control" name="pic" id="pic"
-                        value="{{ ucwords(Auth::user()->username) }}">
+                    <label for="ket" class="form-label">Keterangan :</label>
+                    <textarea class="form-control" name="ket" id="ket" rows="2"
+                        placeholder="Masukkan nama mekanik dan tambahan lainnya .."></textarea>
                 </div>
             </div>
             <div class="modal-footer">
@@ -403,7 +425,7 @@ Tambah Log Produksi
     <div class="col-lg-12 mt-2">
         <div class="card">
             <div class="card-body">
-                <h5 class="card-title">List Log Produksi</h5>
+                <h4 class="card-title fw-bolder mb-4">List Log Produksi</h4>
                 <div class="table-responsive">
                     <table class="table table-striped" id="selected-items-table">
                         <thead class="table-light">
@@ -428,29 +450,4 @@ Tambah Log Produksi
         </div>
     </div>
 </div>
-
-@if (session()->has('success') || session()->has('error'))
-<script src="{{ asset('assets/libs/sweetalert2/sweetalert2.min.js') }}"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-                    Swal.fire({
-                        toast: true,
-                        position: 'bottom-right',
-                        icon: '{{ session()->has('success') ? 'success' : 'error'}}',
-                        title: '{{ session()->has('success') ? session('success') : session('error') }}',
-                        showConfirmButton: false,
-                        timer: 5000,
-                        didOpen: (toast) => {
-                            toast.addEventListener('mouseenter', Swal.stopTimer)
-                            toast.addEventListener('mouseleave', Swal.resumeTimer)
-                        },
-                        customClass: {
-                            popup: 'colored-toast'
-                        },
-                        showCloseButton: true
-                    });
-                });
-</script>
-@endif
-
 @endsection

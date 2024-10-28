@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title')
-Tambah Target Shift
+Tambah Rencana Shift
 @endsection
 
 @section('content')
@@ -9,7 +9,7 @@ Tambah Target Shift
 <div class="row">
     <div class="col-12">
         <div class="page-title-box d-sm-flex align-items-center justify-content-between">
-            <h4 class="mb-sm-0 font-size-18">Tambah Target Shift</h4>
+            <h4 class="mb-sm-0 font-size-18">Tambah Rencana Shift</h4>
         </div>
     </div>
 </div>
@@ -61,6 +61,4 @@ Tambah Target Shift
         </div>
     </div>
 </div>
-
-
 @endsection

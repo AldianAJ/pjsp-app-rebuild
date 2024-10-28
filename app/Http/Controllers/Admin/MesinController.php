@@ -33,9 +33,6 @@ class MesinController extends Controller
         return view('pages.mesin.create', compact('mesin_id', 'user', 'JenisMesins'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $request->validate([

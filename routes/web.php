@@ -14,7 +14,6 @@ use App\Http\Controllers\Admin\TrSpartController;
 use App\Http\Controllers\Admin\KinerjaController;
 use App\Http\Controllers\Admin\TrReqSKMController;
 use App\Http\Controllers\Admin\TrKrmSKMController;
-use App\Http\Controllers\Admin\TrKrmMsnController;
 use App\Http\Controllers\Admin\TrMutasiController;
 use App\Http\Controllers\Admin\PenjualanController;
 use App\Http\Controllers\Admin\LogProdController;
@@ -137,22 +136,20 @@ Route::middleware('user')->group(function () {
     });
 
     Route::controller(LogProdController::class)->group(function () {
-        Route::get('/log-produksi', 'index')->name('log-produksi');
         Route::get('/log-produksi/create', 'create')->name('log-produksi.create');
         Route::post('/log-produksi/store', 'store')->name('log-produksi.store');
-        Route::get('/log-produksi/edit', 'edit')->name('log-produksi.edit');
-        Route::post('/log-produksi/update', 'update')->name('log-produksi.update');
-        Route::get('/log-produksi/detail', 'detail')->name('log-produksi.detail');
+        Route::get('/log-produksi/history', 'indexHistory')->name('log-produksi.indexHistory');
+        Route::get('/log-produksi/detail', 'detailHistory')->name('log-produksi.detailHistory');
+        Route::get('/log-produksi/history/edit', 'editHistory')->name('log-produksi.editHistory');
+        Route::post('/log-produksi/history/update', 'updateHistory')->name('log-produksi.updateHistory');
     });
 
     Route::controller(TrReqSKMController::class)->group(function () {
-        Route::get('/permintaan-skm', 'index')->name('permintaan-skm');
-        Route::get('/permintaan-skm/detail', 'detail')->name('permintaan-skm.detail');
         Route::get('/permintaan-skm/create', 'create')->name('permintaan-skm.create');
         Route::post('/permintaan-skm/store', 'store')->name('permintaan-skm.store');
-        Route::get('/permintaan-skm/edit/{no_reqskm}', 'edit')->name('permintaan-skm.edit');
-        Route::post('/permintaan-skm/update/{no_reqskm}', 'update')->name('permintaan-skm.update');
-        Route::get('/permintaan-skm/history', 'indexHistory')->name('permintaan-skm.history');
+        Route::get('/permintaan-skm/history/edit/{no_reqskm}', 'editHistory')->name('permintaan-skm.editHistory');
+        Route::post('/permintaan-skm/history/update/{no_reqskm}', 'updateHistory')->name('permintaan-skm.updateHistory');
+        Route::get('/permintaan-skm/history', 'indexHistory')->name('permintaan-skm.indexHistory');
         Route::get('/permintaan-skm/history/detail', 'detailHistory')->name('permintaan-skm.detailHistory');
 
         Route::get('/penerimaan-barang', 'indexTerima')->name('penerimaan-barang');
@@ -174,24 +171,13 @@ Route::middleware('user')->group(function () {
         Route::get('/pengiriman-gudang-utama/history/detail', 'detailHistory')->name('pengiriman-gudang-utama.detailHistory');
     });
 
-    Route::controller(TrKrmMsnController::class)->group(function () {
-        Route::get('/pengiriman-skm', 'index')->name('pengiriman-skm');
-        Route::get('/pengiriman-skm/detail', 'Detail')->name('pengiriman-skm.Detail');
-        Route::get('/pengiriman-skm/create', 'create')->name('pengiriman-skm.create');
-        Route::post('/pengiriman-skm/store', 'store')->name('pengiriman-skm.store');
-        Route::get('/pengiriman-skm/edit/{no_krmmsn}', 'edit')->name('pengiriman-skm.edit');
-        Route::post('/pengiriman-skm/update/{no_krmmsn}', 'update')->name('pengiriman-skm.update');
-        Route::get('/pengiriman-skm/history', 'indexHistory')->name('pengiriman-skm.history');
-        Route::get('/pengiriman-skm/history/detail', 'DetailHistory')->name('pengiriman-skm.DetailHistory');
-    });
-
     Route::controller(TrMutasiController::class)->group(function () {
-        Route::get('/return-barang', 'index')->name('return-barang');
-        Route::get('/return-barang/create', 'create')->name('return-barang.create');
-        Route::post('/return-barang/store', 'store')->name('return-barang.store');
-        Route::get('/return-barang/detail', 'detail')->name('return-barang.detail');
-        Route::get('/return-barang/edit/{mutasi_id}', 'edit')->name('return-barang.edit');
-        Route::post('/return-barang/update/{mutasi_id}', 'update')->name('return-barang.update');
+        Route::get('/pengiriman-skm/create', 'createKRMMSN')->name('pengiriman-skm.createKRMMSN');
+        Route::post('/pengiriman-skm/store', 'storeKRMMSN')->name('pengiriman-skm.storeKRMMSN');
+        Route::get('/pengiriman-skm/history', 'indexKRMMSN')->name('pengiriman-skm.indexKRMMSN');
+        Route::get('/pengiriman-skm/history/detail', 'detailKRMMSN')->name('pengiriman-skm.detailKRMMSN');
+        Route::get('/pengiriman-skm/history/edit/{mutasi_id}', 'editKRMMSN')->name('pengiriman-skm.editKRMMSN');
+        Route::post('/pengiriman-skm/history/update/{mutasi_id}', 'updateKRMMSN')->name('pengiriman-skm.updateKRMMSN');
 
         Route::get('/pengiriman-batangan/create', 'createBTG')->name('pengiriman-batangan.create');
         Route::post('/pengiriman-batangan/store', 'storeBTG')->name('pengiriman-batangan.store');
@@ -206,6 +192,13 @@ Route::middleware('user')->group(function () {
         Route::get('/pengiriman-bjsk/history/edit/{mutasi_id}', 'editBJSK')->name('pengiriman-bjsk.editBJSK');
         Route::post('/pengiriman-bjsk/history/update/{mutasi_id}', 'updateBJSK')->name('pengiriman-bjsk.updateBJSK');
         Route::get('/pengiriman-bjsk/history/detail', 'detailBJSK')->name('pengiriman-bjsk.detailBJSK');
+
+        Route::get('/return-barang', 'index')->name('return-barang');
+        Route::get('/return-barang/create', 'create')->name('return-barang.create');
+        Route::post('/return-barang/store', 'store')->name('return-barang.store');
+        Route::get('/return-barang/detail', 'detail')->name('return-barang.detail');
+        Route::get('/return-barang/edit/{mutasi_id}', 'edit')->name('return-barang.edit');
+        Route::post('/return-barang/update/{mutasi_id}', 'update')->name('return-barang.update');
     });
 
 
@@ -236,5 +229,7 @@ Route::middleware('user')->group(function () {
         Route::post('/penjualan/history/update/{no_sj}', 'updateHistory')->name('penjualan.updateHistory');
         Route::get('/penjualan/history/detail', 'detailHistory')->name('penjualan.detailHistory');
         Route::get('/penjualan/exportPDF/{no_sj}', 'exportPDF')->name('penjualan.exportPDF');
+
+        Route::get('/penjualan/tracking', 'trackingPO')->name('penjualan.trackingPO');
     });
 });

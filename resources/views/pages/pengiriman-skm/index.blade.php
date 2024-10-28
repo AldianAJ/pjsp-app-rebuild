@@ -17,7 +17,7 @@ Pengiriman ke Mesin
 <script src="{{ asset('assets/js/pages/datatables.init.js') }}"></script>
 <script>
     $('#datatable').DataTable({
-        ajax: "{{ route('pengiriman-skm') }}",
+        ajax: "{{ route('pengiriman-skm.indexKRMMSN') }}",
         processing: true,
         ordering: false,
         bDestroy: true,
@@ -104,10 +104,6 @@ Pengiriman ke Mesin
     <div class="col-12">
         <div class="card">
             <div class="card-body">
-                <div class="d-flex justify-content-end mb-2">
-                    <a href="{{ route('pengiriman-skm.create') }}" class="btn btn-primary my-2"><i
-                            class="bx bx-plus-circle align-middle me-2 font-size-18"></i> Tambah</a>
-                </div>
                 <div class="table-responsive">
                     <table id="datatable" class="table align-middle table-nowrap">
                         <thead class="table-light">

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title')
-Tambah Target Mingguan
+Tambah Rencana Mingguan
 @endsection
 
 @push('after-app-script')
@@ -191,7 +191,7 @@ Tambah Target Mingguan
 <div class="row">
     <div class="col-12">
         <div class="page-title-box d-sm-flex align-items-center justify-content-between">
-            <h4 class="mb-sm-0 font-size-18">Tambah Target Mingguan</h4>
+            <h4 class="mb-sm-0 font-size-18">Tambah Rencana Mingguan</h4>
         </div>
     </div>
 </div>
@@ -264,7 +264,7 @@ Tambah Target Mingguan
         <!-- List Persediaan Masuk -->
         <div class="card">
             <div class="card-body">
-                <h5 class="card-title">List Target Produksi</h5>
+                <h5 class="card-title">List Rencana Produksi</h5>
                 <table class="table table-striped" id="selected-items-table">
                     <thead>
                         <tr>

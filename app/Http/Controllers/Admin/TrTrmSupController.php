@@ -88,25 +88,25 @@ class TrTrmSupController extends Controller
                     'ket' => $item['ket'],
                 ]);
 
-                $id = str_pad(TrStok::count() + 1, 3, '0', STR_PAD_LEFT);
-                $stok_id = "{$gudang_id}/{$item['spek_id']}/{$id}";
-                $suppliers = Supplier::where('supplier_id', $request->supplier_id)->value('nama');
-                $ket = "Penerimaan barang dari " . $suppliers;
+                // $id = str_pad(TrStok::count() + 1, 3, '0', STR_PAD_LEFT);
+                // $stok_id = "{$gudang_id}/{$item['spek_id']}/{$id}";
+                // $suppliers = Supplier::where('supplier_id', $request->supplier_id)->value('nama');
+                // $ket = "Penerimaan barang dari " . $suppliers;
 
-                $masuk = $item['qty_beli'];
+                // $masuk = $item['qty_beli'];
 
-                TrStok::create([
-                    'stok_id' => $stok_id,
-                    'tgl' => $request->tgl_trm,
-                    'spek_id' => $item['spek_id'],
-                    'gudang_id' => $gudang_id,
-                    'doc_id' => $no_trm,
-                    'ket' => $ket,
-                    'awal' => 0,
-                    'masuk' => $masuk,
-                    'keluar' => 0,
-                    'akhir' => 0,
-                ]);
+                // TrStok::create([
+                //     'stok_id' => $stok_id,
+                //     'tgl' => $request->tgl_trm,
+                //     'spek_id' => $item['spek_id'],
+                //     'gudang_id' => $gudang_id,
+                //     'doc_id' => $no_trm,
+                //     'ket' => $ket,
+                //     'awal' => 0,
+                //     'masuk' => $masuk,
+                //     'keluar' => 0,
+                //     'akhir' => 0,
+                // ]);
             }
 
             DB::commit();
@@ -231,12 +231,13 @@ class TrTrmSupController extends Controller
                         $satuan = TrTrmSupDetail::where('id', $item['id'])->value('satuan_beli');
                         $data_tr_trmsup_detail->update([
                             'qty_beli' => $item['qty_beli'],
-                            'qty_std' => $item['qty_std']
+                            'qty_std' => $item['qty_std'],
+                            'cek' => 1
                         ]);
 
-                        $masuk = $item['qty_beli'];
-                        $data_stok = TrStok::where('doc_id', $no_trms);
-                        $data_stok->update(['masuk' => $masuk]);
+                        // $masuk = $item['qty_beli'];
+                        // $data_stok = TrStok::where('doc_id', $no_trms);
+                        // $data_stok->update(['masuk' => $masuk]);
 
                         $responseMessages[] = "Qty $nama berhasil diubah. Menjadi Qty : {$item['qty_beli']} $satuan";
                     }
@@ -250,6 +251,7 @@ class TrTrmSupController extends Controller
                         'tgl_jth_tmp' => $request->tgl_jth_tmp,
                         'no_sj' => $request->no_sj,
                         'supplier_id' => $request->supplier_id,
+                        'cek' => 1
                     ]);
                     $responseMessage = 'Data transaksi berhasil diubah.';
                 }

@@ -27,6 +27,7 @@ Proses Permintaan
                 }
 
                 $('#datatable-barang').DataTable({
+                    ordering: false,
                     ajax: {
                         url: "{{ url('pengiriman-gudang-utama/create') }}/" + no_reqskm,
                         data: {
@@ -58,6 +59,7 @@ Proses Permintaan
                 }
 
                 $('#datatable-permintaan').DataTable({
+                    ordering: false,
                     ajax: {
                         url: "{{ url('pengiriman-gudang-utama/create') }}/" + no_reqskm,
                         data: {
@@ -73,7 +75,7 @@ Proses Permintaan
                             data: "nm_brg"
                         },
                         {
-                            data: "qty_beli"
+                            data: "qty_beli",
                         },
                         {
                             data: "satuan_beli"
@@ -413,7 +415,7 @@ Proses Permintaan
     <div class="col-lg-12 mt-2">
         <div class="card">
             <div class="card-body">
-                <h4 class="card-title fw-bolder">List Proses Permintaan</h4>
+                <h4 class="card-title fw-bolder mb-4">List Proses Permintaan</h4>
                 <div class="table-responsive">
                     <table class="table table-striped" id="selected-items-table">
                         <thead class="table-light">

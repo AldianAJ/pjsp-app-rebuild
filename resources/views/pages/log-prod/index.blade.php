@@ -22,7 +22,7 @@ Log Produksi
 <script>
     $('#datatable').DataTable({
             ajax: {
-                url: "{{ route('log-produksi') }}",
+                url: "{{ route('log-produksi.indexHistory') }}",
                 type: "GET",
                 data: function(d) {
                     d.tgl_start = $('#tgl-start').val()
@@ -62,32 +62,29 @@ Log Produksi
                 },
                 {
                     data: null,
-                    render: (data, type, row) => `<button class="btn btn-secondary btn-detail font-size-14 waves-effect waves-light" data-logprod-id="${data.logprod_id}">
+                    render: (data, type, row) => `<button class="btn btn-secondary btn-detail font-size-14 waves-effect waves-light me-1" data-logprod-id="${data.id}"><i class="bx bx-detail font-size-18 align-middle me-2"></i>
                         Detail
-                    </button> <button class="btn btn-success btn-edit font-size-14 waves-effect waves-light me-2" data-logprod-id="${data.logprod_id}">
+                    </button> <button class="btn btn-success btn-edit font-size-14 waves-effect waves-light me-2" data-logprod-id="${data.id}"><i class="bx bx-edit align-middle me-2 font-size-18"></i>
                         Edit
                     </button> `
                 }
             ],
             rowGroup: {
                 dataSrc: 'mesin',
-                startRender: function (rows, group) {
-                    // Menampilkan grup di awal
+                startRender: function(rows, group) {
                     return `
                         <tr>
-                            <td colspan="6">Mesin: ${group}</td>
+                            <td colspan="6">Mesin : ${group}</td>
                             <td></td>
                             <td></td>
                         </tr>
                     `;
                 },
-                endRender: function (rows, group) {
-                    // Menghitung total waktu
+                endRender: function(rows, group) {
                     let totalWaktu = rows.data().reduce((a, b) => a + parseFloat(b.lost_time), 0);
-                    var hours = Math.floor(totalWaktu / 60);  // Hasil jam
-                    var minutes = totalWaktu % 60;  // Sisa menit
+                    var hours = Math.floor(totalWaktu / 60);
+                    var minutes = totalWaktu % 60;
 
-                    // Format hasil menjadi string
                     var result = hours + ' jam ' + minutes + ' menit';
                     return `
                         <tr>
@@ -107,7 +104,7 @@ Log Produksi
             if ($(this).hasClass('btn-detail')) {
                 window.logId = logId;
                 $.ajax({
-                    url: "{{ route('log-produksi.detail') }}/", // Replace with your update route
+                    url: "{{ route('log-produksi.detailHistory') }}/",
                     type: "get",
                     data: {
                         id: logId,
@@ -123,7 +120,7 @@ Log Produksi
             } else if ($(this).hasClass('btn-edit')) {
                 window.logId = logId;
                 $.ajax({
-                    url: "{{ route('log-produksi.edit') }}/", // Replace with your update route
+                    url: "{{ route('log-produksi.editHistory') }}/",
                     type: "get",
                     data: {
                         id: logId,
@@ -142,47 +139,38 @@ Log Produksi
             calculateTimeDifference();
         });
 
-        // Fungsi untuk menghitung selisih waktu
         function calculateTimeDifference() {
-            // Ambil nilai dari input waktu mulai dan selesai
             var startTime = document.getElementById('waktu_mulai').value;
             var endTime = document.getElementById('waktu_selesai').value;
 
-            // Ubah nilai input waktu menjadi objek Date
             var start = new Date('1970-01-01T' + startTime + 'Z');
             var end = new Date('1970-01-01T' + endTime + 'Z');
 
-            // Jika waktu selesai lebih kecil dari waktu mulai (misalnya lewat tengah malam)
             if (end < start) {
-                end.setDate(end.getDate() + 1); // Tambah satu hari untuk waktu selesai
+                end.setDate(end.getDate() + 1);
             }
 
-            // Hitung selisih dalam milidetik
             var timeDiff = end - start;
 
-            // Hitung total menit
-            var totalMinutes = Math.floor(timeDiff / 1000 / 60);  // Total menit
+            var totalMinutes = Math.floor(timeDiff / 1000 / 60);
+            var hours = Math.floor(timeDiff / 1000 / 60 / 60);
+            var minutes = Math.floor((timeDiff / 1000 / 60) % 60);
 
-            // Konversi milidetik ke menit dan jam
-            var hours = Math.floor(timeDiff / 1000 / 60 / 60);  // Hitung jam
-            var minutes = Math.floor((timeDiff / 1000 / 60) % 60); // Hitung menit
-
-            // Format hasil
             var result = '';
             if (hours > 0) {
                 result += hours + ' jam ';
             }
             result += minutes + ' menit';
 
-            // Tampilkan hasil selisih waktu
             document.getElementById('lost_time').value = totalMinutes;
             document.getElementById('lost_time_text').value = result;
         }
         $('#tgl-input').on('change', function() {
-            $('#datatable').DataTable().ajax.reload(); // Reload data based on new filters
+            $('#datatable').DataTable().ajax.reload();
         });
+
         function filterData() {
-            $('#datatable').DataTable().ajax.reload(); // Reload data based on new filters
+            $('#datatable').DataTable().ajax.reload();
         }
 </script>
 @endpush
@@ -202,10 +190,6 @@ Log Produksi
     <div class="col-12">
         <div class="card">
             <div class="card-body">
-                <div class="d-flex justify-content-end mb-2">
-                    <a href="{{ route('log-produksi.create') }}" class="btn btn-primary my-2"><i
-                            class="bx bx-plus-circle align-middle me-2 font-size-18"></i> Tambah</a>
-                </div>
                 <div class="d-flex flex-column">
                     <div class="row w-75">
                         <div class="col-sm-3 d-flex me-2">
@@ -231,7 +215,7 @@ Log Produksi
                     <table id="datatable" class="table align-middle table-nowrap">
                         <thead class="table-light">
                             <tr>
-                                <th>Id</th>
+                                <th>No</th>
                                 <th>Produksi</th>
                                 <th>Tanggal</th>
                                 <th>Mesin</th>
@@ -256,14 +240,10 @@ Log Produksi
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="troubleModalLabel">Log Produksi</h5>
+                <h3 class="modal-title fw-bold" id="troubleModalLabel">Log Produksi</h3>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body modal-detail">
-
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
             </div>
         </div>
     </div>
@@ -274,37 +254,12 @@ Log Produksi
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="troubleModalLabel">Log Produksi</h5>
+                <h3 class="modal-title fw-bold" id="troubleModalLabel">Log Produksi</h3>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body modal-edit">
-
             </div>
         </div>
     </div>
 </div>
-
-@if (session()->has('success') || session()->has('error'))
-<script src="{{ asset('assets/libs/sweetalert2/sweetalert2.min.js') }}"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-                    Swal.fire({
-                        toast: true,
-                        position: 'bottom-right',
-                        icon: '{{ session()->has('success') ? 'success' : 'error'}}',
-                        title: '{{ session()->has('success') ? session('success') : session('error') }}',
-                        showConfirmButton: false,
-                        timer: 5000,
-                        didOpen: (toast) => {
-                            toast.addEventListener('mouseenter', Swal.stopTimer)
-                            toast.addEventListener('mouseleave', Swal.resumeTimer)
-                        },
-                        customClass: {
-                            popup: 'colored-toast'
-                        },
-                        showCloseButton: true
-                    });
-                });
-</script>
-@endif
 @endsection

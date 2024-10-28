@@ -81,6 +81,7 @@ Edit Pengiriman BJSK
                         }
                     ],
                     rowCallback: function(row, data) {
+                        $(row).attr('data-id', data.id);
                         $(row).attr('data-spek-id', data.spek_id);
                         $(row).data('konversi1', data.konversi1);
                     }
@@ -128,15 +129,17 @@ Edit Pengiriman BJSK
 
                 var qty1 = parseFloat(qtyInput.val());
                 var qty_std = parseFloat(qtyInputKonversi.val());
+                var id = $row.data('id');
                 var spek_id = $row.data('spek-id');
 
                 $.ajax({
-                    url: "{{ route('pengiriman-batangan.updateBTG', ['mutasi_id' => $mutasi_id]) }}",
+                    url: "{{ route('pengiriman-bjsk.updateBJSK', ['mutasi_id' => $mutasi_id]) }}",
                     method: 'POST',
                     data: {
                         _token: "{{ csrf_token() }}",
                         mutasi_id: "{{ $mutasi_id }}",
                         items: [{
+                            id: id,
                             spek_id: spek_id,
                             qty1: qty1,
                             qty_std: qty_std
@@ -209,7 +212,7 @@ Edit Pengiriman BJSK
                             title: 'Sukses',
                             text: data.message,
                         }).then(() => {
-                            window.location.href = "{{ route('pengiriman-batangan.indexBTG') }}";
+                            window.location.href = "{{ route('pengiriman-bjsk.indexBJSK') }}";
                         });
                     }
                 });
@@ -218,7 +221,7 @@ Edit Pengiriman BJSK
         async function loadOptions() {
             try {
                 const tgl = document.getElementById('tgl').value;
-                const response = await fetch('{{ route('pengiriman-batangan.create') }}?tgl=' + tgl);
+                const response = await fetch('{{ route('pengiriman-bjsk.create') }}?tgl=' + tgl);
                 const optionsData = await response.json();
 
                 const asal = document.getElementById('msn_asal');

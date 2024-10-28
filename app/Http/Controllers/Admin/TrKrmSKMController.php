@@ -17,10 +17,6 @@ use Yajra\DataTables\DataTables;
 
 class TrKrmSKMController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-
     public function userAuth()
     {
         $user = Auth::guard('user')->user();
@@ -31,8 +27,14 @@ class TrKrmSKMController extends Controller
         $user = $this->userAuth();
         $path = 'pengiriman-gudang-utama.';
 
-        $permintaans = 
-        
+        $permintaans = DB::table('tr_reqskm as a')
+            ->leftJoin('tr_krmskm_detail as b', 'a.no_reqskm', '=', 'b.no_reqskm')
+            ->leftJoin('tr_krmskm as c', 'b.no_krmskm', '=', 'c.no_krmskm')
+            ->select('a.no_reqskm as id', 'a.tgl as tgl_minta', 'c.tgl_krm', 'c.no_krmskm')
+            ->where('a.status', 0)
+            ->distinct()
+            ->orderBy('a.no_reqskm', 'desc')
+            ->get();
 
         $pengirimans = DB::table('tr_krmskm as a')
             ->leftJoin('tr_krmskm_detail as b', 'a.no_krmskm', '=', 'b.no_krmskm')
@@ -53,7 +55,7 @@ class TrKrmSKMController extends Controller
             return DataTables::of($activeVariable)
                 ->addColumn('action', function ($object) use ($path) {
                     $no = str_replace('/', '-', isset($object->no_krmskm) ? $object->no_krmskm : $object->id);
-                    if (is_null($object->tgl_krm)) {
+                    if (is_null($object->tgl_krm) || $object->aktif == 0) {
                         return '<a href="' . route($path . "create", ["no_reqskm" => $no]) . '" class="btn btn-info waves-effect waves-light mx-1">'
                             . '<i class="bx bx-transfer-alt align-middle me-2 font-size-18"></i> Proses</a>';
                     } else {
@@ -74,9 +76,6 @@ class TrKrmSKMController extends Controller
     }
 
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create(Request $request, string $no_reqskm)
     {
         $user = $this->userAuth();
@@ -106,14 +105,9 @@ class TrKrmSKMController extends Controller
                 return DataTables::of($barangs)->make(true);
             }
         }
-        return view('pages.pengiriman-gu.create', compact('user','no_krmskm', 'no_reqskm', 'no_req', 'gudang_id'));
+        return view('pages.pengiriman-gu.create', compact('user', 'no_krmskm', 'no_reqskm', 'no_req', 'gudang_id'));
     }
 
-
-
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $no_krmskm = $request->no_krmskm;
@@ -122,9 +116,20 @@ class TrKrmSKMController extends Controller
 
         TrKrmSKM::create([
             'no_krmskm' => $no_krmskm,
+            'no_reqskm' => $no_reqskm,
             'tgl_krm' => $request->tgl_krm,
             'gudang_id' => $gudang_id,
         ]);
+
+        $permintaan = TrReqSKM::where('no_reqskm', $no_reqskm)
+            ->where('status', 0)
+            ->first();
+
+        if ($permintaan) {
+            $permintaan->update([
+                'aktif' => 1,
+            ]);
+        }
 
         foreach ($request->items as $item) {
             TrKrmSKMDetail::create([
@@ -139,43 +144,30 @@ class TrKrmSKMController extends Controller
                 'ket' => $item['ket'],
             ]);
 
-            $id = str_pad(TrStok::count() + 1, 3, '0', STR_PAD_LEFT);
-            $stok_id = "{$gudang_id}/{$item['spek_id']}/{$id}";
-            $keluar = $item['qty_beli'];
-            $gudangs = Gudang::where('gudang_id', $gudang_id)->value('nama');
-            $ket = "Pengiriman barang dari " . $gudangs;
+            // $id = str_pad(TrStok::count() + 1, 3, '0', STR_PAD_LEFT);
+            // $stok_id = "{$gudang_id}/{$item['spek_id']}/{$id}";
+            // $keluar = $item['qty_beli'];
+            // $gudangs = Gudang::where('gudang_id', $gudang_id)->value('nama');
+            // $ket = "Pengiriman barang dari " . $gudangs;
 
-            TrStok::create([
-                'stok_id' => $stok_id,
-                'tgl' => $request->tgl_krm,
-                'spek_id' => $item['spek_id'],
-                'gudang_id' => $gudang_id,
-                'doc_id' => $no_krmskm,
-                'ket' => $ket,
-                'awal' => 0,
-                'masuk' => 0,
-                'keluar' => $keluar,
-                'akhir' => 0,
-            ]);
+            // TrStok::create([
+            //     'stok_id' => $stok_id,
+            //     'tgl' => $request->tgl_krm,
+            //     'spek_id' => $item['spek_id'],
+            //     'gudang_id' => $gudang_id,
+            //     'doc_id' => $no_krmskm,
+            //     'ket' => $ket,
+            //     'awal' => 0,
+            //     'masuk' => 0,
+            //     'keluar' => $keluar,
+            //     'akhir' => 0,
+            // ]);
         }
-
-        $permintaan = TrReqSKM::where('status', 0)->first();
-        if ($permintaan) {
-            $permintaan->update([
-                'status' => 1,
-            ]);
-        }
-
-        TrReqSKMDetail::where('status', 0)->update([
-            'status' => 1,
-        ]);
 
         return redirect()->route('pengiriman-gudang-utama')->with('success', 'Data pengiriman berhasil ditambahkan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
+
     public function detail(Request $request)
     {
         $details = DB::table('tr_krmskm as a')
@@ -189,15 +181,12 @@ class TrKrmSKMController extends Controller
         return DataTables::of($details)->make(true);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Request $request, string $no_krmskm)
     {
         $user = $this->userAuth();
         $no_krm = str_replace('-', '/', $no_krmskm);
 
-        $no_req = TrKrmSKMDetail::where('no_krmskm', $no_krm)
+        $no_req = TrKrmSKM::where('no_krmskm', $no_krm)
             ->where('status', 0)
             ->value('no_reqskm');
 
@@ -225,16 +214,12 @@ class TrKrmSKMController extends Controller
                     ->get();
 
                 return DataTables::of($barangs)->make(true);
-
             }
         }
 
         return view('pages.pengiriman-gu.edit', compact('user', 'tgl_krm', 'no_krmskm', 'no_krm', 'no_req'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, string $no_krmskm)
     {
         $no_krm = str_replace('-', '/', $no_krmskm);
@@ -251,14 +236,15 @@ class TrKrmSKMController extends Controller
                     $nama = Barang::where('brg_id', $item['brg_id'])->value('nm_brg');
                     $data_tr_krmskm_detail->update([
                         'qty_beli' => $item['qty_beli'],
-                        'qty_std' => $item['qty_std']
+                        'qty_std' => $item['qty_std'],
+                        'cek' => 1
                     ]);
 
-                    $keluar = $item['qty_beli'];
-                    $data_tr_stok->update([
-                        'keluar' => $keluar,
-                        'cek' => 1,
-                    ]);
+                    // $keluar = $item['qty_beli'];
+                    // $data_tr_stok->update([
+                    //     'keluar' => $keluar,
+                    //     'cek' => 1,
+                    // ]);
 
                     $responseMessage = 'Data ' . $nama . ' berhasil diubah. Menjadi Qty : ' . $item['qty_beli'];
                 }
@@ -267,6 +253,7 @@ class TrKrmSKMController extends Controller
             $data_tr_krmskm = TrKrmskm::where('no_krmskm', $no_krm)->first();
             $data_tr_krmskm->update([
                 'tgl_krm' => $request->tgl_krm,
+                'cek' => 1
             ]);
             $responseMessage = 'Data transaksi berhasil diubah.';
         }
@@ -301,12 +288,10 @@ class TrKrmSKMController extends Controller
             ->join('m_brg as c', 'b.brg_id', '=', 'c.brg_id')
             ->join('m_brg_spek as d', 'b.spek_id', '=', 'd.spek_id')
             ->where('a.no_krmskm', $request->no_krmskm)
-            ->where('a.status', 1)
+            ->where('a.status', 0)
             ->select('c.nm_brg', 'd.spek', 'b.qty_beli', 'b.satuan_beli')
             ->get();
 
         return DataTables::of($details)->make(true);
     }
-
-
 }

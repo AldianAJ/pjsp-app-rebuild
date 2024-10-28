@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title')
-Target Harian
+Rencana Harian
 @endsection
 
 @push('after-app-style')
@@ -208,7 +208,7 @@ Target Harian
 
                 $('#week_id').val(weekId);
                 window.currentWeekId = weekId;
-                $('#modalTitle').html(`Target Harian (${name}, Jumlah: ${details} Karton)`);
+                $('#modalTitle').html(`Rencana Harian (${name}, Jumlah: ${details} Karton)`);
                 if ($.fn.DataTable.isDataTable('#datatable-barang')) {
                     $('#datatable-barang').DataTable().clear();
                 }
@@ -309,7 +309,7 @@ Target Harian
 
                 $('#harian_id').val(harianId);
                 window.currentHarianId = harianId;
-                $('#modalTitleShift').html(`Target Shift (${tgl}) (${name}, Jumlah: ${details} BOX)`);
+                $('#modalTitleShift').html(`Rencana Shift (${tgl}) (${name}, Jumlah: ${details} BOX)`);
                 $('#hariModal').modal('hide');
                 $('#datatableShiftDetail').DataTable().ajax.reload();
                 $('#shiftModal').modal('show');
@@ -331,7 +331,7 @@ Target Harian
 
                 $('#shift_id').val(shiftId);
                 window.currentShiftId = shiftId;
-                $('#modalTitleMesin').html(`Target Mesin (${tgl}) (Shift ${shift}) (${name}, Jumlah: ${details} BOX)`);
+                $('#modalTitleMesin').html(`Rencana Mesin (${tgl}) (Shift ${shift}) (${name}, Jumlah: ${details} BOX)`);
                 $('#shiftModal').modal('hide');
                 $('#datatableMesinDetail').DataTable().ajax.reload();
                 $('#mesinModal').modal('show');
@@ -621,7 +621,7 @@ Target Harian
 <div class="row">
     <div class="col-12">
         <div class="page-title-box d-sm-flex align-items-center justify-content-between">
-            <h4 class="mb-sm-0 font-size-18">Target Mingguan</h4>
+            <h4 class="mb-sm-0 font-size-18">Rencana Mingguan</h4>
         </div>
     </div>
 </div>
@@ -680,7 +680,7 @@ Target Harian
     <div class="modal-dialog modal-dialog-scrollable modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 id="modalTitle" class="modal-title fw-bolder">Target Harian</h4>
+                <h4 id="modalTitle" class="modal-title fw-bolder">Rencana Harian</h4>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
@@ -756,7 +756,7 @@ Target Harian
     <div class="modal-dialog modal-dialog-scrollable modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 id="modalTitleShift" class="modal-title fw-bolder">Target Shift</h4>
+                <h4 id="modalTitleShift" class="modal-title fw-bolder">Rencana Shift</h4>
                 <button type="button" id="backHarian" class="btn-close" data-bs-dismiss="modal"
                     aria-label="Close"></button>
             </div>
@@ -838,7 +838,7 @@ Target Harian
     <div class="modal-dialog modal-dialog-scrollable modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 id="modalTitleMesin" class="modal-title fw-bolder">Target Mesin</h4>
+                <h4 id="modalTitleMesin" class="modal-title fw-bolder">Rencana Mesin</h4>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">

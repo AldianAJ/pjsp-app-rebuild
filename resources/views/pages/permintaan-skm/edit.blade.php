@@ -25,7 +25,7 @@ Edit Permintaan
         function initializeDataTable() {
             $('#datatable-detail').DataTable({
                 ajax: {
-                    url: "{{ url('permintaan-skm/edit') }}/" + no_reqskm,
+                    url: "{{ url('permintaan-skm/history/edit') }}/" + no_reqskm,
                     data: {
                         type: 'details'
                     },
@@ -124,7 +124,7 @@ Edit Permintaan
             var brg_id = $row.data('brg-id');
 
             $.ajax({
-                url: "{{ route('permintaan-skm.update', ['no_reqskm' => $no_reqskm]) }}",
+                url: "{{ route('permintaan-skm.updateHistory', ['no_reqskm' => $no_reqskm]) }}",
                 method: 'POST',
                 data: {
                     _token: "{{ csrf_token() }}",
@@ -210,7 +210,7 @@ Edit Permintaan
                     toast: true,
                     position: 'top-right'
                 }).then(() => {
-                    window.location.href = "{{ route('permintaan-skm') }}";
+                    window.location.href = "{{ route('permintaan-skm.indexHistory') }}";
                 });
             }
         });
@@ -249,7 +249,7 @@ Edit Permintaan
         <div class="card">
             <div class="card-body">
                 <h3 class="card-title fw-bolder">Data Transaksi</h3>
-                <form id="updateForm" action="{{ route('permintaan-skm.update', ['no_reqskm' => $no_reqskm]) }}"
+                <form id="updateForm" action="{{ route('permintaan-skm.updateHistory', ['no_reqskm' => $no_reqskm]) }}"
                     method="post" enctype="multipart/form-data">
                     @csrf
                     <div class="form-group mt-3">
@@ -262,7 +262,8 @@ Edit Permintaan
                         <input type="date" class="form-control" name="tgl" value="{{ $tgl }}" required>
                     </div>
                     <div class="d-flex justify-content-end mt-3">
-                        <a href="{{ route('permintaan-skm') }}" class="btn btn-secondary waves-effect waves-light me-2">
+                        <a href="{{ route('permintaan-skm.indexHistory') }}"
+                            class="btn btn-secondary waves-effect waves-light me-2">
                             <i class="bx bx-caret-left align-middle me-2 font-size-18"></i>Kembali
                         </a>
                         <button type="submit" id="submitButton" class="btn btn-primary waves-effect waves-light">

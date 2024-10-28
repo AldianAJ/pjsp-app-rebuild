@@ -128,7 +128,6 @@ class KinerjaController extends Controller
         foreach ($request->items as $item) {
             $cek = Mingguan::where('tahun', $request->tahun)->where('week', $request->minggu)->where('brg_id', $item['brg_id'])->count();
             if ($cek > 0) {
-                // return response()->json(['success' => false, 'message' => 'Rencana ' . $item['nm_brg'] . ' sudah ada.'], 200);
                 return redirect()->route('kinerja-hari.create')->with('success', 'Rencana ' . $item['nm_brg'] . ' sudah ada.');
             }
 
@@ -315,8 +314,7 @@ class KinerjaController extends Controller
         $cek = Harian::where('week_id', $request->week_id)->where('tgl', $request->tgl)->get();
 
         if ($cek->count() > 0) {
-            // return redirect()->route('kinerja-hari')->with('error', 'Data target harian sudah ada.');
-            return response()->json(['success' => false, 'message' => 'Data target harian sudah ada.'], 200);
+            return response()->json(['success' => false, 'message' => 'Data rencana harian sudah ada.'], 200);
         }
 
         $weeklyTarget = Mingguan::findOrFail($request->week_id);
@@ -328,7 +326,7 @@ class KinerjaController extends Controller
             $sisaBerhasil = $weeklyTarget->qty - $totalHarian;
 
             if ($totalHarian > $weeklyTarget->qty) {
-                return response()->json(['success' => false, 'message' => 'Rencana melebihi target mingguan. Sisa target harian : ' . $sisa], 200);
+                return response()->json(['success' => false, 'message' => 'Rencana mingguan sudah terlampaui. Sisa rencana harian : ' . $sisa], 200);
             }
         }
 
@@ -339,7 +337,7 @@ class KinerjaController extends Controller
             'qty' => $request->qty,
         ]);
 
-        return response()->json(['success' => true, 'message' => 'Rencana harian berhasil ditambahkan. Sisa target harian : ' . $sisaBerhasil], 200);
+        return response()->json(['success' => true, 'message' => 'Rencana harian berhasil ditambahkan. Sisa rencana harian : ' . $sisaBerhasil], 200);
     }
 
     public function updatehari(Request $request)
@@ -353,7 +351,7 @@ class KinerjaController extends Controller
             $sisaBerhasil = $weeklyTarget->qty - $totalHarian;
 
             if ($totalHarian > $weeklyTarget->qty) {
-                return response()->json(['success' => false, 'message' => 'Rencana melebihi target mingguan. Sisa target harian : ' . $sisa], 200);
+                return response()->json(['success' => false, 'message' => 'Rencana mingguan sudah terlampaui. Sisa rencana harian : ' . $sisa], 200);
             }
         }
 
@@ -362,7 +360,7 @@ class KinerjaController extends Controller
             'qty' => $request->qty,
         ]);
         // return redirect()->route('kinerja-hari')->with('success', 'Rencana harian berhasil diubah.');
-        return response()->json(['success' => true, 'message' => 'Rencana harian berhasil diubah. Sisa target harian : ' . $sisaBerhasil], 200);
+        return response()->json(['success' => true, 'message' => 'Rencana harian berhasil diubah. Sisa rencana harian : ' . $sisaBerhasil], 200);
     }
 
     /**
@@ -432,7 +430,7 @@ class KinerjaController extends Controller
         $cek = Shift::where('harian_id', $request->harian_id)->where('shift', $request->shift)->get();
 
         if ($cek->count() > 0) {
-            return response()->json(['success' => false, 'message' => 'Data target shift ' . $request->shift . ' sudah ada.'], 200);
+            return response()->json(['success' => false, 'message' => 'Data rencana shift ' . $request->shift . ' sudah ada.'], 200);
         }
 
         // dd($request->harian_id);
@@ -444,7 +442,7 @@ class KinerjaController extends Controller
         $sisaBerhasil = $dailyTarget->qty - $totalShift;
 
         if ($totalShift > $dailyTarget->qty) {
-            return response()->json(['success' => false, 'message' => 'Rencana shift melebihi batas target mingguan. Sisa target shift : ' . $sisa], 200);
+            return response()->json(['success' => false, 'message' => 'Rencana shift melebihi batas rencana mingguan. Sisa rencana shift : ' . $sisa], 200);
         }
 
         Shift::create([
@@ -454,7 +452,7 @@ class KinerjaController extends Controller
             'qty' => $request->qty,
         ]);
 
-        return response()->json(['success' => true, 'message' => 'Data target shift berhasil ditambahkan. Sisa target shift : ' . $sisaBerhasil], 200);
+        return response()->json(['success' => true, 'message' => 'Data rencana shift berhasil ditambahkan. Sisa rencana shift : ' . $sisaBerhasil], 200);
     }
 
     public function updateshift(Request $request)
@@ -467,13 +465,13 @@ class KinerjaController extends Controller
         $sisaBerhasil = $dailyTarget->qty - $totalShift;
 
         if ($totalShift > $dailyTarget->qty) {
-            return response()->json(['success' => false, 'message' => 'Rencana shift melebihi batas target mingguan. Sisa target shift : ' . $sisa], 200);
+            return response()->json(['success' => false, 'message' => 'Rencana shift melebihi batas rencana mingguan. Sisa rencana shift : ' . $sisa], 200);
         }
         $data = Shift::find($request->id);
         $data->update([
             'qty' => $request->qty,
         ]);
-        return response()->json(['success' => true, 'message' => 'Rencana shift berhasil diubah. Sisa target shift : ' . $sisaBerhasil], 200);
+        return response()->json(['success' => true, 'message' => 'Rencana shift berhasil diubah. Sisa rencana shift : ' . $sisaBerhasil], 200);
     }
 
     /**

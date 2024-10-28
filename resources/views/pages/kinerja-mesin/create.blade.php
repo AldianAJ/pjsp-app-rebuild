@@ -1,15 +1,26 @@
 @extends('layouts.app')
 
 @section('title')
-Tambah Target Mesin
+Tambah Rencana Mesin
 @endsection
+
+@push('after-app-style')
+<link href="{{ asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>
+    .select2-container .select2-selection--single {
+        padding: 0.30rem 0.45rem;
+        height: 38.2px;
+    }
+</style>
+@endpush
 
 @section('content')
 <!-- Page Title -->
 <div class="row">
     <div class="col-12">
         <div class="page-title-box d-sm-flex align-items-center justify-content-between">
-            <h4 class="mb-sm-0 font-size-18">Tambah Target Mesin</h4>
+            <h4 class="mb-sm-0 font-size-18">Tambah Rencana Mesin</h4>
         </div>
     </div>
 </div>

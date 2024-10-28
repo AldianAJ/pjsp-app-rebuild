@@ -64,8 +64,7 @@ Proses Permintaan
                 $('#detail-datatable').DataTable().destroy();
             }
             $('#detail-datatable').DataTable({
-                processing: true,
-                serverSide: true,
+                ordering: false,
                 ajax: {
                     type: "GET",
                     url: "{{ route('pengiriman-gudang-utama.detail') }}",

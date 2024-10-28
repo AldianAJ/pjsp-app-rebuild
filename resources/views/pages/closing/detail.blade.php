@@ -131,7 +131,7 @@ Closing Mesin
                     $('#trgt_id_HLP').val(trgtId);
                     $('#produk_HLP').val(brg_id);
                     $.ajax({
-                        url: "{{ route('closing-mesin.detailHlp') }}/", // Replace with your update route
+                        url: "{{ route('closing-mesin.detailHlp') }}/",
                         type: "get",
                         data: {
                             closing_id: trgtId,
@@ -215,7 +215,7 @@ Closing Mesin
                     $('#trgt_id').val(trgtId);
                     $('#produk').val(brg_id);
                     $.ajax({
-                        url: "{{ route('closing-mesin.editHlp') }}/", // Replace with your update route
+                        url: "{{ route('closing-mesin.editHlp') }}/",
                         type: "get",
                         data: {
                             closing_id: trgtId,
@@ -237,7 +237,6 @@ Closing Mesin
                                 enableFinishButton: true,
 
                                 onFinished: function(event, currentIndex) {
-                                    // if (validateForm("#bahanDetailForm")) {
                                         var sisaHasilData = $("#sisaHasilEditHLPForm").serializeArray();
                                         var rejectData = $("#rejectEditHLPForm").serializeArray();
                                         var bahanData = $("#bahanEditHLPForm").serializeArray();
@@ -980,7 +979,7 @@ Closing Mesin
                                                     ["label" => "Slop", "placeholder" => "Enter Slop", "name" => "slop", 'satuan' => 'Slop', 'brg' => 'slop'],
                                                     ["label" => "Pack OPP", "placeholder" => "Enter Pack OPP", "name" => "opp_pack", 'satuan' => 'Pack', 'brg' => 'opp pack'],
                                                     ["label" => "NPC", "placeholder" => "Enter NPC", "name" => "npc", 'satuan' => 'Pack', 'brg' => 'npc'],
-                                                    ["label" => "Pack Reject", "placeholder" => "Enter Pack Reject", "name" => "pack_reject", 'satuan' => 'Pack', 'brg' => 'pack'],
+                                                    ["label" => "Pack", "placeholder" => "Enter Pack Reject", "name" => "pack_reject", 'satuan' => 'Pack', 'brg' => 'pack'],
                                                 ];
 
                                                 echo '<div class="row">';
@@ -1148,7 +1147,7 @@ Closing Mesin
                                                     ["label" => "Slop", "placeholder" => "Enter Slop", "name" => "slop", 'satuan' => 'Slop'],
                                                     ["label" => "Pack OPP", "placeholder" => "Enter Pack OPP", "name" => "opp_pack", 'satuan' => 'Pack'],
                                                     ["label" => "NPC", "placeholder" => "Enter NPC", "name" => "npc", 'satuan' => 'Pack'],
-                                                    ["label" => "Pack Reject", "placeholder" => "Enter Pack Reject", "name" => "pack_reject", 'satuan' => 'Pack'],
+                                                    ["label" => "Pack", "placeholder" => "Enter Pack Reject", "name" => "pack_reject", 'satuan' => 'Pack'],
                                                 ];
 
                                                 echo '<div class="row">';
@@ -1217,11 +1216,9 @@ Closing Mesin
 
                                                 echo '<div class="row">';
                                                 foreach ($fields as $index => $field) {
-                                                    // Start a new row after every 3 fields
                                                     if ($index % 3 === 0 && $index !== 0) {
                                                         echo '</div><div class="row">';
                                                     }
-
                                                     echo '<div class="col-lg-4">
                                                             <div class="mb-3">
                                                                 <label for="input-' . $index . '">' . $field['label'] . '</label>

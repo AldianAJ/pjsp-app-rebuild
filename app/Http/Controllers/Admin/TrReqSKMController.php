@@ -17,53 +17,21 @@ use Yajra\DataTables\DataTables;
 
 class TrReqSKMController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function userAuth()
     {
         $user = Auth::guard('web')->user();
-
         return $user;
     }
 
-    /**
-     * Display a listing of the resource.
-     */
-    public function index(Request $request)
-    {
-        $user = $this->userAuth();
-        $path = 'permintaan-skm.';
-
-        if ($request->ajax()) {
-            $permintaans = TrReqSKM::where('status', 0)
-                ->orderBy('no_reqskm', 'desc')
-                ->get();
-
-            return DataTables::of($permintaans)
-                ->addColumn('action', function ($object) use ($path) {
-                    $no = str_replace('/', '-', $object->no_reqskm);
-                    $html = '<a href="' . route($path . 'edit', ['no_reqskm' => $no]) . '" class="btn btn-success waves-effect waves-light mx-1">'
-                        . ' <i class="bx bx-edit align-middle me-2 font-size-18"></i> Edit</a>';
-                    $html .= '<button class="btn btn-secondary waves-effect waves-light btn-detail me-2" data-bs-toggle="modal" data-bs-target="#detailModal">'
-                        . '<i class="bx bx-detail font-size-18 align-middle me-2"></i>Detail</button>';
-
-                    return $html;
-                })
-                ->rawColumns(['action'])
-                ->make(true);
-        }
-
-        return view('pages.permintaan-skm.index', compact('user'));
-    }
-
-    /**
-     *  the form for creating a new resource.
-     */
     public function create(Request $request)
     {
         $user = $this->userAuth();
-        $no_reqskm = 'FPB/SKM' . '/' . date('y/m/' . str_pad(TrReqSKM::count() + 1, 3, '0', STR_PAD_LEFT));
+
+        $lastEntry = TrReqSKM::orderBy('no_reqskm', 'desc')
+            ->first();
+
+        $newNumber = $lastEntry ? intval(substr($lastEntry->no_reqskm, -3)) + 1 : 1;
+        $no_reqskm = "FPB/SKM/" . date('y/m/' . str_pad($newNumber, 3, '0', STR_PAD_LEFT));
         $gudang_id = Gudang::where('gudang_id', 'GU001')->value('gudang_id');
 
         if ($request->ajax()) {
@@ -92,14 +60,18 @@ class TrReqSKMController extends Controller
         return view('pages.permintaan-skm.create', compact('user', 'no_reqskm', 'gudang_id'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $no_reqskm = $request->no_reqskm;
         $gudang_id = $request->gudang_id;
 
+        $check = TrReqSKM::where('no_reqskm', $no_reqskm)->first();
+        if ($check) {
+            return response()->json(["message" => "No. Permintaan Sudah Tersedia", "code" => 409], 200);
+        }
+
+        DB::beginTransaction();
+        try {
         TrReqSKM::create([
             'no_reqskm' => $no_reqskm,
             'tgl' => $request->tgl,
@@ -119,13 +91,42 @@ class TrReqSKMController extends Controller
             ]);
         }
 
-        return redirect()->route('permintaan-skm')->with('success', 'Data permintaan berhasil ditambahkan.');
+        DB::commit();
+            return response()->json(["message" => "Data permintaan berhasil ditambahkan", "code" => 200], 200);
+        } catch (\Exception $ex) {
+            DB::rollBack();
+            return response()->json(["message" => $ex->getMessage(), "code" => 500], 200);
+        }
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function detail(Request $request)
+    public function indexHistory(Request $request)
+    {
+        $user = $this->userAuth();
+        $path = 'permintaan-skm.';
+
+        if ($request->ajax()) {
+            $permintaans = TrReqSKM::where('status', 0)
+                ->orderBy('no_reqskm', 'desc')
+                ->get();
+
+            return DataTables::of($permintaans)
+                ->addColumn('action', function ($object) use ($path) {
+                    $no = str_replace('/', '-', $object->no_reqskm);
+                    $html = '<a href="' . route($path . 'editHistory', ['no_reqskm' => $no]) . '" class="btn btn-success waves-effect waves-light mx-1">'
+                        . ' <i class="bx bx-edit align-middle me-2 font-size-18"></i> Edit</a>';
+                    $html .= '<button class="btn btn-secondary waves-effect waves-light btn-detail me-2" data-bs-toggle="modal" data-bs-target="#detailModal">'
+                        . '<i class="bx bx-detail font-size-18 align-middle me-2"></i>Detail</button>';
+
+                    return $html;
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+        }
+
+        return view('pages.permintaan-skm.index', compact('user'));
+    }
+
+    public function detailHistory(Request $request)
     {
         $details = DB::table('tr_reqskm as a')
             ->join('tr_reqskm_detail as b', 'a.no_reqskm', '=', 'b.no_reqskm')
@@ -138,10 +139,7 @@ class TrReqSKMController extends Controller
         return DataTables::of($details)->make(true);
     }
 
-    /**
-     *  the form for editing the specified resource.
-     */
-    public function edit(Request $request, string $no_reqskm)
+    public function editHistory(Request $request, string $no_reqskm)
     {
         $user = $this->userAuth();
         $no_req = str_replace('-', '/', $no_reqskm);
@@ -175,10 +173,7 @@ class TrReqSKMController extends Controller
         return view('pages.permintaan-skm.edit', compact('user', 'tgl', 'no_reqskm', 'no_req'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $no_reqskm)
+    public function updateHistory(Request $request, string $no_reqskm)
     {
         $no_req = str_replace('-', '/', $no_reqskm);
         $responseMessage = '';
@@ -209,41 +204,6 @@ class TrReqSKMController extends Controller
         return response()->json(['success' => true, 'message' => $responseMessage], 200);
     }
 
-    public function indexHistory(Request $request)
-    {
-        $user = $this->userAuth();
-
-        if ($request->ajax()) {
-            $permintaans = TrReqSKM::where('status', 1)
-                ->orderBy('no_reqskm', 'desc')
-                ->get();
-
-            return DataTables::of($permintaans)
-                ->addColumn('action', function () {
-                    return '<button class="btn btn-secondary waves-effect waves-light btn-detail me-2" data-bs-toggle="modal" data-bs-target="#detailModal">'
-                        . '<i class="bx bx-detail font-size-18 align-middle me-2"></i>Detail</button>';
-                })
-                ->rawColumns(['action'])
-                ->make(true);
-        }
-
-        return view('pages.history.permintaan-skm', compact('user'));
-    }
-
-    public function detailHistory(Request $request)
-    {
-        $details = DB::table('tr_reqskm as a')
-            ->join('tr_reqskm_detail as b', 'a.no_reqskm', '=', 'b.no_reqskm')
-            ->join('m_brg as c', 'b.brg_id', '=', 'c.brg_id')
-            ->join('m_brg_spek as d', 'a.spek_id', '=', 'd.spek_id')
-            ->where('a.no_reqskm', $request->no_reqskm)
-            ->where('a.status', 1)
-            ->select('c.nm_brg', 'd.spek', 'b.qty_beli', 'b.satuan_beli')
-            ->get();
-
-        return DataTables::of($details)->make(true);
-    }
-
     public function indexTerima(Request $request)
     {
         $user = $this->userAuth();
@@ -257,7 +217,7 @@ class TrReqSKMController extends Controller
             return DataTables::of($pengirimans)
                 ->addColumn('action', function ($object) use ($path) {
                     $no = str_replace('/', '-', $object->no_krmskm);
-                    if (is_null($object->tgl_trm)) {
+                    if (is_null($object->tgl_trm) || $object->aktif == 0) {
                         return '<a href="' . route($path . 'create', ['no_krmskm' => $no]) . '" class="btn btn-info waves-effect waves-light mx-1">'
                             . '<i class="bx bx-transfer-alt align-middle me-2 font-size-18"></i> Proses</a>';
                     } else {
@@ -316,7 +276,6 @@ class TrReqSKMController extends Controller
 
     public function storeTerima(Request $request)
     {
-
         $no_krmskms = $request->no_krmskm;
         $userId = Auth::user();
         $penerima = $userId->user_id;
@@ -334,7 +293,7 @@ class TrReqSKMController extends Controller
                 ->update([
                     'tgl_trm' => $request->tgl_trm,
                     'penerima' => $penerima,
-                    'status' => 1,
+                    'aktif' => 1,
                 ]);
 
             foreach ($check_barang as $spekId) {
@@ -344,29 +303,28 @@ class TrReqSKMController extends Controller
 
                 if ($detailPengiriman) {
                     $detailPengiriman->update([
-                        'status' => 1,
                         'diterima' => 0,
                     ]);
                 }
 
-                $id = str_pad(TrStok::count() + 1, 3, '0', STR_PAD_LEFT);
-                $stok_id = "{$gudang_id}/{$spekId}/{$id}";
-                $masuk = $qty;
-                $gudangs = Gudang::where('gudang_id', $gudang_id)->value('nama');
-                $ket = 'Penerimaan barang dari ' . $gudangs;
+                // $id = str_pad(TrStok::count() + 1, 3, '0', STR_PAD_LEFT);
+                // $stok_id = "{$gudang_id}/{$spekId}/{$id}";
+                // $masuk = $qty;
+                // $gudangs = Gudang::where('gudang_id', $gudang_id)->value('nama');
+                // $ket = 'Penerimaan barang dari ' . $gudangs;
 
-                TrStok::create([
-                    'stok_id' => $stok_id,
-                    'tgl' => $request->tgl_trm,
-                    'spek_id' => $spekId,
-                    'gudang_id' => $gudang_id,
-                    'doc_id' => $no_krmskms,
-                    'ket' => $ket,
-                    'awal' => 0,
-                    'masuk' => $masuk,
-                    'keluar' => 0,
-                    'akhir' => 0,
-                ]);
+                // TrStok::create([
+                //     'stok_id' => $stok_id,
+                //     'tgl' => $request->tgl_trm,
+                //     'spek_id' => $spekId,
+                //     'gudang_id' => $gudang_id,
+                //     'doc_id' => $no_krmskms,
+                //     'ket' => $ket,
+                //     'awal' => 0,
+                //     'masuk' => $masuk,
+                //     'keluar' => 0,
+                //     'akhir' => 0,
+                // ]);
             }
 
             DB::commit();
@@ -419,7 +377,7 @@ class TrReqSKMController extends Controller
             ->join('m_brg as c', 'b.brg_id', '=', 'c.brg_id')
             ->join('m_brg_spek as d', 'b.spek_id', '=', 'd.spek_id')
             ->where('a.no_krmskm', $request->no_krmskm)
-            ->where('a.status', 1)
+            ->where('a.status', 0)
             ->select('c.nm_brg', 'd.spek', 'b.qty_beli', 'b.satuan_beli')
             ->get();
 

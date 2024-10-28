@@ -24,6 +24,7 @@ Edit Pengiriman
 
         function initializeDataTable() {
             $('#datatable-detail').DataTable({
+                ordering: false,
                 ajax: {
                     url: "{{ url('pengiriman-gudang-utama/edit') }}/" + no_krmskm,
                     data: {

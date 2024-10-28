@@ -8,41 +8,20 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\DataTables;
+use Illuminate\Support\Facades\Auth;
 
 class LogProdController extends Controller
 {
-    public function index(Request $request)
+    public function userAuth()
     {
-        if ($request->ajax()) {
-
-            $logprod = DB::table('tr_log_prod as a')
-                ->join('tr_target_mesin as b', 'a.msn_trgt_id', '=', 'b.msn_trgt_id')
-                ->join('tr_target_shift as c', 'b.shift_id', '=', 'c.shift_id')
-                ->join('tr_target_harian as d', 'c.harian_id', '=', 'd.harian_id')
-                ->join('tr_target_week as e', 'd.week_id', '=', 'e.week_id')
-                ->join('m_mesin as f', 'b.mesin_id', '=', 'f.mesin_id')
-                ->join('m_brg as g', 'e.brg_id', '=', 'g.brg_id')
-                ->select('a.logprod_id', 'a.msn_trgt_id', 'b.mesin_id', 'd.tgl', 'a.pic', 'a.lost_time', 'a.lost_time_text')
-                ->selectRaw('CONCAT_WS(" - ",a.waktu_mulai,a.waktu_selesai) AS waktu, f.nama as mesin, g.nm_brg as produksi')
-                ->orderBy('mesin_id', 'desc')
-                ->orderBy('tgl', 'desc');
-
-            if ($request->has('tgl_start') && $request->has('tgl_end') && $request->tgl_start != '' && $request->tgl_end != '') {
-                $tgl_start = Carbon::parse($request->tgl_start);
-                $tgl_end = Carbon::parse($request->tgl_end);
-                $logprod->whereBetween('d.tgl', [$tgl_start, $tgl_end]);
-            }
-
-            $logprod->orderBy('a.tgl', 'desc')
-                ->orderBy('mesin', 'asc')
-                ->get();
-            return DataTables::of($logprod)->make(true);
-        }
-        return view('pages.log-prod.index');
+        $user = Auth::guard('web')->user();
+        return $user;
     }
 
     public function create(Request $request)
     {
+        $user = $this->userAuth();
+
         if ($request->ajax()) {
             $type = $request->input('type');
             if ($type == 'shifts') {
@@ -64,31 +43,24 @@ class LogProdController extends Controller
                     ->join('m_brg as f', 'd.brg_id', '=', 'f.brg_id')
                     ->select('a.msn_trgt_id', 'e.nama', 'b.shift', 'c.tgl', 'f.nm_brg')
                     ->where('tgl', $date)
-                    // ->where('a.status', 0)
+                    ->where('a.status', 0)
                     ->get();
 
                 return DataTables::of($machines)->make(true);
             }
         }
 
-        return view('pages.log-prod.create');
+        return view('pages.log-prod.create', compact('user'));
     }
 
     public function store(Request $request)
     {
         $data = $request->all();
 
+        DB::beginTransaction();
         try {
-            // Hitung logprod_id secara aman
-
-            // Mulai transaksi
-            DB::beginTransaction();
-
-            // Insert setiap item
             foreach ($request->items as $items) {
-                $logprod_id = 'LBP/' . date('y/m') . '/' . str_pad(LogProd::where('logprod_id', 'like', 'LBP/' . date('y/m/') . '%')->count() + 1, 3, '0', STR_PAD_LEFT);
                 LogProd::create([
-                    'logprod_id' => $logprod_id,
                     'msn_trgt_id' => $items['msn_trgt_id'],
                     'tgl' => date('Y-m-d', strtotime($data['tgl'])),
                     'trouble' => $items['trouble'],
@@ -102,52 +74,83 @@ class LogProdController extends Controller
                 ]);
             }
 
-            // Commit transaksi jika semua insert berhasil
             DB::commit();
-
-            // Redirect dengan pesan sukses
-            return redirect()->route('log-produksi')->with('success', 'Data berhasil disimpan!');
-        } catch (\Throwable $th) {
-            // Rollback jika terjadi error
+            return response()->json(["message" => "Data logbook berhasil ditambahkan", "code" => 200], 200);
+        } catch (\Exception $ex) {
             DB::rollBack();
-
-            // Redirect atau tampilkan error
-            return redirect()->route('log-produksi.create')->with('error', 'Terjadi kesalahan saat menyimpan data.');
+            return response()->json(["message" => $ex->getMessage(), "code" => 500], 200);
         }
     }
 
-    public function edit(Request $request)
+    public function indexHistory(Request $request)
+    {
+        if ($request->ajax()) {
+            $logprod = DB::table('tr_log_prod as a')
+                ->join('tr_target_mesin as b', 'a.msn_trgt_id', '=', 'b.msn_trgt_id')
+                ->join('tr_target_shift as c', 'b.shift_id', '=', 'c.shift_id')
+                ->join('tr_target_harian as d', 'c.harian_id', '=', 'd.harian_id')
+                ->join('tr_target_week as e', 'd.week_id', '=', 'e.week_id')
+                ->join('m_mesin as f', 'b.mesin_id', '=', 'f.mesin_id')
+                ->join('m_brg as g', 'e.brg_id', '=', 'g.brg_id')
+                ->select('a.id', 'a.msn_trgt_id', 'b.mesin_id', 'd.tgl', 'a.pic', 'a.lost_time', 'a.lost_time_text')
+                ->selectRaw('CONCAT_WS(" - ",a.waktu_mulai,a.waktu_selesai) AS waktu, f.nama as mesin, g.nm_brg as produksi')
+                ->orderBy('mesin_id', 'desc')
+                ->orderBy('tgl', 'desc');
+
+            if ($request->has('tgl_start') && $request->has('tgl_end') && $request->tgl_start != '' && $request->tgl_end != '') {
+                $tgl_start = Carbon::parse($request->tgl_start);
+                $tgl_end = Carbon::parse($request->tgl_end);
+                $logprod->whereBetween('d.tgl', [$tgl_start, $tgl_end]);
+            }
+
+            $logprod->orderBy('a.tgl', 'desc')
+                ->orderBy('mesin', 'asc')
+                ->get();
+            return DataTables::of($logprod)->make(true);
+        }
+        return view('pages.log-prod.index');
+    }
+
+    public function detailHistory(Request $request)
     {
         $id = $request->id;
-        $data = DB::table('tr_log_prod')->where('logprod_id', $id)->first();
+        $data = DB::table('tr_log_prod')->where('id', $id)->first();
+        return view('pages.log-prod.detail', compact('data'));
+    }
 
+    public function editHistory(Request $request)
+    {
+        $id = $request->id;
+        $data = DB::table('tr_log_prod')->where('id', $id)->first();
         return view('pages.log-prod.edit', compact('data'));
     }
 
-    public function update(Request $request)
-    {
-        $id = $request->logprod_id;
-        $data = $request->all();
-        DB::table('tr_log_prod')->where('logprod_id', $id)
-            ->update([
-                'trouble' => $data['trouble'],
-                'penanganan' => $data['penanganan'],
-                'waktu_mulai' => $data['waktu_mulai'],
-                'waktu_selesai' => $data['waktu_selesai'],
-                'lost_time' => $data['lost_time'],
-                'lost_time_text' => $data['lost_time_text'],
-                'ket' => $data['ket'],
-                'pic' => $data['pic'],
-            ]);
-
-        return redirect()->route('log-produksi');
-    }
-
-    public function detail(Request $request)
+    public function updateHistory(Request $request)
     {
         $id = $request->id;
-        $data = DB::table('tr_log_prod')->where('logprod_id', $id)->first();
+        $data = $request->all();
 
-        return view('pages.log-prod.detail', compact('data'));
+        DB::beginTransaction();
+        try {
+            DB::table('tr_log_prod')->where('id', $id)
+                ->update([
+                    'trouble' => $data['trouble'],
+                    'penanganan' => $data['penanganan'],
+                    'waktu_mulai' => $data['waktu_mulai'],
+                    'waktu_selesai' => $data['waktu_selesai'],
+                    'lost_time' => $data['lost_time'],
+                    'lost_time_text' => $data['lost_time_text'],
+                    'ket' => $data['ket'],
+                    'pic' => $data['pic'],
+                ]);
+
+            DB::commit();
+            return redirect()->route('log-produksi.indexHistory');
+        } catch (\Exception $ex) {
+            DB::rollBack();
+            return response()->json([
+                "message" => 'Terjadi kesalahan: ' . $ex->getMessage(), "code" => 500], 500);
+        }
     }
+
 }

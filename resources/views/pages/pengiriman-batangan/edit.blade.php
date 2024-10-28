@@ -74,6 +74,7 @@ Edit Pengiriman Batangan
                         }
                     ],
                     rowCallback: function(row, data) {
+                        $(row).attr('data-id', data.id);
                         $(row).attr('data-spek-id', data.spek_id);
                         $(row).data('konversi1', data.konversi1);
                     }
@@ -121,6 +122,7 @@ Edit Pengiriman Batangan
 
                 var qty1 = parseFloat(qtyInput.val());
                 var qty_std = parseFloat(qtyInputKonversi.val());
+                var id = $row.data('id');
                 var spek_id = $row.data('spek-id');
 
                 $.ajax({
@@ -130,12 +132,14 @@ Edit Pengiriman Batangan
                         _token: "{{ csrf_token() }}",
                         mutasi_id: "{{ $mutasi_id }}",
                         items: [{
+                            id: id,
                             spek_id: spek_id,
                             qty1: qty1,
                             qty_std: qty_std
                         }]
                     },
                     success: function(response) {
+                        console.log(response);
                         $row.find('.qty-value').text(qty1).removeClass('d-none');
                         $row.find('.qty-value-konversi').text(qty_std).removeClass('d-none');
                         qtyInput.addClass('d-none');
