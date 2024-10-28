@@ -26,7 +26,12 @@ class TrTrmSupController extends Controller
     public function create(Request $request)
     {
         $user = $this->userAuth();
-        $no_trm = 'RCV/GU' . '/' . date('y/m/' . str_pad(TrTrmSup::count() + 1, 3, '0', STR_PAD_LEFT));
+
+        $lastEntry = TrTrmSup::orderBy('no_trm', 'desc')
+            ->first();
+
+        $newNumber = $lastEntry ? intval(substr($lastEntry->no_trm, -3)) + 1 : 1;
+        $no_trm = "RCV/GU/" . date('y/m/' . str_pad($newNumber, 3, '0', STR_PAD_LEFT));
         $gudang_id = Gudang::where('gudang_id', 'GU001')->value('gudang_id');
         $suppliers = Supplier::where('status', 0)->get();
 
@@ -209,9 +214,8 @@ class TrTrmSupController extends Controller
         }
         return view('pages.penerimaan-supplier.edit', compact('user', 'no_sj', 'data_supplier', 'suppliers', 'tgl_trm', 'tgl_jth_tmp', 'no_trm', 'no_trms'));
     }
-    /**
-     * Update the specified resource in storage.
-     */
+    
+    
     public function updateHistory(Request $request, string $no_trm)
     {
         $no_trms = str_replace('-', '/', $no_trm);

@@ -72,26 +72,26 @@ class TrReqSKMController extends Controller
 
         DB::beginTransaction();
         try {
-        TrReqSKM::create([
-            'no_reqskm' => $no_reqskm,
-            'tgl' => $request->tgl,
-            'gudang_id' => $gudang_id,
-        ]);
-
-        foreach ($request->items as $item) {
-            TrReqSKMDetail::create([
+            TrReqSKM::create([
                 'no_reqskm' => $no_reqskm,
-                'brg_id' => $item['brg_id'],
-                'spek_id' => $item['spek_id'],
-                'qty_beli' => $item['qty_beli'],
-                'satuan_beli' => $item['satuan_beli'],
-                'qty_std' => $item['qty_std'],
-                'satuan_std' => $item['satuan_std'],
-                'ket' => $item['ket'],
+                'tgl' => $request->tgl,
+                'gudang_id' => $gudang_id,
             ]);
-        }
 
-        DB::commit();
+            foreach ($request->items as $item) {
+                TrReqSKMDetail::create([
+                    'no_reqskm' => $no_reqskm,
+                    'brg_id' => $item['brg_id'],
+                    'spek_id' => $item['spek_id'],
+                    'qty_beli' => $item['qty_beli'],
+                    'satuan_beli' => $item['satuan_beli'],
+                    'qty_std' => $item['qty_std'],
+                    'satuan_std' => $item['satuan_std'],
+                    'ket' => $item['ket'],
+                ]);
+            }
+
+            DB::commit();
             return response()->json(["message" => "Data permintaan berhasil ditambahkan", "code" => 200], 200);
         } catch (\Exception $ex) {
             DB::rollBack();
@@ -178,30 +178,36 @@ class TrReqSKMController extends Controller
         $no_req = str_replace('-', '/', $no_reqskm);
         $responseMessage = '';
 
-        if (!empty($request->items)) {
-            foreach ($request->items as $item) {
-                $data_tr_krmskm_detail = TrReqSKMDetail::where('no_reqskm', operator: $no_req)
-                    ->where('brg_id', $item['brg_id'])
-                    ->first();
+        DB::beginTransaction();
+        try {
+            if (!empty($request->items)) {
+                foreach ($request->items as $item) {
+                    $data_tr_krmskm_detail = TrReqSKMDetail::where('no_reqskm', operator: $no_req)
+                        ->where('brg_id', $item['brg_id'])
+                        ->first();
 
-                if ($data_tr_krmskm_detail) {
-                    $nama = Barang::where('brg_id', $item['brg_id'])->value('nm_brg');
-                    $data_tr_krmskm_detail->update([
-                        'qty_beli' => $item['qty_beli'],
-                        'qty_std' => $item['qty_std'],
-                    ]);
-                    $responseMessage = 'Data ' . $nama . ' berhasil diubah. Menjadi Qty : ' . $item['qty_beli'];
+                    if ($data_tr_krmskm_detail) {
+                        $nama = Barang::where('brg_id', $item['brg_id'])->value('nm_brg');
+                        $data_tr_krmskm_detail->update([
+                            'qty_beli' => $item['qty_beli'],
+                            'qty_std' => $item['qty_std'],
+                        ]);
+                        $responseMessage = 'Data ' . $nama . ' berhasil diubah. Menjadi Qty : ' . $item['qty_beli'];
+                    }
                 }
+            } else {
+                $data_tr_krmskm = TrReqSKM::where('no_krmskm', $no_req)->first();
+                $data_tr_krmskm->update([
+                    'tgl' => $request->tgl,
+                ]);
+                $responseMessage = 'Data transaksi berhasil diubah.';
             }
-        } else {
-            $data_tr_krmskm = TrReqSKM::where('no_krmskm', $no_req)->first();
-            $data_tr_krmskm->update([
-                'tgl' => $request->tgl,
-            ]);
-            $responseMessage = 'Data transaksi berhasil diubah.';
+            DB::commit();
+            return response()->json(["message" => $responseMessage, "code" => 200], 200);
+        } catch (\Exception $ex) {
+            DB::rollBack();
+            return response()->json(["message" => 'Terjadi kesalahan: ' . $ex->getMessage(), "code" => 500], 500);
         }
-
-        return response()->json(['success' => true, 'message' => $responseMessage], 200);
     }
 
     public function indexTerima(Request $request)
@@ -259,7 +265,7 @@ class TrReqSKMController extends Controller
                 )
                 ->where('a.no_krmskm', $no_krm)
                 ->where('a.status', 0)
-                ->groupBy('a.brg_id', 'd.nm_brg','c.spek_id', 'c.spek','a.satuan_beli', 'b.qty_beli', 'a.qty_beli')
+                ->groupBy('a.brg_id', 'd.nm_brg', 'c.spek_id', 'c.spek', 'a.satuan_beli', 'b.qty_beli', 'a.qty_beli')
                 ->get();
 
             return DataTables::of($barang_krms)

@@ -22,25 +22,26 @@ class TrKrmSKMController extends Controller
         $user = Auth::guard('user')->user();
         return $user;
     }
+
     public function index(Request $request)
     {
         $user = $this->userAuth();
         $path = 'pengiriman-gudang-utama.';
 
         $permintaans = DB::table('tr_reqskm as a')
-            ->leftJoin('tr_krmskm_detail as b', 'a.no_reqskm', '=', 'b.no_reqskm')
-            ->leftJoin('tr_krmskm as c', 'b.no_krmskm', '=', 'c.no_krmskm')
-            ->select('a.no_reqskm as id', 'a.tgl as tgl_minta', 'c.tgl_krm', 'c.no_krmskm')
+            ->leftJoin('tr_krmskm as b', 'a.no_reqskm', '=', 'b.no_reqskm')
+            ->select('a.no_reqskm as id', 'a.tgl as tgl_minta', 'b.tgl_krm', 'b.no_krmskm', 'a.aktif as aktif_minta')
             ->where('a.status', 0)
+            ->where('a.aktif', 0)
             ->distinct()
             ->orderBy('a.no_reqskm', 'desc')
             ->get();
 
         $pengirimans = DB::table('tr_krmskm as a')
-            ->leftJoin('tr_krmskm_detail as b', 'a.no_krmskm', '=', 'b.no_krmskm')
-            ->leftJoin('tr_reqskm as c', 'b.no_reqskm', '=', 'c.no_reqskm')
-            ->select('a.no_krmskm', 'c.tgl as tgl_minta', 'a.tgl_krm')
+            ->leftJoin('tr_reqskm as b', 'a.no_reqskm', '=', 'b.no_reqskm')
+            ->select('a.no_krmskm', 'b.tgl as tgl_minta', 'a.tgl_krm', 'a.aktif as aktif_kirim')
             ->where('a.status', 0)
+            ->where('a.aktif', 0)
             ->distinct()
             ->orderBy('a.no_krmskm', 'desc')
             ->get();
@@ -55,7 +56,7 @@ class TrKrmSKMController extends Controller
             return DataTables::of($activeVariable)
                 ->addColumn('action', function ($object) use ($path) {
                     $no = str_replace('/', '-', isset($object->no_krmskm) ? $object->no_krmskm : $object->id);
-                    if (is_null($object->tgl_krm) || $object->aktif == 0) {
+                    if (is_null($object->tgl_krm)) {
                         return '<a href="' . route($path . "create", ["no_reqskm" => $no]) . '" class="btn btn-info waves-effect waves-light mx-1">'
                             . '<i class="bx bx-transfer-alt align-middle me-2 font-size-18"></i> Proses</a>';
                     } else {
@@ -74,6 +75,7 @@ class TrKrmSKMController extends Controller
 
         return view('pages.pengiriman-gu.index', compact('user'));
     }
+
 
 
     public function create(Request $request, string $no_reqskm)
