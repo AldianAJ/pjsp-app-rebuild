@@ -145,7 +145,7 @@ class BarangController extends Controller
                     ->join('m_brg as d', 'c.brg_id', '=', 'd.brg_id')
                     ->select('c.spek_id', 'd.brg_id', 'd.nm_brg', 'c.spek')
                     ->where('b.gudang_id', $gudang_id)
-                    ->where('a.cek', 0)
+                    ->where('a.cek', 1)
                     ->get();
 
                 return DataTables::of($barangs)->make(true);
@@ -174,6 +174,66 @@ class BarangController extends Controller
         return view('pages.stok.index', compact('user', 'gudangs', 'MultipleGudang', 'startDate', 'endDate'));
     }
 
+    public function indexMutasi(Request $request)
+    {
+        $user = $this->userAuth();
+
+        $gudangs = DB::table('m_user_gdg as a')
+            ->join('m_gudang as b', 'a.gudang_id', '=', 'b.gudang_id')
+            ->join('m_user as c', 'a.user_id', '=', 'c.user_id')
+            ->select('b.gudang_id', 'b.nama')
+            ->where('c.user_id', $user->user_id)
+            ->where('b.status', 0)
+            ->where('c.status', 0)
+            ->get();
+
+        $MultipleGudang = $gudangs->count() > 1;
+
+        $today = now();
+        $endDate = $today->format('Y-m-d');
+        $startDate = $today->subDays(14)->format('Y-m-d');
+
+        if ($request->ajax()) {
+            $type = $request->input('type');
+
+            if ($type == 'barangs') {
+                $gudang_id = $request->input('gudang_id');
+
+                $barangs = DB::table('tr_stok as a')
+                    ->join('m_gudang as b', 'a.gudang_id', '=', 'b.gudang_id')
+                    ->join('m_brg_spek as c', 'a.spek_id', '=', 'c.spek_id')
+                    ->join('m_brg as d', 'c.brg_id', '=', 'd.brg_id')
+                    ->select('c.spek_id', 'd.brg_id', 'd.nm_brg', 'c.spek')
+                    ->where('b.gudang_id', $gudang_id)
+                    ->where('a.cek', 1)
+                    ->get();
+
+                return DataTables::of($barangs)->make(true);
+
+            } elseif ($type == 'data_stoks') {
+                $gudang_id = $request->input('gudang_id');
+                $spek_id = $request->input('spek_id');
+                $startDate = $request->input('start_date');
+                $endDate = $request->input('end_date');
+
+                $query = DB::table('tr_stok as a')
+                    ->join('m_brg_spek as b', 'a.spek_id', '=', 'b.spek_id')
+                    ->select('a.tgl', 'b.spek', 'a.doc_id', 'a.ket', 'a.awal','a.masuk','a.keluar','a.akhir')
+                    ->where('a.gudang_id', $gudang_id)
+                    ->where('a.spek_id', $spek_id);
+
+                if ($startDate && $endDate) {
+                    $query->whereBetween('a.tgl', [$startDate, $endDate]);
+                }
+
+                $data_stoks = $query->orderBy('a.tgl', 'desc')->get();
+
+                return DataTables::of($data_stoks)->make(true);
+            }
+        }
+
+        return view('pages.stok.index', compact('user', 'gudangs', 'MultipleGudang', 'startDate', 'endDate'));
+    }
 
 
 

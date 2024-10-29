@@ -52,6 +52,28 @@
             font-size: 16px;
             width: 20%;
         }
+
+        @media (max-width: 575.98px) {
+            #gudangInput {
+                width: 80%;
+            }
+
+            #selectedBarangField {
+                width: 55%
+            }
+        }
+
+        @media (min-width: 576px) and (max-width: 767.98px) {
+            #gudangInput {
+                width: 50%;
+            }
+        }
+
+        @media (min-width: 768px) and (max-width: 991.98px) {
+            #gudangInput {
+                width: 40%;
+            }
+        }
     </style>
 @endpush
 
@@ -67,7 +89,9 @@
         $(document).ready(function() {
             const $gudangSelect = $('#gudangSelect');
             const $gudangInput = $('#gudangInput');
+            const $gudangInputHidden = $('#gudangInputHidden');
             const $showDataBarangButton = $('#showDataBarangButton');
+            const $filterButton = $('#filterButton'); // New filter button
             const $spek_idInput = $('#spek_id');
             const $selectedBarangField = $('#selectedBarangField');
             const $startDateInput = $('#start_date');
@@ -84,6 +108,7 @@
             @else
                 $gudangSelect.hide();
                 $gudangInput.val('{{ $gudangs->first()->nama }}').show();
+                $gudangInputHidden.val('{{ $gudangs->first()->gudang_id }}').hide();
             @endif
 
             const today = new Date();
@@ -96,8 +121,6 @@
             function updateButtonState() {
                 const hasGudangId = $gudangSelect.val() || $gudangInput.val();
                 $showDataBarangButton.prop('disabled', !hasGudangId);
-                $startDateInput.prop('disabled', !hasGudangId);
-                $endDateInput.prop('disabled', !hasGudangId);
             }
 
             updateButtonState();
@@ -106,8 +129,13 @@
             $gudangInput.on('input', updateButtonState);
 
             $showDataBarangButton.on('click', function() {
-                let gudangId = $gudangSelect.is(':visible') ? $gudangSelect.val() : $gudangInput.val();
+                let gudangId = $gudangSelect.is(':visible') ? $gudangSelect.val() : $gudangInputHidden
+                    .val();
                 showBarangModal(gudangId);
+            });
+
+            $filterButton.on('click', function() {
+                loadStockData();
             });
 
             function showBarangModal(gudangId) {
@@ -116,6 +144,7 @@
                 }
 
                 $('#datatable-barang').DataTable({
+                    ordering: false,
                     ajax: {
                         url: "{{ route('stok') }}",
                         data: {
@@ -147,7 +176,6 @@
                 $spek_idInput.val(barangId);
                 $selectedBarangField.val(barangName).show();
                 $dataBarangModal.modal('hide');
-                loadStockData();
             }
 
             function loadStockData() {
@@ -214,19 +242,21 @@
     </div>
 
     <div class="mb-4">
-        <select id="gudangSelect" class="form-control" style="width: 30%;">
+        <select id="gudangSelect" class="form-control">
             <option value="">-- Pilih Gudang --</option>
             @foreach ($gudangs as $gudang)
                 <option value="{{ $gudang->gudang_id }}">{{ $gudang->nama }}</option>
             @endforeach
         </select>
-        <input type="text" id="gudangInput" class="form-control" style="width: 60%"
-            value="{{ $gudangs->first()->gudang_id ?? '' }}" readonly />
+        <input type="text" id="gudangInput" class="form-control" value="{{ $gudangs->first()->gudang_id ?? '' }}"
+            readonly />
+        <input type="hidden" id="gudangInputHidden" class="form-control" value="{{ $gudangs->first()->gudang_id ?? '' }}"
+            readonly />
     </div>
 
     <div class="mb-4 d-flex align-items-center">
         <button type="button" class="btn btn-dark waves-effect waves-light me-2" id="showDataBarangButton" disabled>
-            <i class="bx bx-plus-circle align-middle me-2 font-size-18"></i> Tampilkan Data Barang
+            <i class="bx bx-plus-circle align-middle me-2 font-size-18"></i> Pilih Barang
         </button>
         <input type="text" id="selectedBarangField" class="form-control" placeholder="Barang yang dipilih" readonly />
     </div>
@@ -241,6 +271,12 @@
         <div>
             <input type="date" id="end_date" class="form-control" placeholder="Pilih Tanggal Akhir">
         </div>
+    </div>
+
+    <div class="mb-4 d-flex align-items-center">
+        <button type="button" class="btn btn-primary waves-effect waves-light me-2" id="filterButton">
+            <i class="bx bx-filter align-middle me-2 font-size-18"></i> Filter
+        </button>
     </div>
 
     <!-- Hidden Inputs -->

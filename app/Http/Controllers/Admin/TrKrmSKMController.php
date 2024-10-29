@@ -34,7 +34,7 @@ class TrKrmSKMController extends Controller
             ->where('a.status', 0)
             ->where('a.aktif', 0)
             ->distinct()
-            ->orderBy('a.no_reqskm', 'desc')
+            ->orderBy('a.tgl', 'desc')
             ->get();
 
         $pengirimans = DB::table('tr_krmskm as a')
@@ -43,7 +43,7 @@ class TrKrmSKMController extends Controller
             ->where('a.status', 0)
             ->where('a.aktif', 0)
             ->distinct()
-            ->orderBy('a.no_krmskm', 'desc')
+            ->orderBy('a.tgl_krm', 'desc')
             ->get();
 
         $activeVariable = !$permintaans->isEmpty() && !$pengirimans->isEmpty()
@@ -267,7 +267,7 @@ class TrKrmSKMController extends Controller
         $user = $this->userAuth();
 
         if ($request->ajax()) {
-            $pengirimans = TrKrmSKM::where('status', 1)
+            $pengirimans = TrKrmSKM::where('aktif', 1)
                 ->orderBy('no_krmskm', 'desc')
                 ->get();
 
