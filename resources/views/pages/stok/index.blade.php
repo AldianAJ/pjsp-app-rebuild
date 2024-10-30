@@ -32,8 +32,8 @@
         }
 
         .form-control:focus {
-            border-color: #5a9;
-            box-shadow: 0 0 5px rgba(90, 153, 0, 0.3);
+            border-color: red;
+            box-shadow: 0 0 5px rgba(153, 0, 0, 0.705);
         }
 
         .selected-barang {
@@ -91,11 +91,11 @@
             const $gudangInput = $('#gudangInput');
             const $gudangInputHidden = $('#gudangInputHidden');
             const $showDataBarangButton = $('#showDataBarangButton');
-            const $filterButton = $('#filterButton'); // New filter button
+            const $filterButton = $('#filterButton');
             const $spek_idInput = $('#spek_id');
             const $selectedBarangField = $('#selectedBarangField');
-            const $startDateInput = $('#start_date');
-            const $endDateInput = $('#end_date');
+            const $startDateInput = $('#date-start');
+            const $endDateInput = $('#date-end');
             const $stokRow = $('#stokRow');
             const $dataBarangModal = $('#dataBarang');
 
@@ -111,26 +111,19 @@
                 $gudangInputHidden.val('{{ $gudangs->first()->gudang_id }}').hide();
             @endif
 
-            const today = new Date();
-            const endDate = today.toISOString().split('T')[0];
-            const startDate = new Date(today.setDate(today.getDate() - 14)).toISOString().split('T')[0];
-
-            $endDateInput.val(endDate);
-            $startDateInput.val(startDate);
-
             function updateButtonState() {
-                const hasGudangId = $gudangSelect.val() || $gudangInput.val();
+                const hasGudangId = $gudangSelect.val() || $gudangInputHidden.val();
                 $showDataBarangButton.prop('disabled', !hasGudangId);
             }
 
             updateButtonState();
 
             $gudangSelect.change(updateButtonState);
-            $gudangInput.on('input', updateButtonState);
+            $gudangInputHidden.on('input', updateButtonState);
 
             $showDataBarangButton.on('click', function() {
                 let gudangId = $gudangSelect.is(':visible') ? $gudangSelect.val() : $gudangInputHidden
-                    .val();
+            .val();
                 showBarangModal(gudangId);
             });
 
@@ -161,14 +154,13 @@
                         },
                         {
                             data: "spek"
-                        },
-                        {
-                            data: null,
-                            render: (data, type, row) =>
-                                `<button type="button" class="btn btn-primary" onclick="selectBarang('${row.spek_id}', '${row.nm_brg}')">Pilih</button>`
                         }
                     ]
+                }).on('click', 'tbody tr', function() {
+                    const rowData = $('#datatable-barang').DataTable().row(this).data();
+                    selectBarang(rowData.spek_id, rowData.nm_brg);
                 });
+
                 $dataBarangModal.modal('show');
             }
 
@@ -179,10 +171,15 @@
             }
 
             function loadStockData() {
-                let gudangId = $gudangSelect.is(':visible') ? $gudangSelect.val() : $gudangInput.val();
-                let spek_id = $spek_idInput.val();
-                let startDate = $startDateInput.val();
-                let endDate = $endDateInput.val();
+                let gudangId = $gudangSelect.is(':visible') ? $gudangSelect.val() : $gudangInputHidden.val();
+                let spek_id = $spek_idInput.val() || null; // Default to null if not provided
+                let startDate = $startDateInput.val() || null; // Default to null if not provided
+                let endDate = $endDateInput.val() || null; // Default to null if not provided
+
+                console.log('gudang_id:', gudangId);
+                console.log('spek_id:', spek_id);
+                console.log('start_date:', startDate);
+                console.log('end_date:', endDate);
 
                 if ($.fn.dataTable.isDataTable('#datatable')) {
                     $('#datatable').DataTable().clear().destroy();
@@ -241,7 +238,7 @@
         </div>
     </div>
 
-    <div class="mb-4">
+    <div class="mb-3">
         <select id="gudangSelect" class="form-control">
             <option value="">-- Pilih Gudang --</option>
             @foreach ($gudangs as $gudang)
@@ -254,28 +251,29 @@
             readonly />
     </div>
 
-    <div class="mb-4 d-flex align-items-center">
+    <div class="mb-3 d-flex align-items-center">
         <button type="button" class="btn btn-dark waves-effect waves-light me-2" id="showDataBarangButton" disabled>
             <i class="bx bx-plus-circle align-middle me-2 font-size-18"></i> Pilih Barang
         </button>
         <input type="text" id="selectedBarangField" class="form-control" placeholder="Barang yang dipilih" readonly />
     </div>
 
-    <div class="mb-4 d-flex align-items-center">
+    <div class="mb-3 d-flex align-items-center">
         <div class="me-2">
-            <input type="date" id="start_date" class="form-control" placeholder="Pilih Tanggal Awal">
+            <input type="date" id="date-start" class="form-control"
+                value="{{ now()->startOfMonth()->format('Y-m-d') }}">
         </div>
         <div class="d-flex align-items-center">
             <span class="me-2 sd-divider">s/d</span>
         </div>
         <div>
-            <input type="date" id="end_date" class="form-control" placeholder="Pilih Tanggal Akhir">
+            <input type="date" id="date-end" class="form-control" value="{{ now()->format('Y-m-d') }}">
         </div>
     </div>
 
     <div class="mb-4 d-flex align-items-center">
         <button type="button" class="btn btn-primary waves-effect waves-light me-2" id="filterButton">
-            <i class="bx bx-filter align-middle me-2 font-size-18"></i> Filter
+            <i class="bx bx-search align-middle me-2 font-size-18"></i> Tampilkan
         </button>
     </div>
 
@@ -283,7 +281,7 @@
     <input type="hidden" id="spek_id" value="">
 
     <!-- Barang Modal -->
-    <div class="modal modal-lg fade" id="dataBarang" tabindex="-1" role="dialog" aria-labelledby="dataModalLabel"
+    <div class="modal modal-md fade" id="dataBarang" tabindex="-1" role="dialog" aria-labelledby="dataModalLabel"
         aria-hidden="true">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
@@ -300,8 +298,7 @@
                                         <tr>
                                             <th>No</th>
                                             <th>Nama Barang</th>
-                                            <th>Spek</th>
-                                            <th>Action</th>
+                                            <th>Detail Barang</th>
                                         </tr>
                                     </thead>
                                     <tbody></tbody>

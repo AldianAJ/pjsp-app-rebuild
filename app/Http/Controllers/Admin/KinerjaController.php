@@ -24,14 +24,11 @@ class KinerjaController extends Controller
         return $user;
     }
 
-    /**
-     * resource Kinerja Mingguan.
-     */
     public function index(Request $request)
     {
         $user = $this->userAuth();
 
-        $tahun = date('Y'); // Atau ganti dengan tahun tertentu, misalnya '2024'
+        $tahun = date('Y');
         $mingguList = [];
         $tahunList = [];
 
@@ -66,10 +63,8 @@ class KinerjaController extends Controller
                 ->addColumn('action', function ($object) use ($path) {
                     $html = '<button class="btn btn-secondary btn-detailHari waves-effect waves-light me-1" data-week-id="' . $object->week_id . '">'
                         . '<i class="bx bx-list-check align-middle me-2 font-size-18"></i> Detail</button>';
-                    // if ($object->WEEK == date('W')) {
                     $html .= '<button class="btn btn-success btn-editWeek waves-effect waves-light me-1" data-week-id="' . $object->week_id . '">'
                         . '<i class="bx bx-edit align-middle me-2 font-size-18"></i> Edit</button>';
-                    // }
 
                     return $html;
                 })
@@ -110,14 +105,7 @@ class KinerjaController extends Controller
         if ($request->ajax()) {
             $barangs = Barang::where('status', 0)->get();
 
-            return DataTables::of($barangs)
-                ->addColumn('action', function ($object) {
-                    // $html = '<div class="d-flex justify-content-center"><button class="btn btn-primary waves-effect waves-light btn-add" data-bs-toggle="modal"' .
-                    //         'data-bs-target="#qtyModal"><i class="bx bx-plus-circle align-middle font-size-18"></i></button></div>';
-                    //     return $html;
-                })
-                ->rawColumns(['action'])
-                ->make(true);
+            return DataTables::of($barangs)->make(true);
         }
 
         return view('pages.kinerja-week.create', compact('user', 'mingguList', 'barangs'));
@@ -215,7 +203,7 @@ class KinerjaController extends Controller
                     //     $html = '<button class="btn btn-secondary btn-detailHari waves-effect waves-light me-1" data-week-id="' . $object->week_id . '" data-week="' . $object->WEEK . '">'
                     //         . '<i class="bx bx-list-check align-middle me-2 font-size-18"></i> Detail</button>';
                     // }
-
+    
                     return $html;
                 })
                 ->rawColumns(['action'])

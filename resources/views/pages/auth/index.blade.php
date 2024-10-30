@@ -47,52 +47,52 @@
 </head>
 
 <body>
-    <div class="account-pages my-5 pt-sm-5">
+    <div class="account-pages my-5">
         <div class="container">
             <div class="row justify-content-center">
-                <div class="col-md-8 col-lg-6 col-xl-5">
-                    <div class="card overflow-hidden">
-                        <div class="row">
-                            <div class="d-flex align-items-center justify-content-center pt-5">
-                                <img src="{{ asset('assets/images/logo-rsr.png') }}" style="width: 100px" alt="Logo">
-                            </div>
-                            <div class="d-flex align-items-center justify-content-center">
-                                <p class="mb-0 text-dark fw-bold fs-4 ms-2">PT. Rajawali Sumber Rejeki</p>
-                            </div>
+                <div class="col-lg-4 col-md-4 col-sm-4 col-10">
+                    <div class="row">
+                        <div class="d-flex align-items-center justify-content-center pt-5">
+                            <img src="{{ asset('assets/images/logo-smart.png') }}" style="width: 300px" alt="Logo">
                         </div>
-                        <div class="card-body">
-                            <div class="p-1">
-                                <form class="form-horizontal" action="{{ route('auth.login') }}" method="POST">
-                                    @csrf
-                                    <div class="mb-3">
-                                        <label for="username" class="form-label">Username</label>
-                                        <input type="text" class="form-control" id="username" name="username"
-                                            placeholder="Enter username">
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="password" class="form-label">Password</label>
-                                        <div class="input-group auth-pass-inputgroup">
-                                            <input type="password" class="form-control" placeholder="Enter password"
-                                                aria-label="Password" aria-describedby="password-addon" name="password">
-                                        </div>
-                                    </div>
-                                    <div class="mt-4 d-grid">
-                                        <button class="btn btn-primary waves-effect waves-light fw-bold"
-                                            type="submit">Login</button>
-                                    </div>
-                                </form>
-                            </div>
+                        <div class="d-flex align-items-center justify-content-center">
+                            <p class="mb-0 text-dark fw-bolder fs-4 ms-2">Stok Material & Sparepart</p>
                         </div>
                     </div>
-                    <div class="mt-4 text-center fw-bold">
+                    <div class="card overflow-hidden">
+                        <div class="card-body">
+                            <h5 class="fw-bolder text-center">PT. Rajawali Sumber Rejeki</h4>
+                                <div class="p-1">
+                                    <form class="form-horizontal" action="{{ route('auth.login') }}" method="POST">
+                                        @csrf
+                                        <div class="mb-2 mt-2">
+                                            <input type="text" class="form-control" id="username" name="username"
+                                                placeholder="Masukkan username anda">
+                                        </div>
+                                        <div class="mb-3">
+                                            <div class="input-group auth-pass-inputgroup">
+                                                <input type="password" class="form-control"
+                                                    placeholder="Masukkan password anda" aria-label="Password"
+                                                    aria-describedby="password-addon" name="password">
+                                            </div>
+                                        </div>
+                                        <div class="d-grid">
+                                            <button class="btn btn-primary waves-effect waves-light fw-bold"
+                                                type="submit">Login</button>
+                                        </div>
+                                    </form>
+                                </div>
+                        </div>
+                    </div>
+                    {{-- <div class="mt-4 text-center fw-bold">
                         <div>
-                            <p>Copyright©
+                            <p>Design & Apps by IT RSR .
                                 <script>
                                     document.write(new Date().getFullYear())
-                                </script> PT. Rajawali Sumber Rejeki.
+                                </script>
                             </p>
                         </div>
-                    </div>
+                    </div> --}}
                 </div>
             </div>
         </div>

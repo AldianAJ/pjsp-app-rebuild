@@ -44,8 +44,6 @@
 
             </div>
 
-            @include('includes.footer')
-
         </div>
 
     </div>
