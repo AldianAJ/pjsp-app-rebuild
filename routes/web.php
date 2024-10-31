@@ -60,7 +60,8 @@ Route::middleware('user')->group(function () {
         Route::post('/barang/update/{brg_id}', 'update')->name('barang.update');
         // Route::get('/', [BarangController::class, 'getSidebarData']);
 
-        Route::get('/stok', 'indexStok')->name('stok');
+        Route::get('/stok/mutasi-stok', 'indexMutasiStok')->name('mutasi-stok');
+        Route::get('/stok/stok-harian', 'indexStok')->name('stok');
     });
 
     Route::controller(GudangController::class)->group(function () {
