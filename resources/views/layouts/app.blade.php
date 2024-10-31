@@ -3,7 +3,7 @@
 
 <head>
     @include('includes.meta')
-    <title>RSR - @yield('title')</title>
+    <title>SMART - @yield('title')</title>
 
     @stack('before-app-style')
     @include('includes.style')

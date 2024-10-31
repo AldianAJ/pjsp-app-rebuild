@@ -56,7 +56,7 @@ Penerimaan Barang
 
         $('#datatable').on('click', '.btn-detail', function() {
             let selectedData = mainTable.row($(this).closest('tr')).data();
-            $("#id-krm").text(selectedData.no_krmskms);
+            $("#id-krm").text(selectedData.no_krmskm);
 
             if ($.fn.DataTable.isDataTable('#detail-datatable')) {
                 $('#detail-datatable').DataTable().destroy();
@@ -68,7 +68,7 @@ Penerimaan Barang
                     type: "GET",
                     url: "{{ route('penerimaan-barang.terimaDetail') }}",
                     data: {
-                        no_krmskms: selectedData.no_krmskms
+                        no_krmskm: selectedData.no_krmskm
                     }
                 },
                 lengthMenu: [5],

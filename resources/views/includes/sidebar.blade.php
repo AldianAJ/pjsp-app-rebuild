@@ -65,7 +65,7 @@
                 <li>
                     <a href="{{ route('stok') }}" class="waves-effect">
                         <i class="bx bxs-component"></i>
-                        <span key="t-stok-gudang">Stok</span>
+                        <span key="t-stok">Mutasi Stok</span>
                     </a>
                 </li>
                 <li>
@@ -264,6 +264,14 @@
                         <span key="t-dashboards">Welcome</span>
                     </a>
                 </li>
+                <li class="menu-title" key="t-apps">Laporan</li>
+                <li>
+                    <a href="{{ route('stok') }}" class="waves-effect">
+                        <i class="bx bxs-component"></i>
+                        <span key="t-stok">Mutasi Stok</span>
+                    </a>
+                </li>
+
                 <li class="menu-title" key="t-transactions">Form</li>
                 <li>
                     <a href="{{ route('pengiriman-batangan.create') }}" class="waves-effect">
@@ -308,6 +316,14 @@
                         <span key="t-dashboards">Welcome</span>
                     </a>
                 </li>
+                <li class="menu-title" key="t-apps">Laporan</li>
+                <li>
+                    <a href="{{ route('stok') }}" class="waves-effect">
+                        <i class="bx bxs-component"></i>
+                        <span key="t-stok">Mutasi Stok</span>
+                    </a>
+                </li>
+
                 <li class="menu-title" key="t-transactions">Form</li>
                 <li>
                     <a href="{{ route('pengiriman-batangan.create') }}" class="waves-effect">
@@ -350,6 +366,14 @@
                         <span key="t-dashboards">Welcome</span>
                     </a>
                 </li>
+                <li class="menu-title" key="t-apps">Laporan</li>
+                <li>
+                    <a href="{{ route('stok') }}" class="waves-effect">
+                        <i class="bx bxs-component"></i>
+                        <span key="t-stok">Mutasi Stok</span>
+                    </a>
+                </li>
+
                 <li class="menu-title" key="t-form">Form</li>
                 <li>
                     <a href="{{ route('log-produksi.create') }}" class="waves-effect">
@@ -373,6 +397,14 @@
                         <span key="t-dashboards">Welcome</span>
                     </a>
                 </li>
+                <li class="menu-title" key="t-apps">Laporan</li>
+                <li>
+                    <a href="{{ route('stok') }}" class="waves-effect">
+                        <i class="bx bxs-component"></i>
+                        <span key="t-stok">Mutasi Stok</span>
+                    </a>
+                </li>
+
                 <li class="menu-title" key="t-form">Form</li>
                 <li>
                     <a href="{{ route('penerimaan-supplier.create') }}" class="waves-effect">
@@ -408,6 +440,13 @@
                         <span key="t-dashboards">Welcome</span>
                     </a>
                 </li>
+                <li class="menu-title" key="t-apps">Laporan</li>
+                <li>
+                    <a href="{{ route('stok') }}" class="waves-effect">
+                        <i class="bx bxs-component"></i>
+                        <span key="t-stok">Mutasi Stok</span>
+                    </a>
+                </li>
                 <li class="menu-title" key="t-form">Form</li>
                 <li>
                     <a href="{{ route('penjualan.create') }}" class="waves-effect">
@@ -438,6 +477,14 @@
                         <span key="t-dashboards">Welcome</span>
                     </a>
                 </li>
+                <li class="menu-title" key="t-apps">Laporan</li>
+                <li>
+                    <a href="{{ route('stok') }}" class="waves-effect">
+                        <i class="bx bxs-component"></i>
+                        <span key="t-stok">Mutasi Stok</span>
+                    </a>
+                </li>
+
                 <li>
                     <a href="{{ route('pengiriman-skm.createKRMMSN') }}" class="waves-effect">
                         <i class="bx bxs-file-plus"></i>
@@ -453,6 +500,14 @@
                         <span key="t-dashboards">Welcome</span>
                     </a>
                 </li>
+                <li class="menu-title" key="t-apps">Laporan</li>
+                <li>
+                    <a href="{{ route('stok') }}" class="waves-effect">
+                        <i class="bx bxs-component"></i>
+                        <span key="t-stok">Mutasi Stok</span>
+                    </a>
+                </li>
+
                 <li class="menu-title" key="t-form">Form</li>
                 <li>
                     <a href="{{ route('permintaan-skm.create') }}" class="waves-effect">

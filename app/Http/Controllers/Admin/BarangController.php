@@ -145,14 +145,14 @@ class BarangController extends Controller
                 ->join('m_brg as d', 'c.brg_id', '=', 'd.brg_id')
                 ->select('c.spek_id', 'd.brg_id', 'd.nm_brg', 'c.spek')
                 ->where('b.gudang_id', $gudang_id)
-                ->where('a.cek', 1)
+                ->groupBy('c.spek_id')
                 ->get();
 
             return DataTables::of($barangs)->make(true);
-            
+
         } elseif ($type == 'data_stoks') {
             $gudang_id = $request->input('gudang_id');
-            $spek_id = $request->input('spek_id', null); // Default to null if not provided
+            $spek_id = $request->input('spek_id', null);
             $startDate = $request->input('start_date', null);
             $endDate = $request->input('end_date', null);
 

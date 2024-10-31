@@ -344,13 +344,13 @@ class TrReqSKMController extends Controller
     public function terimaDetail(Request $request)
     {
         $details = DB::table('tr_krmskm as a')
-            ->join('tr_krmskm_detail as b', 'a.no_krmskm', '=', 'b.no_krmskm')
-            ->join('m_brg as c', 'b.brg_id', '=', 'c.brg_id')
-            ->join('m_brg_spek as d', 'b.spek_id', '=', 'd.spek_id')
-            ->where('a.no_krmskm', $request->no_krmskms)
-            ->where('b.diterima', 0)
-            ->select('c.nm_brg', 'd.spek', 'b.qty_beli', 'b.satuan_beli')
-            ->get();
+        ->join('tr_krmskm_detail as b', 'a.no_krmskm', '=', 'b.no_krmskm')
+        ->join('m_brg as c', 'b.brg_id', '=', 'c.brg_id')
+        ->join('m_brg_spek as d', 'b.spek_id', '=', 'd.spek_id')
+        ->where('a.no_krmskm', $request->no_krmskm)
+        ->where('a.status', 0)
+        ->select('a.no_krmskm','c.nm_brg', 'd.spek', 'b.qty_beli', 'b.satuan_beli')
+        ->get();
 
         return DataTables::of($details)->make(true);
     }
@@ -384,7 +384,7 @@ class TrReqSKMController extends Controller
             ->join('m_brg_spek as d', 'b.spek_id', '=', 'd.spek_id')
             ->where('a.no_krmskm', $request->no_krmskm)
             ->where('a.status', 0)
-            ->select('c.nm_brg', 'd.spek', 'b.qty_beli', 'b.satuan_beli')
+            ->select('a.no_krmskm','c.nm_brg', 'd.spek', 'b.qty_beli', 'b.satuan_beli')
             ->get();
 
         return DataTables::of($details)->make(true);
