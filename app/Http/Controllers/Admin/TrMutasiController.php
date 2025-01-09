@@ -45,30 +45,17 @@ class TrMutasiController extends Controller
             ->where('c.status', 0)
             ->whereDate('a.tgl', $date)
             ->select('a.tgl', 'c.msn_trgt_id', 'b.shift', 'e.jenis_id', 'd.mesin_id', 'd.nama')
-            ->get();
-
-        $mesins = $msn_tujuan->pluck('jenis_id')->toArray();
-        $tgls = $msn_tujuan->pluck('tgl')->toArray();
-
-        $jenis_mesins = DB::table('m_mesin_brg as a')
-            ->join('m_mesin as b', 'a.jenis_id', '=', 'b.jenis_id')
-            ->join('tr_target_mesin as c', 'b.mesin_id', '=', 'c.mesin_id')
-            ->join('tr_target_shift as d', 'c.shift_id', '=', 'd.shift_id')
-            ->join('tr_target_harian as e', 'd.harian_id', '=', 'e.harian_id')
-            ->select('b.mesin_id', 'a.jenis_id', 'b.nama', 'c.msn_trgt_id', 'd.shift')
-            ->where('a.status', 0)
-            ->where('b.status', 0)
-            ->whereIn('a.jenis_id', $mesins)
-            ->whereIn('e.tgl', $tgls)
+            ->distinct()
             ->get();
 
         if ($request->ajax()) {
-            $speks = DB::table('m_brg_spek as a')
+            $speks = DB::table('m_mesin_brg as a')
                 ->join('m_brg as b', 'a.brg_id', '=', 'b.brg_id')
-                ->select('b.brg_id', 'b.nm_brg', 'a.satuan1', 'a.satuan2', 'a.satuan3', 'a.konversi1', 'a.konversi2', 'a.spek_id', 'a.spek')
+                ->join('m_brg_spek as c', 'b.brg_id', '=', 'c.brg_id')
+                ->select('a.brg_id', 'b.nm_brg', 'c.satuan1', 'c.satuan2', 'c.satuan3', 'c.konversi1', 'c.konversi2', 'c.spek_id', 'c.spek', 'a.jenis_id')
                 ->where('a.status', 0)
-                ->where('a.brg_id', $request->brg_id)
-                ->orderBy('b.nm_brg', 'asc')
+                ->where('a.jenis_id', $request->input('jenis_id'))
+                ->distinct()
                 ->get();
 
             return DataTables::of($speks)->make(true);
@@ -76,7 +63,6 @@ class TrMutasiController extends Controller
 
         if ($request->tgl) {
             return response()->json([
-                'jenis_mesins' => $jenis_mesins,
                 'msn_tujuan' => $msn_tujuan
             ]);
         }
@@ -110,36 +96,17 @@ class TrMutasiController extends Controller
                     'spek_id' => $item['spek_id'],
                     'gdg_asal' => $gdg_asal,
                     'gdg_tujuan' => $msn_tujuan,
-                    'qty1' => $item['qty_beli'],
-                    'satuan1' => $item['satuan_beli'],
-                    'qty2' => $item['qty_kecil'],
-                    'satuan2' => $item['satuan_kecil'],
+                    'qty1' => $item['qty1'],
+                    'satuan1' => $item['satuan1'],
+                    'qty2' => $item['qty2'],
+                    'satuan2' => $item['satuan2'],
                     'qty_std' => $item['qty_std'],
                     'satuan_std' => $item['satuan_std'],
                     'msn_trgt_id' => $msn_trgt_id,
                     'ket' => $item['ket'],
                 ]);
-
-                // $id = str_pad(TrStok::count() + 1, 3, '0', STR_PAD_LEFT);
-                // $stok_id = "{$gudang_id}/{$item['spek_id']}/{$id}";
-                // $keluar = $item['qty_beli2'];
-                // $gudangs = Gudang::where('gudang_id', $gudang_id)->value('nama');
-                // $ket = "Pengiriman barang dari " . $gudangs;
-
-                // TrStok::create([
-                //     'stok_id' => $stok_id,
-                //     'tgl' => $request->tgl,
-                //     'spek_id' => $item['spek_id'],
-                //     'gudang_id' => $gudang_id,
-                //     'doc_id' => $no_krmmsn,
-                //     'ket' => $ket,
-                //     'awal' => 0,
-                //     'masuk' => 0,
-                //     'keluar' => $keluar,
-                //     'akhir' => 0,
-                //     'cek' => 1,
-                // ]);
             }
+
             DB::commit();
             return response()->json(["message" => "Data pengiriman ke mesin berhasil ditambahkan", "code" => 200], 200);
         } catch (\Exception $ex) {
@@ -155,14 +122,17 @@ class TrMutasiController extends Controller
 
         if ($request->ajax()) {
             $pengirimans = TrMutasi::where('status', 0)
-                ->where('mutasi_id', 'LIKE', 'TBI/SKM%')
-                ->orderBy('mutasi_id', 'desc')
+                ->where('mutasi_id', 'LIKE', 'TBI%');
+
+            $request->date_start ? $pengirimans->where('tgl', '>=', $request->date_start) : null;
+            $request->date_end ? $pengirimans->where('tgl', '<=', $request->date_end) : null;
+            $pengirimans = $pengirimans->orderBy('mutasi_id', 'desc')
                 ->get();
 
             return DataTables::of($pengirimans)
                 ->addColumn('action', function ($object) use ($path) {
                     $no = str_replace('/', '-', $object->mutasi_id);
-                    $html = '<a href="' . route($path . "edit", ["no_krmmsn" => $no]) . '" class="btn btn-success waves-effect waves-light mx-1">'
+                    $html = '<a href="' . route($path . "editKRMMSN", ["mutasi_id" => $no]) . '" class="btn btn-success waves-effect waves-light mx-1">'
                         . ' <i class="bx bx-edit align-middle me-2 font-size-18"></i> Edit</a>';
                     $html .= '<button class="btn btn-secondary waves-effect waves-light btn-detail me-2" >'
                         . '<i class="bx bx-detail font-size-18 align-middle me-2"></i>Detail</button>';
@@ -180,33 +150,30 @@ class TrMutasiController extends Controller
         $user = $this->userAuth();
         $users = auth()->user();
         $no_mutasi = str_replace('-', '/', $mutasi_id);
-        $mesins = Mesin::where('status', 0)->get();
-        $gudang_id = DB::table('m_user_gdg as a')
-            ->where('a.user_id', $users->user_id)
-            ->value('gudang_id');
-        $gudangs = Gudang::where('gudang_id', $gudang_id)->where('jenis', 2)->where('status', 0)->get();
 
         $tgl = TrMutasi::where('mutasi_id', $no_mutasi)
             ->where('status', 0)
             ->value('tgl');
+
+        $gdg_asal = Gudang::where('gudang_id', 'GU004')->value('nama');
 
         $gdg_tujuan = TrMutasiDetail::where('mutasi_id', $no_mutasi)
             ->where('status', 0)
             ->value('gdg_tujuan');
 
         if ($request->ajax()) {
-
             $details = DB::table('tr_mutasi_detail as a')
                 ->join('m_brg_spek as b', 'a.spek_id', '=', 'b.spek_id')
                 ->join('m_brg as c', 'b.brg_id', '=', 'c.brg_id')
-                ->select('b.spek_id', 'c.nm_brg', 'a.qty1', 'a.satuan1', 'a.qty2', 'a.satuan2', 'a.qty_std', 'a.satuan_std', 'b.konversi1', 'b.konversi2')
+                ->select('a.id', 'b.spek_id', 'c.nm_brg', 'b.spek', 'a.qty1', 'a.satuan1', 'a.qty2', 'a.satuan2', 'a.qty_std', 'a.satuan_std', 'b.konversi1')
                 ->where('a.mutasi_id', $no_mutasi)
                 ->where('a.status', 0)
                 ->get();
 
             return DataTables::of($details)->make(true);
         }
-        return view('pages.pengiriman-skm.edit', compact('user', 'tgl', 'mutasi_id', 'no_mutasi', 'users', 'mesins', 'gudangs', 'gdg_tujuan', 'gudang_id'));
+
+        return view('pages.pengiriman-skm.edit', compact('user', 'tgl', 'mutasi_id', 'no_mutasi', 'users', 'gdg_asal', 'gdg_tujuan'));
     }
 
     function updateKRMMSN(Request $request, $mutasi_id)
@@ -217,6 +184,7 @@ class TrMutasiController extends Controller
         if (!empty($request->items)) {
             foreach ($request->items as $item) {
                 $data_tr_mutasi_detail = TrMutasiDetail::where('mutasi_id', operator: $no_mutasi)
+                    ->where('id', $item['id'])
                     ->where('spek_id', $item['spek_id'])
                     ->first();
 
@@ -228,12 +196,6 @@ class TrMutasiController extends Controller
                         'qty_std' => $item['qty_std'],
                         'cek' => 1
                     ]);
-                    // $keluar = $item['qty2'];
-                    // $data_stok = TrStok::where('doc_id', $no_mutasi);
-                    // $data_stok->update([
-                    //     'keluar' => $keluar,
-                    //     'cek' => 1,
-                    // ]);
                     $responseMessage = 'Data ' . $nama . ' berhasil diubah. Menjadi Qty : ' . $item['qty'];
                 }
             }
@@ -241,7 +203,6 @@ class TrMutasiController extends Controller
             $data_tr_mutasi = TrMutasi::where('mutasi_id', $no_mutasi)->first();
             $data_tr_mutasi->update([
                 'tgl' => $request->tgl,
-                'cek' => 1
             ]);
             $data_tr_mutasi_detail = TrMutasiDetail::where('mutasi_id', operator: $no_mutasi)
                 ->update([
@@ -260,8 +221,12 @@ class TrMutasiController extends Controller
             ->join('tr_mutasi_detail as b', 'a.mutasi_id', '=', 'b.mutasi_id')
             ->join('m_brg_spek as c', 'b.spek_id', '=', 'c.spek_id')
             ->join('m_brg as d', 'c.brg_id', '=', 'd.brg_id')
+            ->join('tr_target_mesin as e', 'b.msn_trgt_id', '=', 'e.msn_trgt_id')
+            ->join('m_mesin as f', 'e.mesin_id', '=', 'f.mesin_id')
             ->where('a.mutasi_id', $request->mutasi_id)
-            ->select('d.nm_brg', 'c.spek', 'b.qty', 'b.satuan')
+            ->where('a.status', 0)
+            ->where('b.status', 0)
+            ->select('d.nm_brg', 'c.spek', 'f.nama', 'b.qty1', 'b.satuan1', 'b.qty2', 'b.satuan2')
             ->get();
 
         return DataTables::of($details)->make(true);
@@ -359,7 +324,8 @@ class TrMutasiController extends Controller
                     'qty_std' => $item['qty_std'],
                     'satuan_std' => $item['satuan_std'],
                     'msn_trgt_id' => $msn_trgt_id,
-                    'ket' => $item['ket']
+                    'ket' => $item['ket'],
+                    'jenis' => 1
                 ]);
             }
 
@@ -378,8 +344,11 @@ class TrMutasiController extends Controller
 
         if ($request->ajax()) {
             $mutasis = TrMutasi::where('status', 0)
-                ->where('mutasi_id', 'LIKE', 'MKR%')
-                ->orderBy('mutasi_id', 'desc')
+                ->where('mutasi_id', 'LIKE', 'MKR%');
+
+            $request->date_start ? $mutasis->where('tgl', '>=', $request->date_start) : null;
+            $request->date_end ? $mutasis->where('tgl', '<=', $request->date_end) : null;
+            $mutasis = $mutasis->orderBy('mutasi_id', 'desc')
                 ->get();
 
             return DataTables::of($mutasis)
@@ -447,7 +416,8 @@ class TrMutasiController extends Controller
                         $nama = BarangSpek::where('spek_id', $item['spek_id'])->value('spek');
                         $data_tr_mutasi_detail->update([
                             'qty1' => $item['qty1'],
-                            'qty_std' => $item['qty_std']
+                            'qty_std' => $item['qty_std'],
+                            'cek' => 1
                         ]);
                         $responseMessage = 'Data ' . $nama . ' berhasil diubah. Menjadi Qty : ' . $item['qty1'];
                     }
@@ -472,10 +442,12 @@ class TrMutasiController extends Controller
         $details = DB::table('tr_mutasi as a')
             ->join('tr_mutasi_detail as b', 'a.mutasi_id', '=', 'b.mutasi_id')
             ->join('m_brg_spek as c', 'b.spek_id', '=', 'c.spek_id')
-            ->join('m_brg as d', 'c.brg_id', '=', 'd.brg_id')
+            ->join('tr_target_mesin as d', 'b.msn_trgt_id', '=', 'd.msn_trgt_id')
+            ->join('m_mesin as e', 'd.mesin_id', '=', 'e.mesin_id')
             ->where('a.mutasi_id', $request->mutasi_id)
             ->where('a.status', 0)
-            ->select('d.nm_brg', 'c.spek', 'b.qty1', 'b.satuan1')
+            ->where('b.status', 0)
+            ->select('c.spek', 'e.nama', 'b.qty1', 'b.satuan1')
             ->get();
 
         return DataTables::of($details)->make(true);
@@ -561,6 +533,7 @@ class TrMutasiController extends Controller
                     'satuan_std' => $item['satuan_std'],
                     'msn_trgt_id' => $msn_trgt_id,
                     'ket' => $item['ket'],
+                    'jenis' => 1
                 ]);
             }
 
@@ -579,7 +552,11 @@ class TrMutasiController extends Controller
 
         if ($request->ajax()) {
             $mutasis = TrMutasi::where('status', 0)
-                ->where('mutasi_id', 'LIKE', 'PKG%')
+                ->where('mutasi_id', 'LIKE', 'PKG%');
+
+            $request->date_start ? $mutasis->where('tgl', '>=', $request->date_start) : null;
+            $request->date_end ? $mutasis->where('tgl', '<=', $request->date_end) : null;
+            $mutasis = $mutasis->orderBy('mutasi_id', 'desc')
                 ->orderBy('mutasi_id', 'desc')
                 ->get();
 
@@ -606,10 +583,12 @@ class TrMutasiController extends Controller
             ->join('tr_mutasi_detail as b', 'a.mutasi_id', '=', 'b.mutasi_id')
             ->join('m_brg_spek as c', 'b.spek_id', '=', 'c.spek_id')
             ->join('m_brg as d', 'c.brg_id', '=', 'd.brg_id')
+            ->join('tr_target_mesin as e', 'b.msn_trgt_id', '=', 'e.msn_trgt_id')
+            ->join('m_mesin as f', 'e.mesin_id', '=', 'f.mesin_id')
             ->where('a.mutasi_id', $request->mutasi_id)
             ->where('a.status', 0)
             ->where('b.status', 0)
-            ->select('d.nm_brg', 'c.spek', 'b.qty1', 'b.satuan1')
+            ->select('d.nm_brg', 'f.nama', 'b.qty1', 'b.satuan1')
             ->get();
 
         return DataTables::of($details)->make(true);
@@ -664,6 +643,7 @@ class TrMutasiController extends Controller
                         $data_tr_mutasi_detail->update([
                             'qty1' => $item['qty1'],
                             'qty_std' => $item['qty_std'],
+                            'cek' => 1
                         ]);
                         $responseMessage = 'Data ' . $nama . ' berhasil diubah. Menjadi Qty : ' . $item['qty1'];
                     }

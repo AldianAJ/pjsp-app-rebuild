@@ -85,27 +85,22 @@ class LogProdController extends Controller
     public function indexHistory(Request $request)
     {
         if ($request->ajax()) {
-            $logprod = DB::table('tr_log_prod as a')
+            $query = DB::table('tr_log_prod as a')
                 ->join('tr_target_mesin as b', 'a.msn_trgt_id', '=', 'b.msn_trgt_id')
                 ->join('tr_target_shift as c', 'b.shift_id', '=', 'c.shift_id')
                 ->join('tr_target_harian as d', 'c.harian_id', '=', 'd.harian_id')
                 ->join('tr_target_week as e', 'd.week_id', '=', 'e.week_id')
                 ->join('m_mesin as f', 'b.mesin_id', '=', 'f.mesin_id')
                 ->join('m_brg as g', 'e.brg_id', '=', 'g.brg_id')
-                ->select('a.id', 'a.msn_trgt_id', 'b.mesin_id', 'd.tgl', 'a.pic', 'a.lost_time', 'a.lost_time_text')
-                ->selectRaw('CONCAT_WS(" - ",a.waktu_mulai,a.waktu_selesai) AS waktu, f.nama as mesin, g.nm_brg as produksi')
-                ->orderBy('mesin_id', 'desc')
-                ->orderBy('tgl', 'desc');
+                ->select('a.id', 'a.msn_trgt_id', 'b.mesin_id', 'a.tgl', 'a.pic', 'a.lost_time', 'a.lost_time_text')
+                ->selectRaw('CONCAT_WS(" - ",a.waktu_mulai,a.waktu_selesai) AS waktu, f.nama as mesin, g.nm_brg as produksi');
 
-            if ($request->has('tgl_start') && $request->has('tgl_end') && $request->tgl_start != '' && $request->tgl_end != '') {
-                $tgl_start = Carbon::parse($request->tgl_start);
-                $tgl_end = Carbon::parse($request->tgl_end);
-                $logprod->whereBetween('d.tgl', [$tgl_start, $tgl_end]);
-            }
+            $request->date_start ? $query->where('a.tgl', '>=', $request->date_start) : null;
+            $request->date_end ? $query->where('a.tgl', '<=', $request->date_end) : null;
 
-            $logprod->orderBy('a.tgl', 'desc')
-                ->orderBy('mesin', 'asc')
+            $logprod = $query->orderBy('a.tgl', 'desc')
                 ->get();
+
             return DataTables::of($logprod)->make(true);
         }
         return view('pages.log-prod.index');

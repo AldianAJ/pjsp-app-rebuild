@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta content="Premium Multipurpose Admin & Dashboard Template" name="description" />
     <meta content="Themesbrand" name="author" />
-    <link rel="shortcut icon" href="{{ asset('assets/images/logo-rsr.png') }}">
+    <link rel="shortcut icon" href="{{ asset('assets/images/pjsp-logo.png') }}">
     <link href="{{ asset('assets/css/bootstrap.min.css') }}" id="bootstrap-style" rel="stylesheet" type="text/css" />
     <link href="{{ asset('assets/css/icons.min.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('assets/css/app.min.css') }}" id="app-style" rel="stylesheet" type="text/css" />
@@ -15,7 +15,10 @@
     <style>
         body {
             overflow: hidden;
-            /* Menyembunyikan scrollbar jika video lebih besar dari viewport */
+        }
+
+        .nama-pjsp {
+            margin-bottom: 1.5rem;
         }
 
         .video-background {
@@ -33,17 +36,21 @@
             position: relative;
             z-index: 1;
             display: flex;
-            /* Added for centering */
             align-items: center;
-            /* Added for centering */
             justify-content: center;
-            /* Added for centering */
             height: 100vh;
         }
 
         .card {
             margin-top: 2rem;
             box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.5);
+            border-radius: 20px;
+        }
+
+        .btn-submit {
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
         }
 
         img {
@@ -52,7 +59,6 @@
             height: auto;
         }
 
-        /* CSS Media Queries */
         @media (max-width: 575.98px) {
             .card-body {
                 padding: 1rem;
@@ -74,18 +80,69 @@
                 padding: 2.5rem;
             }
         }
+
+        .form-control {
+            border-radius: 10px;
+            border: 3px solid #ddd;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-control:focus {
+            border-color: #f1b44c;
+            box-shadow: rgba(253, 174, 75, 0.5);
+        }
+
+        .is-invalid {
+            border-color: #dc3545;
+        }
+
+        .invalid-feedback {
+            display: block;
+            color: #dc3545;
+            font-size: 0.875rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-wrapper label {
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            background: #fff;
+            padding: 0px 5px;
+            transition: transform 0.3s ease, color 0.3s ease;
+            pointer-events: none;
+        }
+
+        .input-wrapper input {
+            border-radius: 10px;
+            border: 3px solid #ddd;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 10px 10px 10px 5px;
+        }
+
+        .input-wrapper input:focus+label,
+        .input-wrapper input:not(:placeholder-shown)+label {
+            transform: translateY(-20px);
+            color: #f1b44c;
+        }
     </style>
 </head>
 
 <body>
     <video autoplay muted loop class="video-background">
-        <source src="{{ asset('assets/images/mojokerto2.mp4') }}" type="video/mp4">
+        <source src="{{ asset('assets/images/drone-pjsp.mp4') }}" type="video/mp4">
     </video>
 
     <div class="account-pages">
         <div class="container">
             <div class="row justify-content-center">
-                <div class="col-lg-4 col-md-4 col-sm-4 col-10">
+                <div class="col-lg-4 col-md-8 col-md-8 col-8">
                     <div class="card overflow-hidden">
                         <div class="card-body">
                             <div class="row">
@@ -93,41 +150,44 @@
                                     <img src="{{ asset('assets/images/logo-smart.png') }}" alt="Logo">
                                 </div>
                                 <div class="d-flex align-items-center justify-content-center mb-4">
-                                    <p class="mb-0 text-dark fw-bolder fs-4 ms-2">Stok Material & Sparepart</p>
+                                    <p class="mb-0 text-dark fw-bolder font-size-16 ms-2">Stok Material & Sparepart</p>
                                 </div>
                             </div>
-                            <h5 class="fw-bolder text-center">PT. Rajawali Sumber Rejeki</h5>
+                            <h5 class="fw-bolder text-center nama-pjsp">PT. Putera Jaya Sakti Perkasa</h5>
                             <div class="p-1">
                                 <form class="form-horizontal" action="{{ route('auth.login') }}" method="POST">
                                     @csrf
-                                    <div class="mb-2 mt-2">
-                                        <input type="text" class="form-control" id="username" name="username"
-                                            placeholder="Masukkan username anda">
-                                    </div>
-                                    <div class="mb-3">
-                                        <div class="input-group auth-pass-inputgroup">
-                                            <input type="password" class="form-control"
-                                                placeholder="Masukkan password anda" aria-label="Password"
-                                                aria-describedby="password-addon" name="password">
+                                    <div class="input-wrapper">
+                                        <input type="text" class="form-control @error('username') is-invalid @enderror"
+                                            id="username" name="username" placeholder=" " value="{{ old('username') }}">
+                                        <label for="username">Username</label>
+                                        @error('username')
+                                        <div class="invalid-feedback">
+                                            {{ $message }}
                                         </div>
+                                        @enderror
                                     </div>
+
+                                    <div class="input-wrapper">
+                                        <input type="password"
+                                            class="form-control @error('password') is-invalid @enderror" id="password"
+                                            name="password" placeholder=" ">
+                                        <label for="password">Password</label>
+                                        @error('password')
+                                        <div class="invalid-feedback">
+                                            {{ $message }}
+                                        </div>
+                                        @enderror
+                                    </div>
+
                                     <div class="d-grid">
-                                        <button class="btn btn-danger waves-effect waves-light fw-bold"
+                                        <button class="btn btn-warning waves-effect waves-light fw-bold btn-submit"
                                             type="submit">Login</button>
                                     </div>
                                 </form>
                             </div>
                         </div>
                     </div>
-                    {{-- <div class="mt-4 text-center fw-bold">
-                        <div>
-                            <p>Design & Apps by IT RSR .
-                                <script>
-                                    document.write(new Date().getFullYear())
-                                </script>
-                            </p>
-                        </div>
-                    </div> --}}
                 </div>
             </div>
         </div>
@@ -143,13 +203,13 @@
 
     <script>
         @if ($errors->has('login'))
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Login Gagal',
-                    text: '{{ $errors->first('login') }}',
-                    confirmButtonText: 'OK'
-                });
-            @endif
+            Swal.fire({
+                icon: 'error',
+                title: 'Login Gagal',
+                text: '{{ $errors->first('login') }}',
+                confirmButtonText: 'OK'
+            });
+        @endif
     </script>
 </body>
 

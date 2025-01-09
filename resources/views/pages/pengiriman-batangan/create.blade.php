@@ -275,7 +275,6 @@ Tambah Pengiriman Batangan
                     console.log('Tanggal yang dipilih:', tgl);
                     const response = await fetch('{{ route('pengiriman-batangan.create') }}?tgl=' + tgl);
                     const optionsData = await response.json();
-                    console.log('Data mesin:', optionsData);
 
                     const msn_asal_tgl = document.getElementById('msn_asal');
                     const msn_tujuan_tgl = document.getElementById('msn_tujuan');
@@ -381,10 +380,6 @@ Tambah Pengiriman Batangan
                     <input type="hidden" name="msn_trgt_id" id="msn_trgt_id" value="">
                     <div id="items-container"></div>
                     <div class="d-flex justify-content-end mt-3">
-                        <a href="{{ route('pengiriman-batangan.create') }}"
-                            class="btn btn-secondary waves-effect waves-light me-2">
-                            <i class="bx bx-caret-left align-middle me-2 font-size-18"></i>Kembali
-                        </a>
                         <button type="submit" class="btn btn-primary waves-effect waves-light" id="saveButton" disabled>
                             <i class="bx bx bxs-save align-middle me-2 font-size-18"></i>Simpan
                         </button>

@@ -62,6 +62,7 @@ Route::middleware('user')->group(function () {
 
         Route::get('/stok/mutasi-stok', 'indexMutasiStok')->name('mutasi-stok');
         Route::get('/stok/stok-harian', 'indexStok')->name('stok');
+        Route::get('/stok/laporan', 'indexLaporan')->name('laporan');
     });
 
     Route::controller(GudangController::class)->group(function () {
@@ -149,27 +150,31 @@ Route::middleware('user')->group(function () {
         Route::get('/permintaan-skm/create', 'create')->name('permintaan-skm.create');
         Route::post('/permintaan-skm/store', 'store')->name('permintaan-skm.store');
         Route::get('/permintaan-skm/history/edit/{no_reqskm}', 'editHistory')->name('permintaan-skm.editHistory');
+        Route::get('/permintaan-skm/history/get-new-items', 'getNewItems')->name('permintaan-skm.getNewItems');
         Route::post('/permintaan-skm/history/update/{no_reqskm}', 'updateHistory')->name('permintaan-skm.updateHistory');
         Route::get('/permintaan-skm/history', 'indexHistory')->name('permintaan-skm.indexHistory');
         Route::get('/permintaan-skm/history/detail', 'detailHistory')->name('permintaan-skm.detailHistory');
+        Route::get('/permintaan-skm/history/destroy/{no_reqskm}', 'destroyHeader')->name('permintaan-skm.destroyHeader');
+        Route::get('/permintaan-skm/history/edit/destroy/{no_reqskm}', 'destroyDetail')->name('permintaan-skm.destroyDetail');
 
-        Route::get('/penerimaan-barang', 'indexTerima')->name('penerimaan-barang');
-        Route::get('/penerimaan-barang/create/{no_krmskm}', 'createTerima')->name('penerimaan-barang.create');
-        Route::post('/penerimaan-barang/store', 'storeTerima')->name('penerimaan-barang.store');
-        Route::get('/penerimaan-barang/detail', 'terimaDetail')->name('penerimaan-barang.terimaDetail');
-        Route::get('/penerimaan-barang/history', 'indexTerimaHistory')->name('penerimaan-barang.history');
-        Route::get('/penerimaan-barang/history/detail', 'detailTerimaHistory')->name('penerimaan-barang.detailHistory');
+        Route::get('/penerimaan-barang', 'indexTerima')->name('penerimaan-barang.indexTerima');
+        Route::get('/penerimaan-barang/detail', 'detailTerima')->name('penerimaan-barang.detailTerima');
+        Route::get('/penerimaan-barang/create/{no_krmskm}', 'createTerima')->name('penerimaan-barang.createTerima');
+        Route::post('/penerimaan-barang/store', 'storeTerima')->name('penerimaan-barang.storeTerima');
+        Route::get('/penerimaan-barang/history', 'indexTerimaHistory')->name('penerimaan-barang.indexTerimaHistory');
+        Route::get('/penerimaan-barang/history/detail', 'detailTerimaHistory')->name('penerimaan-barang.detailTerimaHistory');
     });
 
     Route::controller(TrKrmSKMController::class)->group(function () {
-        Route::get('/pengiriman-gudang-utama', 'index')->name('pengiriman-gudang-utama');
+        Route::get('/pengiriman-gudang-utama', 'indexKRMSKM')->name('pengiriman-gudang-utama.indexKRMSKM');
+        Route::get('/pengiriman-gudang-utama/detail', 'detailKRMSKM')->name('pengiriman-gudang-utama.detailKRMSKM');
         Route::get('/pengiriman-gudang-utama/create/{no_reqskm}', 'create')->name('pengiriman-gudang-utama.create');
         Route::post('/pengiriman-gudang-utama/store', 'store')->name('pengiriman-gudang-utama.store');
-        Route::get('/pengiriman-gudang-utama/detail', 'detail')->name('pengiriman-gudang-utama.detail');
-        Route::get('/pengiriman-gudang-utama/edit/{no_krmskm}', 'edit')->name('pengiriman-gudang-utama.edit');
-        Route::post('/pengiriman-gudang-utama/update/{no_krmskm}', 'update')->name('pengiriman-gudang-utama.update');
-        Route::get('/pengiriman-gudang-utama/history', 'indexHistory')->name('pengiriman-gudang-utama.history');
+        Route::get('/pengiriman-gudang-utama/history', 'indexHistory')->name('pengiriman-gudang-utama.indexHistory');
         Route::get('/pengiriman-gudang-utama/history/detail', 'detailHistory')->name('pengiriman-gudang-utama.detailHistory');
+        Route::get('/pengiriman-gudang-utama/history/edit/{no_krmskm}', 'editHistory')->name('pengiriman-gudang-utama.editHistory');
+        Route::post('/pengiriman-gudang-utama/history/update/{no_krmskm}', 'updateHistory')->name('pengiriman-gudang-utama.updateHistory');
+        Route::get('/pengiriman-gudang-utama/history/destroy/{no_krmskm}', 'destroyHeader')->name('pengiriman-gudang-utama.destroyHeader');
     });
 
     Route::controller(TrMutasiController::class)->group(function () {
@@ -210,27 +215,49 @@ Route::middleware('user')->group(function () {
         Route::get('/penerimaan-supplier/history/edit/{no_trm}', 'editHistory')->name('penerimaan-supplier.editHistory');
         Route::post('/penerimaan-supplier/history/update/{no_trm}', 'updateHistory')->name('penerimaan-supplier.updateHistory');
         Route::get('/penerimaan-supplier/history/detail', 'detailHistory')->name('penerimaan-supplier.detailHistory');
+        Route::get('/penerimaan-supplier/history/destroy/{no_trm}', 'destroyHeader')->name('penerimaan-supplier.destroyHeader');
+        Route::get('/penerimaan-supplier/history/edit/destroy/{no_trm}', 'destroyDetail')->name('penerimaan-supplier.destroyDetail');
         Route::get('/penjualan/exportPDF/history/{no_trm}', 'exportPDF')->name('penerimaan-supplier.exportPDF');
     });
 
     Route::controller(TrSpartController::class)->group(function () {
-        Route::get('/pemakaian-sparepart', 'index')->name('pemakaian-sparepart');
         Route::get('/pemakaian-sparepart/create', 'create')->name('pemakaian-sparepart.create');
         Route::post('/pemakaian-sparepart/store', 'store')->name('pemakaian-sparepart.store');
-        Route::get('/pemakaian-sparepart/edit/{no_spart}', 'edit')->name('pemakaian-sparepart.edit');
-        Route::post('/pemakaian-sparepart/update/{no_spart}', 'update')->name('pemakaian-sparepart.update');
-        Route::get('/pemakaian-sparepart/detail', 'detail')->name('pemakaian-sparepart.detail');
+        Route::get('/pemakaian-sparepart', 'indexHistory')->name('pemakaian-sparepart.indexHistory');
+        Route::get('/pemakaian-sparepart/history/edit/{no_spart}', 'editHistory')->name('pemakaian-sparepart.editHistory');
+        Route::post('/pemakaian-sparepart/history/update/{no_spart}', 'updateHistory')->name('pemakaian-sparepart.updateHistory');
+        Route::get('/pemakaian-sparepart/history/detail', 'detailHistory')->name('pemakaian-sparepart.detailHistory');
     });
 
     Route::controller(PenjualanController::class)->group(function () {
-        Route::get('/penjualan/create', 'create')->name('penjualan.create');
-        Route::post('/penjualan/store', 'store')->name('penjualan.store');
-        Route::get('/penjualan/history', 'indexHistory')->name('penjualan.indexHistory');
-        Route::get('/penjualan/history/edit/{no_sj}', 'editHistory')->name('penjualan.editHistory');
-        Route::post('/penjualan/history/update/{no_sj}', 'updateHistory')->name('penjualan.updateHistory');
-        Route::get('/penjualan/history/detail', 'detailHistory')->name('penjualan.detailHistory');
-        Route::get('/penjualan/exportPDF/{no_sj}', 'exportPDF')->name('penjualan.exportPDF');
+        Route::get('/penjualan-po/create', 'createPO')->name('penjualan.createPO');
+        Route::post('/penjualan-po/store', 'storePO')->name('penjualan.storePO');
+        Route::get('/penjualan-po/history', 'indexHistoryPO')->name('penjualan.indexHistoryPO');
+        Route::get('/penjualan-po/history/edit/{no_po}', 'editHistoryPO')->name('penjualan.editHistoryPO');
+        Route::post('/penjualan-po/history/update/{no_po}', 'updateHistoryPO')->name('penjualan.updateHistoryPO');
+        Route::get('/penjualan-po/history/detail', 'detailHistoryPO')->name('penjualan.detailHistoryPO');
+        Route::get('/penjualan-po/history/destroy/{no_po}', 'POdestroyHeader')->name('penjualan.POdestroyHeader');
+        Route::get('/penjualan-po/history/edit/destroy/{no_po}', 'POdestroyDetail')->name('penjualan.POdestroyDetail');
 
+        Route::get('/penjualan-sj/create', 'createSJ')->name('penjualan.createSJ');
+        Route::post('/penjualan-sj/store', 'storeSJ')->name('penjualan.storeSJ');
+        Route::get('/penjualan-sj/history', 'indexHistorySJ')->name('penjualan.indexHistorySJ');
+        Route::get('/penjualan-sj/history/edit/{no_sj}', 'editHistorySJ')->name('penjualan.editHistorySJ');
+        Route::post('/penjualan-sj/history/update/{no_sj}', 'updateHistorySJ')->name('penjualan.updateHistorySJ');
+        Route::get('/penjualan-sj/history/detail', 'detailHistorySJ')->name('penjualan.detailHistorySJ');
+        Route::get('/penjualan-sj/history/destroy/{no_sj}', 'SJdestroyHeader')->name('penjualan.SJdestroyHeader');
+        Route::get('/penjualan-sj/history/edit/destroy/{no_sj}', 'SJdestroyDetail')->name('penjualan.SJdestroyDetail');
+        Route::get('/penjualan-sj/exportPDF/{no_sj}', 'SJexportPDF')->name('penjualan.SJexportPDF');
         Route::get('/penjualan/tracking', 'trackingPO')->name('penjualan.trackingPO');
+
+        Route::get('/penjualan-invoice/create', 'createINV')->name('penjualan.createINV');
+        Route::post('/penjualan-invoice/store', 'storeINV')->name('penjualan.storeINV');
+        Route::get('/penjualan-invoice/history', 'indexHistoryINV')->name('penjualan.indexHistoryINV');
+        Route::get('/penjualan-invoice/history/edit/{no_inv}', 'editHistoryINV')->name('penjualan.editHistoryINV');
+        Route::post('penjualan-invoice/history/update/{no_inv}', 'updateHistoryINV')->name('penjualan.updateHistoryINV');
+        Route::get('/penjualan-invoice/history/detail', 'detailHistoryINV')->name('penjualan.detailHistoryINV');
+        Route::get('/penjualan-invoice/history/destroy/{no_inv}', 'INVdestroyHeader')->name('penjualan.INVdestroyHeader');
+        Route::get('penjualan-invoice/history/edit/destroy/{no_inv}', 'INVdestroyDetail')->name('penjualan.INVdestroyDetail');
+        Route::get('/penjualan-invoice/exportPDF/{no_inv}', 'INVexportPDF')->name('penjualan.INVexportPDF');
     });
 });

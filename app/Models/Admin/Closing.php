@@ -10,7 +10,6 @@ class Closing extends Model
     use HasFactory;
 
     protected $table = 'tr_closing';
-
     protected $guarded = [];
 
     public function detail_closing()

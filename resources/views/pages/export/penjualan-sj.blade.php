@@ -9,8 +9,7 @@
         body {
             margin: 0;
             padding: 0;
-            margin-left: -20px;
-            font-family: 'Consolas', monospace;
+            font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
             font-weight: bolder;
         }
 
@@ -27,13 +26,12 @@
 
         th,
         td {
-            padding: 5px;
+            padding: 3px;
         }
 
         .header-table {
             width: 100%;
             border: none !important;
-            margin-bottom: 10px;
             font-size: 12px;
         }
 
@@ -44,6 +42,7 @@
         .no-border {
             border: none !important;
             font-size: 12px;
+            margin-top: -0.5rem;
         }
 
         .second-header {
@@ -52,15 +51,15 @@
         }
 
         .header-left {
-            width: 35%;
+            width: 50%;
         }
 
         .header-center {
-            width: 30%;
+            width: 10%;
         }
 
         .header-right {
-            width: 30%;
+            width: 40%;
         }
 
         .details {
@@ -75,14 +74,13 @@
         }
 
         .ttd-section td {
-            padding: 20px 40px;
+            padding: 10px 20px;
             border: none;
         }
 
-        .total-row {}
-
         h3 {
-            text-align: center
+            text-align: center;
+            margin-top: -2rem;
         }
 
         .no-padding {
@@ -106,34 +104,43 @@
     <table class="header-table">
         <tr>
             <td class="header-left">
-                PT. Rajawali Sumber Rejeki<br><br>
-                Jl. Raya Ngranggon - Kutorejo KM 03<br><br>
-                Dusun Tamping, Desa Mojotamping<br><br>
-                Kec. Bangsal, Kabupaten Mojokerto<br><br>
-                Phone: (+2321)3761287
+                PT. Putera Jaya Sakti Perkasa <br>
+                <div style="margin-bottom: 3px"></div>
+                Jl. Bojonegoro-Surabaya No. 567 <br>
+                <div style="margin-bottom: 3px"></div>
+                Pasinan, Baureno <br>
+                <div style="margin-bottom: 3px"></div>
+                Kabupaten Bojonegoro<br>
+                <div style="margin-bottom: 3px"></div>
+                Jawa Timur <br><br><br>
             </td>
             <td class="header-center">
 
             </td>
             <td class="header-right">
-                Mojokerto,
+                Bojonegoro,
                 {{ $sj_header? \Carbon\Carbon::parse($sj_header->tgl)->locale('id')->translatedFormat('d F Y'): ''
-                }}
-                <br><br>
-                Kepada : {{ $sj_header->nama }}<br><br>
-                Alamat : {{ $sj_header->alamat_sj }}<br><br>
-                {{ $sj_header->kota_sj }}
+                }} <br><br>
+                Kepada : {{ $sj_header->nama }} <br>
+                <div style="margin-bottom: 3px"></div>
+                Alamat : {{ $sj_header->alamat_line1 }} <br>
+                <div style="margin-bottom: 3px"></div>
+                <span style="display: inline-block; margin-left: 50px"></span>{{ $sj_header->alamat_line2 }} <br>
+                <div style="margin-bottom: 3px"></div>
+                <span style="display: inline-block; margin-left: 50px"></span>{{ $sj_header->alamat_line3 }} <br>
+                <div style="margin-bottom: 3px"></div>
+                <span style="display: inline-block; margin-left: 50px"></span>{{ $sj_header->alamat_line4 }}
             </td>
         </tr>
     </table>
     <table class="second-header">
         <tr>
             <td class="second-header">
-                No. Surat Jalan :<br><br>
-                {{ $sj_header->no_sj }}<br><br><br>
-                Bersama ini kami menyerahkan barang sesuai dengan Purchase Order No :
-                {{ $sj_header->no_po }}
-                <br><br>
+                No. Surat Jalan : <br>
+                <div style="margin-bottom: 3px"></div>
+                {{ $sj_header->no_sj }} <br>
+                <div style="margin-bottom: 20px"></div>
+                Bersama ini kami menyerahkan barang sesuai dengan Purchase Order No : {{ $sj_header->no_po }}<br>
                 Dengan perincian sebagai berikut:
             </td>
         </tr>
@@ -141,12 +148,12 @@
     <table class="details">
         <thead>
             <tr>
-                <th>No</th>
-                <th>Jenis Rokok</th>
-                <th>Pita Cukai</th>
-                <th>Qty Pack</th>
-                <th>Keterangan</th>
-                <th>No. Batch</th>
+                <th>NO</th>
+                <th>JENIS ROKOK</th>
+                <th>PITA CUKAI</th>
+                <th>QTY PACK</th>
+                <th>KETERANGAN</th>
+                <th>NO. BATCH</th>
             </tr>
         </thead>
         <tbody>
@@ -175,7 +182,7 @@
             <td class="no-border">
                 No. Pol Kendaraan : {{ $sj_header->no_pol }}
             </td>
-            <td class="no-border" style="width: 15%">
+            <td class="no-border" style="width: 5%">
 
             </td>
             <td class="no-border">
@@ -193,7 +200,7 @@
         <tr>
             <td style="height: 100px">(<span style="display: inline-block; margin-left: 120px;"></span>)</td>
             <td style="height: 100px">( {{ $sj_header->driver }} )</td>
-            <td style="height: 100px">( Lisna )</td>
+            <td style="height: 100px">( Bp. Totok / Bp. Putut )</td>
         </tr>
     </table>
 </body>

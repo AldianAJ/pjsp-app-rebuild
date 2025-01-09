@@ -18,38 +18,31 @@ class ClosingController extends Controller
 {
     public function userAuth()
     {
-        $user = Auth::guard('user')->user();
+        $user = Auth::guard('web')->user();
 
         return $user;
     }
-    /**
-     * Display a listing of the resource.
-     */
-    public function index(Request $request)
+
+    public function indexAll(Request $request)
     {
         $user = $this->userAuth();
-        $path = 'kinerja-mesin.';
-        $tgl = Carbon::parse($request->tgl); // ganti dengan tanggal yang sesuai
+        $path = 'closing-mesin.';
+        $date = $request->tgl;
 
         $mesins = Mesin::where('status', 0)->get();
 
         if ($request->ajax()) {
-
             $targetMesin = DB::table('tr_target_mesin as a')
                 ->join('m_mesin as b', 'a.mesin_id', '=', 'b.mesin_id')
                 ->join('tr_target_shift as c', 'a.shift_id', '=', 'c.shift_id')
                 ->join('tr_target_harian as d', 'c.harian_id', '=', 'd.harian_id')
                 ->join('tr_target_week as e', 'd.week_id', '=', 'e.week_id')
                 ->join('m_brg as f', 'e.brg_id', '=', 'f.brg_id')
-                ->where('d.tgl', $tgl)
-                // ->where('a.status', 0)
                 ->select('a.msn_trgt_id', 'a.qty', 'a.mesin_id', 'c.shift', 'b.nama', 'b.jenis_id', 'f.nm_brg', 'e.brg_id')
-                ->orderBy('a.msn_trgt_id', 'desc');
-            if ($request->has('msn') && $request->msn != '') {
-                $targetMesin->where('a.mesin_id', 'like', $request->msn . '%');
-            }
-            $targetMesin->get();
-            return DataTables::of($targetMesin)
+                ->where('d.tgl', $date);
+                $request->mesin ?  $targetMesin->where('a.cust_id', $request->customer) : null;
+                $query = $targetMesin->orderBy('a.msn_trgt_id', 'desc')->get();
+            return DataTables::of($query)
                 ->addColumn('action', function ($object) use ($path) {
                     $cek = Closing::where('msn_trgt_id', $object->msn_trgt_id)->exists();
                     if (substr($object->jenis_id, 0, 2) == 'MK') {
@@ -79,21 +72,27 @@ class ClosingController extends Controller
                 ->make(true);
         }
 
-        return view('pages.closing.detail', compact('user'));
+        return view('pages.closing.index', compact('user'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
+    public function createAll(Request $request) {
         $user = $this->userAuth();
-        return view('pages.closing.create', compact('user'));
+        $prefix = 'CL';
+
+        $lastEntry = Closing::where('closing_id', 'LIKE', "{$prefix}%")->orderBy('closing_id', 'desc')->first();
+        $lastMonth = $lastEntry ? date('m', strtotime($lastEntry->created_at)) : null;
+        $currentMonth = date('m');
+
+        if ($lastMonth !== $currentMonth) {
+            $newNumber = 1;
+        } else {
+            $newNumber = $lastEntry ? intval(substr($lastEntry->closing_id, -3)) + 1 : 1;
+        }
+        $no_closing = "CL" . date('y/m/') . str_pad($newNumber, 3, '0', STR_PAD_LEFT);
+
+        return view('pages.closing.create', compact('user', 'no_closing'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $request->sisaHasil;
@@ -102,14 +101,26 @@ class ClosingController extends Controller
         $msn_trgt_id = $request->trgt_id;
         $produk = substr($request->produk, 0, 5);
 
+        $user = $this->userAuth();
+        $prefix = 'CL';
 
-        $closing_id = 'CL' . str_pad(Closing::count() + 1, 3, '0', STR_PAD_LEFT);
-        $closing = Closing::create([
-            'closing_id' => $closing_id,
+        $lastEntry = Closing::where('closing_id', 'LIKE', "{$prefix}%")->orderBy('closing_id', 'desc')->first();
+        $lastMonth = $lastEntry ? date('m', strtotime($lastEntry->created_at)) : null;
+        $currentMonth = date('m');
+
+        if ($lastMonth !== $currentMonth) {
+            $newNumber = 1;
+        } else {
+            $newNumber = $lastEntry ? intval(substr($lastEntry->closing_id, -3)) + 1 : 1;
+        }
+        $no_closing = "CL" . date('y/m/') . str_pad($newNumber, 3, '0', STR_PAD_LEFT);
+
+        $tr_closing = Closing::create([
+            'closing_id' => $no_closing,
             'msn_trgt_id' => $msn_trgt_id,
             'jenis' => '1',
         ]);
-        $id = $closing->closing_id;
+
         $brg_id = '';
         foreach ($request->sisaHasil as $item) {
             $brg_id = DB::table('tmp_produk_material as a')
@@ -122,9 +133,8 @@ class ClosingController extends Controller
                 ->select('a.brg_id')
                 ->value('a.brg_id');
 
-            // dd($brg_id, $produk);
             DetailClosing::create([
-                'closing_id' => $id,
+                'closing_id' => $no_closing,
                 'brg_id' => $brg_id,
                 'qty' => $item['value'],
                 'kode' => 1,
@@ -191,7 +201,7 @@ class ClosingController extends Controller
         $closing = Closing::create([
             'closing_id' => $closing_id,
             'msn_trgt_id' => $msn_trgt_id,
-            'jenis' => '2', //hlp
+            'jenis' => '2',
         ]);
         $id = $closing->closing_id;
         foreach ($request->sisaHasil as $item) {

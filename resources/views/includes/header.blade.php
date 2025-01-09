@@ -5,10 +5,10 @@
             <div class="navbar-brand-box">
                 <a href="#" class="logo logo-light">
                     <span class="logo-sm">
-                        <img src="{{ asset('assets/images/logo-rsr.png') }}" alt="" height="22">
+                        <img src="{{ asset('assets/images/pjsp-logo.png') }}" alt="" height="22">
                     </span>
                     <span class="logo-lg">
-                        <img src="{{ asset('assets/images/logo-rsr.png') }}" alt="" height="50">
+                        <img src="{{ asset('assets/images/pjsp-logo.png') }}" alt="" height="50">
                     </span>
                 </a>
             </div>

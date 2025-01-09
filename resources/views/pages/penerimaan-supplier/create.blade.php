@@ -12,6 +12,16 @@ Tambah Penerimaan Supplier
         padding: 0.30rem 0.45rem;
         height: 38.2px;
     }
+
+    .form-control {
+        border-radius: 8px;
+        border: 1px solid #ddd;
+    }
+
+    .form-control:focus {
+        border-color: red;
+        box-shadow: 0 0 5px rgba(153, 0, 0, 0.705);
+    }
 </style>
 @endpush
 
@@ -44,19 +54,16 @@ Tambah Penerimaan Supplier
                     },
                     ordering: false,
                     columns: [{
-                            data: null,
-                            render: (data, type, row, meta) => meta.row + 1
-                        },
-                        {
-                            data: "nm_brg"
-                        },
-                        {
-                            data: null,
-                            render: (data, type, row) => `<button type="button" class="btn btn-primary font-size-14 waves-effect waves-light" onclick="showSpecs('${row.brg_id}', '${row.nm_brg}')">
-                        Pilih
-                    </button>`
-                        }
-                    ],
+                        data: null,
+                        render: (data, type, row, meta) => meta.row + 1
+                    }, {
+                        data: "nm_brg"
+                    }]
+                });
+
+                $('#datatable-barang tbody').on('click', 'tr', function() {
+                    var rowData = $('#datatable-barang').DataTable().row(this).data();
+                    showSpecs(rowData.brg_id, rowData.nm_brg);
                 });
 
                 $('#dataBarang').modal('show');
@@ -78,22 +85,19 @@ Tambah Penerimaan Supplier
                     },
                     ordering: false,
                     columns: [{
-                            data: null,
-                            render: (data, type, row, meta) => meta.row + 1
-                        },
-                        {
-                            data: "spek"
-                        },
-                        {
-                            data: "satuan1"
-                        },
-                        {
-                            data: null,
-                            render: (data, type, row) => `<button type="button" class="btn btn-primary font-size-14 waves-effect waves-light" onclick="showQtyModal('${row.brg_id}', '${row.nm_brg}', '${row.satuan1}', '${row.satuan2}', '${row.konversi1}', '${row.spek_id}', '${row.spek}')">
-                        Pilih
-                    </button>`
-                        }
-                    ],
+                        data: null,
+                        render: (data, type, row, meta) => meta.row + 1
+                    }, {
+                        data: "spek"
+                    }, {
+                        data: "satuan1"
+                    }]
+                });
+
+                $('#datatable-spek tbody').on('click', 'tr', function() {
+                    var rowData = $('#datatable-spek').DataTable().row(this).data();
+                    showQtyModal(rowData.brg_id, rowData.nm_brg, rowData.satuan1, rowData.satuan2,
+                        rowData.konversi1, rowData.spek_id, rowData.spek);
                 });
 
                 $('#dataBarang').modal('hide');
@@ -112,10 +116,21 @@ Tambah Penerimaan Supplier
                 document.getElementById('modal-ket').value = spek;
                 document.getElementById('modal-spek-id').value = spek_id;
 
+                removeBackdrop();
                 $('#dataSpek').modal('hide');
                 $('#dataBarang').modal('hide');
                 new bootstrap.Modal(modal).show();
             };
+
+            $('#dataSpek .tutup-spek-btn').on('click', function() {
+                $('#dataSpek').modal('hide');
+                $('#dataBarang').modal('show');
+            });
+
+            $('#qtyModal .tutup-input-qty-btn').on('click', function() {
+                $('#qtyModal').modal('hide');
+                $('#dataSpek').modal('show');
+            });
 
             $('#qtyModal .btn-primary').on('click', function() {
                 addItem();
@@ -123,10 +138,12 @@ Tambah Penerimaan Supplier
                 $('#dataBarang').modal('show');
             });
 
+
             new AutoNumeric('#modal-qty-beli', {
                 decimalCharacter: ',',
                 digitGroupSeparator: '.'
             });
+
             new AutoNumeric('#modal-qty-std', {
                 decimalCharacter: ',',
                 digitGroupSeparator: '.'
@@ -136,7 +153,6 @@ Tambah Penerimaan Supplier
                 const qtyBeli = parseFloat(AutoNumeric.getNumericString(this)) || 0;
                 const konversi1 = parseFloat($('#modal-konversi1').val());
                 const qtyStd = qtyBeli * konversi1;
-
                 AutoNumeric.set('#modal-qty-std', qtyStd);
             });
 
@@ -144,7 +160,6 @@ Tambah Penerimaan Supplier
                 const qtyStd = parseFloat(AutoNumeric.getNumericString(this)) || 0;
                 const konversi1 = ($('#modal-konversi1').val());
                 const qtyBeli = qtyStd / konversi1;
-
                 AutoNumeric.set('#modal-qty-beli', qtyBeli);
             });
 
@@ -190,7 +205,7 @@ Tambah Penerimaan Supplier
             window.removeItem = function(index) {
                 selectedItems.splice(index, 1);
                 updateItems();
-            }
+            };
 
             function updateItems() {
                 const itemsTable = document.getElementById('selected-items');
@@ -202,9 +217,9 @@ Tambah Penerimaan Supplier
                 <td>${index + 1}</td>
                 <td>${item.nm_brg}</td>
                 <td>${item.ket}</td>
-                <td>${item.qty_beli}</td>
-                <td>${item.satuan1}</td>
-                <td>
+                <td class="text-end">${item.qty_beli}</td>
+                <td class="text-center">${item.satuan1}</td>
+                <td class="text-center">
                     <button class="btn btn-danger waves-effect waves-light" onclick="removeItem(${index})">
                         <i class="bx bxs-trash align-middle font-size-14"></i>
                     </button>
@@ -224,45 +239,70 @@ Tambah Penerimaan Supplier
 
                 saveButton.disabled = selectedItems.length === 0;
             }
-        });
 
-        $('form').on('submit', function(e) {
-            e.preventDefault();
+            $('#saveButton').click(function(e) {
+                e.preventDefault();
 
-            $.ajax({
-                url: $(this).attr('action'),
-                method: 'POST',
-                data: $(this).serialize(),
-                cache: false,
-                success: function(response) {
-                    if (response.code === 200) {
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Sukses',
-                            text: response.message,
-                        }).then(() => {
-                            location.reload();
-                        });
-                    } else {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Error',
-                            text: response.message,
-                        }).then(() => {
-                            location.reload();
+                Swal.fire({
+                    title: 'Apakah data yang anda inputkan pada list sudah benar?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Sudah',
+                    cancelButtonText: 'Cek Lagi',
+                    reverseButtons: true
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        if (selectedItems.length === 0) {
+                            Swal.fire({
+                                icon: 'warning',
+                                title: 'Peringatan',
+                                text: 'Silakan tambahkan setidaknya satu item.',
+                            });
+                            return;
+                        }
+
+                        $.ajax({
+                            url: $('form').attr('action'),
+                            method: 'POST',
+                            data: $('form').serialize(),
+                            cache: false,
+                            success: function(response) {
+                                if (response.code === 200) {
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Sukses',
+                                        text: response.message,
+                                    }).then(() => {
+                                        location.reload();
+                                    });
+                                } else {
+                                    Swal.fire({
+                                        icon: 'error',
+                                        title: 'Error',
+                                        text: response.message,
+                                    }).then(() => {
+                                        location.reload();
+                                    });
+                                }
+                            },
+                            error: function(xhr) {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: 'Terjadi kesalahan, silakan coba lagi.',
+                                }).then(() => {
+                                    location.reload();
+                                });
+                            }
                         });
                     }
-                },
-                error: function(xhr) {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Error',
-                        text: 'Terjadi kesalahan, silakan coba lagi.',
-                    }).then(() => {
-                        location.reload();
-                    });
-                }
+                });
             });
+
+            function removeBackdrop() {
+                $('.modal-backdrop').remove();
+                $('body').removeClass('modal-open');
+            }
         });
 </script>
 @endpush
@@ -329,15 +369,17 @@ Tambah Penerimaan Supplier
                         <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
-                    <div class="form-group mt-3">
-                        <label for="tgl_trm">Tanggal Terima :</label>
-                        <input type="date" class="form-control" name="tgl_trm"
-                            value="{{ old('tgl_trm', \Carbon\Carbon::now()->format('Y-m-d')) }}" required>
-                    </div>
-                    <div class="form-group mt-3">
-                        <label for="tgl_jth_tmp">Tanggal Jatuh Tempo :</label>
-                        <input type="date" class="form-control" name="tgl_jth_tmp"
-                            value="{{ old('tgl_jth_tmp', \Carbon\Carbon::now()->format('Y-m-d')) }}" required>
+                    <div class="form-group row">
+                        <div class="col-md-6 mt-3">
+                            <label for="tgl_trm">Tanggal Terima :</label>
+                            <input type="date" class="form-control" name="tgl_trm"
+                                value="{{ old('tgl_trm', \Carbon\Carbon::now()->format('Y-m-d')) }}" required>
+                        </div>
+                        <div class="col-md-6 mt-3">
+                            <label for="tgl_jth_tmp">Tanggal Jatuh Tempo :</label>
+                            <input type="date" class="form-control" name="tgl_jth_tmp"
+                                value="{{ old('tgl_jth_tmp', \Carbon\Carbon::now()->format('Y-m-d')) }}" required>
+                        </div>
                     </div>
                     <input type="hidden" name="gudang_id" id="gudang_id"
                         value="{{ old('gudang_id', $gudang_id ?? '') }}">
@@ -366,26 +408,21 @@ Tambah Penerimaan Supplier
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <div class="row">
-                    <div class="col-12">
-                        <div class="table-responsive">
-                            <table id="datatable-barang" class="table align-middle table-nowrap">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>No</th>
-                                        <th>Nama Barang</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+                <div class="table-responsive">
+                    <table class="table align-middle table-nowrap table-bordered" id="datatable-barang">
+                        <thead class="table-light">
+                            <tr>
+                                <th>No</th>
+                                <th>Nama Barang</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Selesai</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Selesai</button>
             </div>
         </div>
     </div>
@@ -399,27 +436,23 @@ Tambah Penerimaan Supplier
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <div class="row">
-                    <div class="col-12">
-                        <div class="table-responsive">
-                            <table id="datatable-spek" class="table align-middle table-nowrap">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>No</th>
-                                        <th>Spesifikasi</th>
-                                        <th>Satuan</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+                <div class="table-responsive">
+                    <table class="table align-middle table-nowrap table-bordered" id="datatable-spek">
+                        <thead class="table-light">
+                            <tr>
+                                <th>No</th>
+                                <th>Spesifikasi</th>
+                                <th>Satuan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-secondary tutup-spek-btn"
+                    data-bs-dismiss="modal">Sebelumnya</button>
             </div>
         </div>
     </div>
@@ -440,20 +473,22 @@ Tambah Penerimaan Supplier
                 </div>
                 <input type="hidden" id="modal-spek-id">
                 <input type="hidden" id="modal-konversi1">
-                <div class="mb-3">
-                    <label for="modal-qty" class="form-label">Qty</label>
-                    <div class="d-flex align-items-center">
-                        <input type="text" inputmode="numeric" class="form-control me-2" id="modal-qty-beli" min="1"
-                            required>
-                        <label for="modal-satuan1" class="form-label fw-bolder" id="modal-satuan1"></label>
+                <div class="form-group row">
+                    <div class="col-md-6 mb-3">
+                        <label for="modal-qty" class="form-label">Qty</label>
+                        <div class="d-flex align-items-center">
+                            <input type="text" inputmode="numeric" class="form-control me-2" id="modal-qty-beli" min="1"
+                                required>
+                            <label for="modal-satuan1" class="form-label fw-bolder" id="modal-satuan1"></label>
+                        </div>
                     </div>
-                </div>
-                <div class="mb-3">
-                    <label for="modal-qty-std" class="form-label">Qty Konversi</label>
-                    <div class="d-flex align-items-center">
-                        <input type="text" inputmode="numeric" class="form-control me-2" id="modal-qty-std" min="1"
-                            data-konversi1="2" required>
-                        <label for="modal-satuan2" class="form-label fw-bolder" id="modal-satuan2"></label>
+                    <div class="col-md-6 mb-3">
+                        <label for="modal-qty-std" class="form-label">Qty Konversi</label>
+                        <div class="d-flex align-items-center">
+                            <input type="text" inputmode="numeric" class="form-control me-2" id="modal-qty-std" min="1"
+                                data-konversi1="2" required>
+                            <label for="modal-satuan2" class="form-label fw-bolder" id="modal-satuan2"></label>
+                        </div>
                     </div>
                 </div>
                 <div class="mb-3">
@@ -462,7 +497,8 @@ Tambah Penerimaan Supplier
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                <button type="button" class="btn btn-secondary tutup-input-qty-btn"
+                    data-bs-dismiss="modal">Sebelumnya</button>
                 <button type="button" class="btn btn-primary" onclick="addItem()">Tambah</button>
             </div>
         </div>
@@ -470,20 +506,20 @@ Tambah Penerimaan Supplier
 </div>
 
 <div class="row">
-    <div class="col-lg-12 mt-2">
+    <div class="col-lg-8 mt-2">
         <div class="card">
             <div class="card-body">
                 <h4 class="card-title fw-bolder mb-4">List Penerimaan Supplier</h4>
                 <div class="table-responsive">
-                    <table class="table align-middle table-nowrap mb-0" id="selected-items-table">
+                    <table class="table align-middle table-nowrap table-bordered" id="selected-items-table">
                         <thead class="table-light">
                             <tr>
                                 <th>No</th>
                                 <th>Nama</th>
                                 <th>Ket</th>
-                                <th>Qty</th>
-                                <th>Satuan</th>
-                                <th>Action</th>
+                                <th class="text-center">Qty</th>
+                                <th class="text-center">Satuan</th>
+                                <th class="text-center">Action</th>
                             </tr>
                         </thead>
                         <tbody id="selected-items">

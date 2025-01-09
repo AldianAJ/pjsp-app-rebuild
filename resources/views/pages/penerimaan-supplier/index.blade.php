@@ -13,6 +13,24 @@ Penerimaan Supplier
         padding: 0.30rem 0.45rem;
         height: 38.2px;
     }
+
+    .text-right {
+        text-align: right;
+    }
+
+    .text-center {
+        text-align: center;
+    }
+
+    .form-control {
+        border-radius: 8px;
+        border: 1px solid #ddd;
+    }
+
+    .form-control:focus {
+        border-color: red;
+        box-shadow: 0 0 5px rgba(153, 0, 0, 0.705);
+    }
 </style>
 @endpush
 
@@ -22,30 +40,20 @@ Penerimaan Supplier
 <script src="{{ asset('assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js') }}"></script>
 <script src="{{ asset('assets/libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js') }}"></script>
 <script src="{{ asset('assets/js/pages/datatables.init.js') }}"></script>
+<script src="{{ asset('assets/libs/sweetalert2/sweetalert2.min.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
 <script>
     let mainTable;
 
+    function initializeDataTable(filters = {}) {
         $(document).ready(function() {
             mainTable = $('#datatable').DataTable({
                 processing: true,
                 serverSide: true,
                 ajax: {
                     url: "{{ route('penerimaan-supplier.indexHistory') }}",
-                    data: function(d) {
-                        d.supplier_id = $('#filterSupplier').val();
-
-                        let selectedMonthYear = $('#filterMonthYear').val();
-                        if (selectedMonthYear) {
-                            const [year, month] = selectedMonthYear.split('-');
-                            d.selected_month = month;
-                            d.selected_year = year;
-                        } else {
-                            d.selected_month = '';
-                            d.selected_year = '';
-                        }
-                    }
+                    data: filters
                 },
                 ordering: false,
                 columns: [{
@@ -74,34 +82,58 @@ Penerimaan Supplier
                         }
                     },
                     {
-                        data: 'no_sj'
+                        data: 'nama'
                     },
                     {
-                        data: 'supplier.nama'
+                        data: 'no_sj'
                     },
                     {
                         data: 'action'
                     }
                 ],
-                destroy: true
             });
-
-            $('#filterSupplier, #filterMonthYear').on('change', function() {
-                mainTable.draw();
-            });
-
-
-            mainTable.draw();
         });
+    }
 
-        $('#datatable').on('click', '.btn-detail', function() {
+        $(document).ready(function() {
+            function toggleFilters() {
+                const supplierSelected = $('#filterSupplier').val() !== '';
+                $('#filter-btn, #filterMonthYear').prop('disabled', !
+                    supplierSelected);
+            }
+
+            toggleFilters();
+
+            $('#filterSupplier').change(function() {
+                toggleFilters();
+            });
+
+            $('#filter-btn').click(function() {
+                const supplier = $('#filterSupplier').val();
+                const month = $('#filterMonthYear').val();
+
+                const filters = {
+                    supplier: supplier,
+                    month: month,
+                };
+
+                if ($.fn.DataTable.isDataTable('#datatable')) {
+                    $('#datatable').DataTable().destroy();
+                }
+
+                initializeDataTable(filters);
+                $('#rowShow').show();
+            });
+
+            $('#datatable').on('click', '.btn-detail', function() {
             let selectedData = mainTable.row($(this).closest('tr')).data();
             $("#id-terima").text(selectedData.no_trm);
-            $("#id-supplier").text(selectedData.supplier.nama);
+            $("#id-supplier").text(selectedData.nama);
 
             if ($.fn.DataTable.isDataTable('#detail-datatable')) {
                 $('#detail-datatable').DataTable().destroy();
             }
+
             $('#detail-datatable').DataTable({
                 processing: true,
                 serverSide: true,
@@ -112,6 +144,7 @@ Penerimaan Supplier
                         no_trm: selectedData.no_trm
                     }
                 },
+                ordering: false,
                 lengthMenu: [5],
                 columns: [{
                         data: null,
@@ -129,10 +162,12 @@ Penerimaan Supplier
                             return new Intl.NumberFormat('id-ID', {
                                 minimumFractionDigits: 0
                             }).format(data);
-                        }
+                        },
+                        className: 'text-right'
                     },
                     {
-                        data: 'satuan_beli'
+                        data: 'satuan_beli',
+                        className: 'text-center'
                     },
                 ],
             });
@@ -140,8 +175,48 @@ Penerimaan Supplier
             $('#detailModal').modal('show');
         });
 
-        $(document).ready(function() {
-            $('#filterSupplier').select2({
+        $("#datatable").on("click", ".btn-delete", function() {
+            let selectedData = '';
+            let no_trm = '';
+            let indexRow = mainTable.rows().nodes().to$().index($(this).closest('tr'));
+            selectedData = mainTable.row(indexRow).data();
+            no_trm = selectedData.no_trm;
+            no_trm = no_trm.replace(/\//g, '-');
+
+            Swal.fire({
+                title: 'Apakah anda yakin?',
+                text: "Menghapus Dokumen Transaksi " + selectedData.no_trm,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Yakin, Hapus!',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '/penerimaan-supplier/history/destroy/' + no_trm,
+                        type: 'GET',
+                        data: {
+                            _token: '{{ csrf_token() }}',
+                        },
+                        success: function(response) {
+                            Swal.fire('Berhasil', response.message, 'success').then((
+                            result) => {
+                                if (result.isConfirmed) {
+                                    location.reload();
+                                }
+                            });
+                        },
+                        error: function() {
+                            Swal.fire('Gagal', 'Terjadi kesalahan, coba lagi nanti.', 'error');
+                        }
+                    });
+                }
+            });
+        });
+
+        $('#filterSupplier').select2({
                 width: 'resolve'
             });
         });
@@ -159,9 +234,9 @@ Penerimaan Supplier
 </div>
 <!-- end page title -->
 
-<div class="row mb-3">
-    <div class="col-md-4 mb-3">
-        <label for="filterSupplier">Filter Nama Supplier :</label>
+<div class="form-group row">
+    <div class="col-md-3 mb-3">
+        <label for="filterSupplier">Pilih Nama Supplier :</label>
         <select id="filterSupplier" class="form-control" style="width: 100%">
             <option value="">-- Pilih Supplier --</option>
             @foreach ($suppliers as $supplier)
@@ -170,34 +245,34 @@ Penerimaan Supplier
         </select>
     </div>
 
-    <div class="col-md-4">
-        <label for="filterMonthYear">Filter Bulan :</label>
-        <div class="input-group" id="datepicker2">
+    <div class="col-md-3 mb-3">
+        <label for="filterMonthYear">Pilih Bulan Penerimaan :</label>
+        <div class="input-group">
             <input type="month" id="filterMonthYear" class="form-control" autocomplete="off" />
         </div>
     </div>
 </div>
 
-<div>
+<div class="mb-3">
     <button id="filter-btn" class="btn btn-primary waves-effect waves-light fw-bolder" disabled>
         <i class="bx bx-search align-middle me-2 font-size-18"></i>Tampilkan
     </button>
 </div>
 
-<div class="row">
-    <div class="col-12">
+<div class="row" id="rowShow" style="display:none;">
+    <div class="col-md-12">
         <div class="card">
             <div class="card-body">
                 <div class="table-responsive">
-                    <table id="datatable" class="table align-middle table-nowrap">
+                    <table class="table align-middle table-nowrap table-bordered" id="datatable">
                         <thead class="table-light">
                             <tr>
                                 <th>No. Penerima</th>
-                                <th>Tanggal Terima</th>
-                                <th>Tanggal Jatuh Tempo</th>
-                                <th>No. SJ Supplier</th>
+                                <th class="text-center">Tanggal Terima</th>
+                                <th class="text-center">Tanggal Jatuh Tempo</th>
                                 <th>Nama Supplier</th>
-                                <th>Action</th>
+                                <th>No. SJ Supplier</th>
+                                <th class="text-center">Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -209,7 +284,7 @@ Penerimaan Supplier
     </div>
 </div>
 
-<div class="modal modal-md fade" id="detailModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+<div class="modal modal-lg fade" id="detailModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -222,14 +297,14 @@ Penerimaan Supplier
                     <strong>Nama Supplier :</strong> <span id="id-supplier"></span>
                 </div>
                 <div class="table-responsive">
-                    <table class="table align-middle table-nowrap" id="detail-datatable">
+                    <table class="table align-middle table-nowrap table-bordered" id="detail-datatable">
                         <thead class="table-light">
                             <tr>
                                 <th>No</th>
                                 <th>Nama Barang</th>
-                                <th>Spek</th>
-                                <th>Qty</th>
-                                <th>Satuan</th>
+                                <th>Detail Barang</th>
+                                <th class="text-center">Qty</th>
+                                <th class="text-center">Satuan</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -237,31 +312,11 @@ Penerimaan Supplier
                     </table>
                 </div>
             </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+            </div>
         </div>
     </div>
 </div>
 
-@if (session()->has('success'))
-<script src="{{ asset('assets/libs/sweetalert2/sweetalert2.min.js') }}"></script>
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-                Swal.fire({
-                    toast: true,
-                    position: 'top-right',
-                    icon: 'success',
-                    title: '{{ session('success') }}',
-                    showConfirmButton: false,
-                    timer: 5000,
-                    didOpen: (toast) => {
-                        toast.addEventListener('mouseenter', Swal.stopTimer)
-                        toast.addEventListener('mouseleave', Swal.resumeTimer)
-                    },
-                    customClass: {
-                        popup: 'colored-toast'
-                    },
-                    showCloseButton: true
-                });
-            });
-</script>
-@endif
 @endsection

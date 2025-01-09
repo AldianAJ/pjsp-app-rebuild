@@ -4,6 +4,21 @@
 Tambah Log Produksi
 @endsection
 
+@push('after-app-style')
+<link href="{{ asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
+<style>
+    .form-control {
+        border-radius: 8px;
+        border: 1px solid #ddd;
+    }
+
+    .form-control:focus {
+        border-color: red;
+        box-shadow: 0 0 5px rgba(153, 0, 0, 0.705);
+    }
+</style>
+@endpush
+
 @push('after-app-script')
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
@@ -101,6 +116,12 @@ Tambah Log Produksi
             document.getElementById('lost_time_text').value = '';
             document.getElementById('ket').value = '';
         }
+
+        $('#troubleModal .tutup-trouble').on('click', function() {
+                $('#troubleModal').modal('hide');
+                $('#dataMesin').modal('show');
+        });
+
 
         window.removeItem = function(index) {
             selectedItems.splice(index, 1);
@@ -336,14 +357,14 @@ Tambah Log Produksi
                 <div class="row">
                     <div class="col-sm-12">
                         <div class="table-responsive">
-                            <table id="datatable-machines" class="table align-middle table-nowrap">
+                            <table class="table align-middle table-nowrap table-bordered" id="datatable-machines">
                                 <thead class="table-light">
                                     <tr>
                                         <th>No</th>
-                                        <th>Produk</th>
-                                        <th>Shift</th>
-                                        <th>Mesin</th>
-                                        <th>Action</th>
+                                        <th>Nama Produk</th>
+                                        <th class="text-center">Shift</th>
+                                        <th class="text-center">Nama Mesin</th>
+                                        <th class="text-center">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -354,7 +375,7 @@ Tambah Log Produksi
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Selesai</button>
             </div>
         </div>
     </div>
@@ -395,13 +416,13 @@ Tambah Log Produksi
                             onblur="calculateTimeDifference()">
                     </div>
                 </div>
-                <div class="row mb-3">
+                <div class="form-group row">
                     <div class="col-md-6 mb-3">
                         <label for="lost_time_text" class="form-label">Lost Time :</label>
                         <input type="text" class="form-control" name="lost_time_text" id="lost_time_text" readonly>
                         <input type="hidden" class="form-control" name="lost_time" id="lost_time">
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-6 m-3">
                         <label for="pic" class="form-label">PIC :</label>
                         <input type="text" class="form-control" name="pic" id="pic" value="{{ $user->nama }}" readonly>
                     </div>
@@ -413,7 +434,8 @@ Tambah Log Produksi
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                <button type="button" class="btn btn-secondary tutup-trouble"
+                    data-bs-dismiss="modal">Sebelumnya</button>
                 <button type="button" class="btn btn-primary" onclick="addItem()"
                     data-bs-dismiss="modal">Tambah</button>
             </div>
@@ -422,12 +444,12 @@ Tambah Log Produksi
 </div>
 
 <div class="row">
-    <div class="col-lg-12 mt-2">
+    <div class="col-md-12 mt-2">
         <div class="card">
             <div class="card-body">
                 <h4 class="card-title fw-bolder mb-4">List Log Produksi</h4>
                 <div class="table-responsive">
-                    <table class="table table-striped" id="selected-items-table">
+                    <table class="table align-middle table-nowrap table-bordered" id="selected-items-table">
                         <thead class="table-light">
                             <tr>
                                 <th>No</th>

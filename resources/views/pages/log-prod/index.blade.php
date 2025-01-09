@@ -20,121 +20,141 @@ Log Produksi
 <script src="https://cdn.datatables.net/rowgroup/1.3.0/js/dataTables.rowGroup.min.js"></script>
 
 <script>
-    $('#datatable').DataTable({
-            ajax: {
-                url: "{{ route('log-produksi.indexHistory') }}",
-                type: "GET",
-                data: function(d) {
-                    d.tgl_start = $('#tgl-start').val()
-                    d.tgl_end = $('#tgl-end').val()
-                }
-            },
-            processing: true,
-            ordering: false,
-            columns: [{
-                    data: null,
-                    render: (data, type, row, meta) => meta.row + 1
+    function initializeDataTable(filters = {}) {
+            $('#datatable').DataTable({
+                ajax: {
+                    url: "{{ route('log-produksi.indexHistory') }}",
+                    data: filters,
                 },
-                {
-                    data: "produksi"
-                },
-                {
-                    data: "tgl",
-                    render: function(data) {
-                        return new Date(data).toLocaleDateString('id-ID', {
-                            day: 'numeric',
-                            month: 'long',
-                            year: 'numeric'
-                        });
-                    }
-                },
-                {
-                    data: "mesin"
-                },
-                {
-                    data: "waktu"
-                },
-                {
-                    data: "lost_time_text",
-                },
-                {
-                    data: "pic"
-                },
-                {
-                    data: null,
-                    render: (data, type, row) => `<button class="btn btn-secondary btn-detail font-size-14 waves-effect waves-light me-1" data-logprod-id="${data.id}"><i class="bx bx-detail font-size-18 align-middle me-2"></i>
-                        Detail
-                    </button> <button class="btn btn-success btn-edit font-size-14 waves-effect waves-light me-2" data-logprod-id="${data.id}"><i class="bx bx-edit align-middle me-2 font-size-18"></i>
+                processing: true,
+                ordering: false,
+                columns: [{
+                        data: null,
+                        render: (data, type, row, meta) => meta.row + 1
+                    },
+                    {
+                        data: "produksi"
+                    },
+                    {
+                        data: "tgl",
+                        render: function(data) {
+                            return new Date(data).toLocaleDateString('id-ID', {
+                                day: 'numeric',
+                                month: 'long',
+                                year: 'numeric'
+                            });
+                        }
+                    },
+                    {
+                        data: "mesin"
+                    },
+                    {
+                        data: "waktu"
+                    },
+                    {
+                        data: "lost_time_text",
+                    },
+                    {
+                        data: "pic"
+                    },
+                    {
+                        data: null,
+                        render: (data, type, row) => `<button class="btn btn-success btn-edit font-size-14 waves-effect waves-light me-1" data-logprod-id="${data.id}"><i class="bx bx-edit align-middle me-2 font-size-18"></i>
                         Edit
+                    </button> <button class="btn btn-secondary btn-detail font-size-14 waves-effect waves-light" data-logprod-id="${data.id}"><i class="bx bx-detail font-size-18 align-middle me-2"></i>
+                        Detail
                     </button> `
-                }
-            ],
-            rowGroup: {
-                dataSrc: 'mesin',
-                startRender: function(rows, group) {
-                    return `
+                    }
+                ],
+                rowGroup: {
+                    dataSrc: 'mesin',
+                    startRender: function(rows, group) {
+                        return `
                         <tr>
                             <td colspan="6">Mesin : ${group}</td>
                             <td></td>
                             <td></td>
                         </tr>
                     `;
-                },
-                endRender: function(rows, group) {
-                    let totalWaktu = rows.data().reduce((a, b) => a + parseFloat(b.lost_time), 0);
-                    var hours = Math.floor(totalWaktu / 60);
-                    var minutes = totalWaktu % 60;
+                    },
+                    endRender: function(rows, group) {
+                        let totalWaktu = rows.data().reduce((a, b) => a + parseFloat(b.lost_time), 0);
+                        var hours = Math.floor(totalWaktu / 60);
+                        var minutes = totalWaktu % 60;
 
-                    var result = hours + ' jam ' + minutes + ' menit';
-                    return `
+                        var result = hours + ' jam ' + minutes + ' menit';
+                        return `
                         <tr>
-                            <td colspan="4">Loss Time:</td>
+                            <td colspan="4">Loss Time :</td>
                             <td>${result}</td>
                             <td></td>
                             <td></td>
                         </tr>
                     `;
+                    }
                 }
-            }
+            });
+        }
+
+        $(document).ready(function() {
+            $('#filter-btn').click(function() {
+                const dateStart = $('#date-start').val();
+                const dateEnd = $('#date-end').val();
+
+                const filters = {
+                    date_start: dateStart,
+                    date_end: dateEnd,
+                };
+
+                if ($.fn.DataTable.isDataTable('#datatable')) {
+                    $('#datatable').DataTable().destroy();
+                }
+
+                initializeDataTable(filters);
+                $('#rowShow').show();
+            });
+
+            $('#datatable').on('click', '.btn-detail, .btn-edit', function() {
+                const logId = $(this).data('logprod-id');
+                const row = $(this).closest('tr');
+                const data = $('#datatable').DataTable().row(row).data();
+                if ($(this).hasClass('btn-detail')) {
+                    window.logId = logId;
+                    $.ajax({
+                        url: "{{ route('log-produksi.detailHistory') }}/",
+                        type: "get",
+                        data: {
+                            id: logId,
+                        },
+                        success: function(data) {
+                            $(".modal-detail").html(data);
+                            $('#troubleModal-detail').modal('show');
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("AJAX Error: ", status, error);
+                        }
+                    });
+                } else if ($(this).hasClass('btn-edit')) {
+                    window.logId = logId;
+                    $.ajax({
+                        url: "{{ route('log-produksi.editHistory') }}/",
+                        type: "get",
+                        data: {
+                            id: logId,
+                        },
+                        success: function(data) {
+                            $(".modal-edit").html(data);
+                            $('#troubleModal-edit').modal('show');
+                        },
+                        error: function(xhr, status, error) {
+                            console.error("AJAX Error: ", status, error);
+                        }
+                    });
+                }
+            });
         });
-        $('#datatable').on('click', '.btn-detail, .btn-edit', function() {
-            const logId = $(this).data('logprod-id');
-            const row = $(this).closest('tr');
-            const data = $('#datatable').DataTable().row(row).data();
-            if ($(this).hasClass('btn-detail')) {
-                window.logId = logId;
-                $.ajax({
-                    url: "{{ route('log-produksi.detailHistory') }}/",
-                    type: "get",
-                    data: {
-                        id: logId,
-                    },
-                    success: function(data) {
-                        $(".modal-detail").html(data);
-                        $('#troubleModal-detail').modal('show');
-                    },
-                    error: function(xhr, status, error) {
-                        console.error("AJAX Error: ", status, error);
-                    }
-                });
-            } else if ($(this).hasClass('btn-edit')) {
-                window.logId = logId;
-                $.ajax({
-                    url: "{{ route('log-produksi.editHistory') }}/",
-                    type: "get",
-                    data: {
-                        id: logId,
-                    },
-                    success: function(data) {
-                        $(".modal-edit").html(data);
-                        $('#troubleModal-edit').modal('show');
-                    },
-                    error: function(xhr, status, error) {
-                        console.error("AJAX Error: ", status, error);
-                    }
-                });
-            }
-        });
+
+
         $('#waktu_mulai', '#waktu_selesai').on('change', function() {
             calculateTimeDifference();
         });
@@ -185,44 +205,37 @@ Log Produksi
     </div>
 </div>
 <!-- end page title -->
+<div class="mb-3 d-flex align-items-center">
+    <div class="col-sm-2">
+        <input type="date" id="date-start" class="form-control" value="{{ now()->startOfMonth()->format('Y-m-d') }}">
+    </div>
+    <span class="mx-2 fw-bolder">s/d</span>
+    <div class="col-sm-2">
+        <input type="date" id="date-end" class="form-control" value="{{ now()->format('Y-m-d') }}">
+    </div>
+</div>
+<div>
+    <button id="filter-btn" class="btn btn-primary waves-effect waves-light fw-bolder mb-3">
+        <i class="bx bx-search align-middle me-2 font-size-18"></i>Tampilkan
+    </button>
+</div>
 
-<div class="row">
+<div class="row" id="rowShow" style="display:none;">
     <div class="col-12">
         <div class="card">
             <div class="card-body">
-                <div class="d-flex flex-column">
-                    <div class="row w-75">
-                        <div class="col-sm-3 d-flex me-2">
-                            <div class="mb-3 flex-grow-1">
-                                <label for="startDate">Tanggal Mulai:</label>
-                                <input type="date" class="form-control" name="start_date" id="tgl-start"
-                                    value="{{ \Carbon\Carbon::now()->format('Y-m-d') }}">
-                            </div>
-                        </div>
-                        <div class="col-sm-3 d-flex me-2">
-                            <div class="mb-3 flex-grow-1">
-                                <label for="endDate">Tanggal Akhir:</label>
-                                <input type="date" class="form-control" name="end_date" id="tgl-end"
-                                    value="{{ \Carbon\Carbon::now()->format('Y-m-d') }}">
-                            </div>
-                        </div>
-                        <div class="col-sm-2 d-flex me-2 align-items-center">
-                            <button class="btn btn-primary" onclick="filterData()">Cari</button>
-                        </div>
-                    </div>
-                </div>
                 <div class="table-responsive">
-                    <table id="datatable" class="table align-middle table-nowrap">
+                    <table class="table align-middle table-nowrap table-bordered" id="datatable">
                         <thead class="table-light">
                             <tr>
                                 <th>No</th>
                                 <th>Produksi</th>
-                                <th>Tanggal</th>
-                                <th>Mesin</th>
-                                <th>Waktu</th>
-                                <th>Loss Time</th>
-                                <th>PIC</th>
-                                <th>Action</th>
+                                <th class="text-center">Tanggal</th>
+                                <th class="text-center">Mesin</th>
+                                <th class="text-center">Waktu</th>
+                                <th class="text-center">Loss Time</th>
+                                <th class="text-center">PIC</th>
+                                <th class="text-center">Action</th>
                             </tr>
                         </thead>
                         <tbody>

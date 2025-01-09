@@ -191,17 +191,16 @@ class BarangController extends Controller
 
         if ($request->ajax()) {
             $gudang_id = $request->input('gudang_id');
-            $startDate = $request->input('start_date', null);
-            $endDate = $request->input('end_date', null);
+            $todayDate = $request->input('today_date', null);
 
             $query = DB::table('tr_stok_harian as a')
-                ->join('m_brg_spek as b', 'a.spek_id', '=', 'b.spek_id')
-                ->join('m_brg as c', 'b.brg_id', '=', 'c.brg_id')
-                ->select('nm_brg','b.spek', 'a.qty1', 'a.satuan1', 'a.qty2', 'a.satuan2', 'a.qty_std', 'a.satuan_std')
-                ->where('a.gudang_id', $gudang_id);
+            ->join('m_brg_spek as b','a.spek_id','=', 'b.spek_id')
+            ->join('m_brg as c', 'b.brg_id', '=', 'c.brg_id')
+            ->select('c.nm_brg', 'b.spek', 'a.qty1', 'a.satuan1', 'a.qty2', 'a.satuan2', 'a.qty_std', 'a.satuan_std')
+            ->where('a.gudang_id', $gudang_id);
 
-            if ($startDate && $endDate) {
-                $query->whereBetween('a.tgl', [$startDate, $endDate]);
+            if ($todayDate) {
+                $query->where('a.tgl', $todayDate);
             }
 
             $data_stoks = $query->orderBy('a.tgl', 'asc')->get();
@@ -210,6 +209,10 @@ class BarangController extends Controller
         }
 
         return view('pages.stok.stok-harian', compact('user', 'gudangs', 'MultipleGudang'));
+    }
+
+    function indexLaporan() {
+        return view('pages.stok.laporan');
     }
 
 
