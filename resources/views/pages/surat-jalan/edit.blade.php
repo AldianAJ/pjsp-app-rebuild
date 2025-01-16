@@ -5,6 +5,7 @@ Edit Surat Jalan
 @endsection
 
 @push('after-app-style')
+<link href="{{ asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <style>
     .select2-container .select2-selection--single {
@@ -58,6 +59,10 @@ Edit Surat Jalan
         border-radius: 10px;
         font-size: 14px;
         font-weight: 600;
+    }
+
+    .disabled-row td {
+        color: #b0b0b0;
     }
 </style>
 @endpush
@@ -146,7 +151,6 @@ Edit Surat Jalan
                                 <button class="btn btn-danger waves-effect waves-light btn-custom delete-btn"><i class="bx bx-trash align-middle font-size-14"></i> Hapus</button>
                                 <button class="btn btn-danger waves-effect waves-light me-1 btn-custom cancel-btn d-none"><i class="bx bx-x-circle align-middle font-size-14"></i> Batal</button>
                                 <button class="btn btn-primary waves-effect waves-light btn-custom save-btn d-none"><i class="bx bx-save align-middle font-size-14"></i> Simpan</button>
-                                <button class="btn btn-primary waves-effect waves-light btn-custom save-create d-none"><i class="bx bx-save align-middle font-size-14"></i> Simpan</button>
                             `;
                             }
                         }
@@ -157,240 +161,11 @@ Edit Surat Jalan
                         $(row).data('konversi1', data.konversi1);
                         $(row).data('satuan1', data.satuan1);
                         $(row).data('satuan2', data.satuan2);
+                        $(row).data('qty_po', data.qty_po);
+                        $(row).data('selisih', data.selisih);
                     }
                 });
             }
-
-            $('#add-item-btn').on('click', function() {
-                $.ajax({
-                    url: "{{ url('penjualan-sj/history/edit') }}/" + no_sj,
-                    data: {
-                        type: 'newItems'
-                    },
-                    success: function(response) {
-                        const groupedItems = response.groupedItems || {};
-                        const newRow = table.row.add({
-                            id: '',
-                            nm_brg: '',
-                            spek: '',
-                            qty_karton: '',
-                            qty_total: '',
-                            no_batch: '',
-                            ket: ''
-                        }).draw(false).node();
-
-                        const $newRow = $(newRow);
-
-                        const nmBrgOptions = "<option value=''>-- Pilih barang --</option>" +
-                            Object.keys(groupedItems).map(brg_id =>
-                                `<option value="${brg_id}" data-brg_id="${brg_id}">${groupedItems[brg_id][0].nm_brg}</option>`
-                            ).join('');
-
-
-                        $newRow.find('td:nth-child(2)').html(
-                            `<select class="form-control nm_brg-dropdown" style="width: 10rem">${nmBrgOptions}</select>`
-                        );
-
-                        $newRow.find('td:nth-child(3)').html(
-                            `<select class="form-control spek-dropdown" style="width: 10rem">
-                    <option value="">-- Pilih Spek --</option>
-                </select>`
-                        );
-                        $newRow.find('td:nth-child(6)').html(
-                            `<input type="text" class="form-control text-center no_batch-input" style="width: 7rem">`
-                        );
-
-                        $newRow.find('.qty-value').addClass('d-none');
-                        $newRow.find('.qty-input').removeClass('d-none');
-                        $newRow.find('.qty-value-konversi').addClass('d-none');
-                        $newRow.find('.qty-input-konversi').removeClass('d-none');
-
-                        $newRow.find('.edit-btn').addClass('d-none');
-                        $newRow.find('.delete-btn').addClass('d-none');
-                        $newRow.find('.save-create, .cancel-btn').removeClass('d-none');
-
-                        $newRow.find('.cancel-btn').on('click', function() {
-                            table.row($newRow).remove().draw();
-                        });
-
-                        let konversi1 = 1;
-                        let selisih = 0;
-
-                        function updateQtyFields() {
-                            let qtyKarton = parseFloat($newRow.find('.qty-input').val()) || 0;
-                            let qtyTotal = qtyKarton * konversi1;
-                            $newRow.find('.qty-input-konversi').val(qtyTotal);
-                        }
-
-                        function handleQtyInput() {
-                            if ($(this).val() === '') {
-                                $(this).val(0);
-                            }
-                            updateQtyFields();
-                        }
-
-                        $newRow.find('.qty-input, .qty-input-konversi')
-                            .attr('maxlength', 15)
-                            .on('keyup input', handleQtyInput);
-
-                        function updateSpekOptions(itemsForBrg) {
-                            const uniqueSpek = new Set();
-
-                            itemsForBrg.forEach(item => {
-                                uniqueSpek.add(item.spek);
-                            });
-
-                            const spekOptions = `<option value="">-- Pilih Spek --</option>` +
-                                Array.from(uniqueSpek).map(spek => {
-                                    const item = itemsForBrg.find(i => i.spek === spek);
-                                    return `<option value="${item.spek}" data-satuan1="${item.satuan1}" data-satuan2="${item.satuan2}" data-konversi="${item.konversi1}" data-spek-id="${item.spek_id}" data-selisih="${item.selisih}">${item.spek}</option>`;
-                                }).join('');
-
-                            $newRow.find('.spek-dropdown').html(spekOptions);
-
-                            const firstSpek = itemsForBrg[0];
-                            $newRow.find('.satuan1-input').val(firstSpek.satuan1);
-                            $newRow.find('.satuan2-input').val(firstSpek.satuan2);
-                            konversi1 = firstSpek.konversi1;
-                        }
-
-                        function handleBrgChange() {
-                            const selectedBrgId = $(this).val();
-                            const itemsForBrg = groupedItems[selectedBrgId];
-
-                            if (itemsForBrg) {
-                                const spekDropdown = $newRow.find('.spek-dropdown');
-                                spekDropdown.html('<option value="">-- Pilih Spek --</option>');
-                                updateSpekOptions(itemsForBrg);
-                                $newRow.find('.satuan1-input, .satuan2-input').val('');
-                                konversi1 = 1;
-                            } else {
-                                $newRow.find('.spek-dropdown').html(
-                                    '<option value="">Tidak ada spesifikasi</option>');
-                                $newRow.find('.satuan1-input, .satuan2-input').val('');
-                                konversi1 = 1;
-                            }
-                        }
-
-                        function handleSpekChange() {
-                            const selectedSpek = $(this).find('option:selected');
-                            const satuan1 = selectedSpek.data('satuan1');
-                            const satuan2 = selectedSpek.data('satuan2');
-                            selisih = parseFloat(selectedSpek.data('selisih')) || 0;
-                            konversi1 = parseFloat(selectedSpek.data('konversi')) || 1;
-
-                            $newRow.data('satuan1', satuan1);
-                            $newRow.data('satuan2', satuan2);
-
-                            $newRow.find('.qty-input').val(selisih);
-
-                            updateQtyFields();
-                        }
-
-                        $newRow.find('.nm_brg-dropdown').on('change', handleBrgChange);
-                        $newRow.find('.spek-dropdown').on('change', handleSpekChange);
-
-                        $newRow.find('.qty-input').on('keyup input', function() {
-                            const qtyKarton = parseFloat($(this).val()) || 0;
-
-                            if (qtyKarton > selisih) {
-                                Swal.fire({
-                                    icon: 'warning',
-                                    title: 'Qty tidak boleh melebihi qty sisa'
-                                }).then(() => {
-                                    $(this).val(selisih);
-                                    $(this).focus();
-                                });
-                            }
-                            updateQtyFields();
-                        });
-
-                        $newRow.find('.save-create').on('click', function() {
-                            const {
-                                spek,
-                                spekID,
-                                qtyKarton,
-                                qtyTotal,
-                                noBatch
-                            } = {
-                                spek: $newRow.find('.spek-dropdown').val(),
-                                spekID: $newRow.find('.spek-dropdown').find(
-                                    'option:selected').data('spek-id'),
-                                qtyKarton: parseFloat($newRow.find('.qty-input').val()),
-                                qtyTotal: parseFloat($newRow.find('.qty-input-konversi')
-                                    .val()),
-                                noBatch: $newRow.find('.no_batch-input').val()
-                            };
-                            const satuan1 = $newRow.data('satuan1');
-                            const satuan2 = $newRow.data('satuan2');
-
-                            Swal.fire({
-                                title: 'Apakah data yang anda inputkan sudah benar?',
-                                icon: 'question',
-                                showCancelButton: true,
-                                confirmButtonText: 'Sudah',
-                                cancelButtonText: 'Cek Lagi',
-                            }).then((result) => {
-                                if (result.isConfirmed) {
-                                    $.ajax({
-                                        url: "{{ route('penjualan.updateHistorySJ', ['no_sj' => $no_sj]) }}",
-                                        method: 'POST',
-                                        data: {
-                                            _token: "{{ csrf_token() }}",
-                                            no_sj: "{{ $no_sj }}",
-                                            last: 'create',
-                                            items: [{
-                                                spek_id: spekID,
-                                                qty_karton: qtyKarton,
-                                                qty_total: qtyTotal,
-                                                satuan1: satuan1,
-                                                satuan2: satuan2,
-                                                no_batch: noBatch,
-                                                spek: spek
-                                            }]
-                                        },
-                                        success: function(response) {
-                                            Swal.fire({
-                                                icon: response
-                                                    .code ===
-                                                    200 ?
-                                                    'success' :
-                                                    'error',
-                                                title: response
-                                                    .code ===
-                                                    200 ?
-                                                    'Sukses' :
-                                                    'Error',
-                                                text: response
-                                                    .code ===
-                                                    200 ?
-                                                    response
-                                                    .messageCreate :
-                                                    response
-                                                    .message
-                                            }).then(() => {
-                                                if (response
-                                                    .code ===
-                                                    200) {
-                                                    location
-                                                        .reload();
-                                                }
-                                            });
-                                        }
-                                    });
-                                }
-                            });
-                        });
-                    }
-                });
-            });
-
-            $('.btn-close, .btn-selesai').on('click', function() {
-                if (addedRow) {
-                    table.row(addedRow).remove().draw();
-                    addedRow = null;
-                }
-            });
 
             $('#showDataBarangButton').on('click', function() {
                 $('#editDataBarangModal').modal('show');
@@ -441,8 +216,12 @@ Edit Surat Jalan
                 var no_batch = InputBatch.val();
                 var id = $row.data('id');
                 var spek_id = $row.data('spek-id');
+                var max_karton = $row.data('qty_po');
+                var selisih = Number($row.data('selisih'));
                 var satuan1 = $row.data('satuan1');
                 var satuan2 = $row.data('satuan2');
+
+                console.log(qty_karton, selisih);
 
                 Swal.fire({
                     title: 'Apakah data yang anda inputkan sudah benar?',
@@ -451,56 +230,67 @@ Edit Surat Jalan
                     cancelButtonText: 'Cek Lagi',
                     icon: 'question',
                 }).then((result) => {
-                    if (result.isConfirmed) {
-                        $.ajax({
-                            url: "{{ route('penjualan.updateHistorySJ', ['no_sj' => $no_sj]) }}",
-                            method: 'POST',
-                            data: {
-                                _token: "{{ csrf_token() }}",
-                                no_sj: "{{ $no_sj }}",
-                                last: 'edit',
-                                items: [{
-                                    id: id,
-                                    spek_id: spek_id,
-                                    qty_karton: qty_karton,
-                                    qty_total: qty_total,
-                                    no_batch: no_batch,
-                                    satuan1: satuan1,
-                                    satuan2: satuan2
-                                }]
-                            },
-                            success: function(response) {
-                                if (response.code === 200) {
-                                    $row.find('.qty-value').text(qty_karton)
-                                        .removeClass('d-none');
-                                    $row.find('.qty-value-konversi').text(qty_total)
-                                        .removeClass('d-none');
-                                    $row.find('.value-batch').text(no_batch)
-                                        .removeClass('d-none');
-                                    qtyInput.addClass('d-none');
-                                    qtyInputKonversi.addClass('d-none');
-                                    InputBatch.addClass('d-none');
-                                    $row.find('.save-btn, .cancel-btn').addClass(
-                                        'd-none');
-                                    $row.find('.edit-btn, .delete-btn').removeClass(
-                                        'd-none');
-                                    Swal.fire({
-                                        icon: 'success',
-                                        title: 'Sukses',
-                                        text: response.messageEdit,
-                                    }).then(() => location.reload());
-                                } else {
-                                    Swal.fire({
-                                        icon: 'error',
-                                        title: response.message,
-                                    }).then(() => location.reload());
-                                }
-                            },
+                    console.log(qty_karton, selisih, max_karton);
+                    if ((qty_karton + selisih) > max_karton) {
+                        Swal.fire({
+                            icon: 'warning',
+                            title: 'Pemberitahuan',
+                            text: 'Qty yang diinput melebihi sisa PO, Harap melakukan pengecekan ulang qty',
+                        }).then(() => {
+                            location.reload();
                         });
+                    } else {
+                        if (result.isConfirmed) {
+                            $.ajax({
+                                url: "{{ route('penjualan.updateHistorySJ', ['no_sj' => $no_sj]) }}",
+                                method: 'POST',
+                                data: {
+                                    last: 'edit',
+                                    no_sj: "{{ $no_sj }}",
+                                    items: [{
+                                        id: id,
+                                        spek_id: spek_id,
+                                        qty_karton: qty_karton,
+                                        qty_total: qty_total,
+                                        no_batch: no_batch,
+                                        satuan1: satuan1,
+                                        satuan2: satuan2
+                                    }],
+                                    _token: "{{ csrf_token() }}",
+                                },
+                                success: function(response) {
+                                    if (response.code === 200) {
+                                        $row.find('.qty-value').text(qty_karton)
+                                            .removeClass('d-none');
+                                        $row.find('.qty-value-konversi').text(qty_total)
+                                            .removeClass('d-none');
+                                        $row.find('.value-batch').text(no_batch)
+                                            .removeClass('d-none');
+                                        qtyInput.addClass('d-none');
+                                        qtyInputKonversi.addClass('d-none');
+                                        InputBatch.addClass('d-none');
+                                        $row.find('.save-btn, .cancel-btn').addClass(
+                                            'd-none');
+                                        $row.find('.edit-btn, .delete-btn').removeClass(
+                                            'd-none');
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'Sukses',
+                                            text: response.messageEdit,
+                                        }).then(() => location.reload());
+                                    } else {
+                                        Swal.fire({
+                                            icon: 'error',
+                                            title: response.message,
+                                        }).then(() => location.reload());
+                                    }
+                                },
+                            });
+                        }
                     }
+
                 });
             });
-
 
             $('#editDataBarangModal').on('click', '.cancel-btn', function() {
                 var $row = $(this).closest('tr');
@@ -641,53 +431,195 @@ Edit Surat Jalan
                             className: 'text-center',
                         },
                     ],
-                    rowCallback: function(row, data) {
-                        $(row).on('click', function() {
-                            showSpecs(data.spek_id, data.spek, data.satuan1, data.konversi1,  data.selisih);
-                        });
+                    createdRow: function(row, data, dataIndex) {
+                        let selisihValue = parseFloat(data.selisih);
+
+                        (selisihValue === 0) ?
+                        $(row).addClass('disabled-row').css('cursor', 'not-allowed').off(
+                            'click'): $(row).on('click', () => showQtyModal(data.spek_id,
+                            data.spek, data.satuan1, data.konversi1, data.selisih, data
+                            .satuan2));
                     }
                 });
                 $('#dataSpek').modal('show');
             });
 
-            window.showQtyModal = function(spek_id, spek, satuan1, konversi1, selisih) {
+            window.showQtyModal = function(spek_id, spek, satuan1, konversi1, selisih, satuan2) {
                 const modal = document.getElementById('qtyModal');
-                document.getElementById('modal-spek-id').value = spek_id;
-                document.getElementById('modal-spek').value = spek;
-                document.getElementById('modal-qty').value = '';
-                document.getElementById('modal-satuan1').innerText = satuan1;
-                document.getElementById('modal-konversi1').value = konversi1;
-                document.getElementById('modal-satuan2').value = konversi1;
+                const modalQty = document.getElementById('modal-qty');
+                const keteranganField = document.getElementById('keterangan');
+                const modalSpekId = document.getElementById('modal-spek-id');
+                const modalSpek = document.getElementById('modal-spek');
+                const modalSelisih = document.getElementById('modal-selisih');
+                const modalSatuan1 = document.getElementById('modal-satuan1');
+                const modalKonversi1 = document.getElementById('modal-konversi1');
+                const modalSatuan2 = document.getElementById('modal-satuan2');
 
-                updateHargaPack();
-                removeBackdrop();
+                modalSpekId.value = spek_id;
+                modalSpek.value = spek;
+                modalQty.value = modalSelisih.value = selisih;
+                modalSatuan1.innerText = modalSatuan1.value = satuan1;
+                modalKonversi1.value = parseInt(konversi1, 10);
+                modalSatuan2.value = satuan2;
+
+                keteranganField.value = `${selisih} ${satuan1} @${parseInt(konversi1, 10)} ${satuan2}`;
+
                 $('#dataSpek').modal('hide');
                 new bootstrap.Modal(modal).show();
             };
-        });
 
-        $('#submitButton').click(function(e) {
-            e.preventDefault();
 
-            const no_segel = $('#no_segel').val();
-            const no_pol = $('#no_pol').val();
-            const driver = $('#driver').val();
+            $('#modal-qty').on('input', function() {
+                const qty = parseFloat($(this).val()) || 0;
+                const konversi1 = parseInt($('#modal-konversi1').val(), 10) || 1;
+                const satuan1 = $('#modal-satuan1').val();
+                const satuan2 = $('#modal-satuan2').val();
+                $('#keterangan').val(`${qty} ${satuan1} @${konversi1} ${satuan2}`);
+            });
+
+            $('#qtyModal .tutup-input-qty-btn').on('click', function() {
+                $('#qtyModal').modal('hide');
+                $('#dataSpek').modal('show');
+            });
+
+            let qtyPack;
+
+            $('#addItem').on('click', function() {
+                const spek_id = $('#modal-spek-id').val();
+                const qty = parseInt($('#modal-qty').val());
+                const maxQty = parseInt($('#modal-selisih').val());
+                const konversi1 = parseInt($('#modal-konversi1').val(), 10) || 1;
+                const no_batch = $('#no_batch').val();
+                const keterangan = $('#keterangan').val();
+                const satuan1 = $('#modal-satuan1').val();
+                const satuan2 = $('#modal-satuan2').val();
+
+                if (isNaN(qty) || qty === 0) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Pemberitahuan',
+                        text: 'Qty tidak boleh kosong atau 0!'
+                    });
+                    $('#modal-qty, #modal-selisih').val(maxQty);
+                    $('#keterangan').val(
+                        `${maxQty} ${satuan1} @${konversi1} ${satuan2}`
+                    );
+                    return;
+                }
+
+                if (qty > maxQty) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Pemberitahuan',
+                        text: `Qty tidak boleh melebihi: ${maxQty} ${satuan1}`
+                    });
+                    $('#modal-qty, #modal-selisih').val(maxQty);
+                    $('#keterangan').val(
+                        `${maxQty} ${satuan1} @${konversi1} ${satuan2}`
+                    );
+                    return;
+                }
+
+                let totalQty = 0;
+                $('#selected-items tbody tr').each(function() {
+                    if ($(this).data('spek-id') === spek_id) {
+                        totalQty += parseInt($(this).find('td').eq(3).text().split(' ')[0]);
+                    }
+                });
+
+                if (totalQty + qty > maxQty) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Pemberitahuan',
+                        text: 'Qty yang diinput melebihi sisa PO, Harap melakukan pengecekan ulang qty'
+                    });
+                    return;
+                }
+
+                let qtyPack = qty * konversi1;
+                $('#qtyPack').val(qtyPack);
+
+                const spek = $('#modal-spek').val();
+                const table = $('#selected-items tbody');
+                table.append(
+                    `<tr data-spek-id="${spek_id}">
+            <td>${table.find('tr').length + 1}</td>
+            <td>${spek}</td>
+            <td>${no_batch}</td>
+            <td>${keterangan}</td>
+            <td class="text-center">
+                <button class="btn btn-danger waves-effect waves-light btn-custom" onclick="removeItem(this)">
+                    <i class="bx bxs-trash align-middle font-size-14"></i>
+                </button>
+            </td>
+        </tr>`
+                );
+
+                $('#list-pengiriman').show();
+                $('#submitButton').hide();
+                $('#backIndex').hide();
+
+                $('#qtyModal').modal('hide');
+                $('#dataSpek').modal('show');
+            });
+
+            window.removeItem = function(button) {
+                const row = $(button).closest('tr');
+                row.remove();
+
+                if ($('#selected-items tbody tr').length === 0) {
+                    $('#list-pengiriman').hide();
+                    $('#submitButton').show();
+                    $('#backIndex').show();
+                }
+            };
+
+
+            $('#submitCreateItemButton').click(function(e) {
+    e.preventDefault();
+
+    Swal.fire({
+        title: 'Apakah data yang anda inputkan sudah benar?',
+        showCancelButton: true,
+        confirmButtonText: 'Sudah',
+        cancelButtonText: 'Cek Lagi',
+        icon: 'question',
+    }).then((result) => {
+        if (result.isConfirmed) {
+            let itemsData = [];
+
+            $('#selected-items tbody tr').each(function() {
+                const spek_id = $(this).data('spek-id');
+                const no_batch = $(this).find('td').eq(2).text();
+
+                itemsData.push({
+                    spek_id: spek_id,
+                    no_batch: no_batch,
+                    qty_karton: $('#modal-qty').val(),
+                    qty_total: $('#qtyPack').val(),
+                    satuan1: $('#modal-satuan1').val(),
+                    satuan2: $('#modal-satuan2').val(),
+                    konversi1: $('#modal-konversi1').val(),
+                    no_po: $('#no_po').val()
+                });
+            });
+
 
             $.ajax({
                 url: "{{ route('penjualan.updateHistorySJ', ['no_sj' => $no_sj]) }}",
                 method: 'POST',
                 data: {
-                    no_segel: no_segel,
-                    no_pol: no_pol,
-                    driver: driver,
-                    _token: '{{ csrf_token() }}',
+                    last: 'create',
+                    no_sj: "{{ $no_sj }}",
+                    items: itemsData,
+                    _token: "{{ csrf_token() }}",
                 },
                 cache: false,
                 success: response => {
                     Swal.fire({
                         icon: response.code === 200 ? 'success' : 'error',
                         title: response.code === 200 ? 'Sukses' : 'Error',
-                        text: response.message,
+                        text: response.code === 200 ? response.messageCreate : response.message,
                     }).then(() => location.reload());
                 },
                 error: () => {
@@ -696,6 +628,57 @@ Edit Surat Jalan
                         title: 'Error',
                         text: 'Terjadi kesalahan, silakan coba lagi.',
                     }).then(() => location.reload());
+                }
+            });
+        }
+    });
+});
+
+
+        });
+
+        $('#submitButton').click(function(e) {
+            e.preventDefault();
+
+            // Show confirmation dialog
+            Swal.fire({
+                title: 'Apakah data yang anda inputkan sudah benar?',
+                showCancelButton: true,
+                confirmButtonText: 'Sudah',
+                cancelButtonText: 'Cek Lagi',
+                icon: 'question',
+            }).then((result) => {
+                // If the user confirms, proceed with the AJAX request
+                if (result.isConfirmed) {
+                    const no_segel = $('#no_segel').val();
+                    const no_pol = $('#no_pol').val();
+                    const driver = $('#driver').val();
+
+                    $.ajax({
+                        url: "{{ route('penjualan.updateHistorySJ', ['no_sj' => $no_sj]) }}",
+                        method: 'POST',
+                        data: {
+                            no_segel: no_segel,
+                            no_pol: no_pol,
+                            driver: driver,
+                            _token: '{{ csrf_token() }}',
+                        },
+                        cache: false,
+                        success: response => {
+                            Swal.fire({
+                                icon: response.code === 200 ? 'success' : 'error',
+                                title: response.code === 200 ? 'Sukses' : 'Error',
+                                text: response.code === 200 ? response.messageHeader : response.message,
+                            }).then(() => location.reload());
+                        },
+                        error: () => {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: 'Terjadi kesalahan, silakan coba lagi.',
+                            }).then(() => location.reload());
+                        }
+                    });
                 }
             });
         });
@@ -734,7 +717,8 @@ Edit Surat Jalan
                     <div class="row">
                         <div class="col-md-6 mt-3">
                             <label for="no_po">No. PO :</label>
-                            <input type="text" class="form-control" name="no_po" value="{{ $no_pos }}" readonly>
+                            <input type="text" class="form-control" name="no_po" id="no_po" value="{{ $no_pos }}"
+                                readonly>
                         </div>
                         <div class="col-md-6 mt-3">
                             <label for="no_segel">No. Segel :</label>
@@ -765,7 +749,7 @@ Edit Surat Jalan
                             class="btn btn-primary waves-effect waves-light btn-custom me-2">
                             <i class="bx bx bxs-save align-middle me-2 font-size-18"></i>Simpan
                         </button>
-                        <a href="{{ route('penjualan.indexHistorySJ') }}"
+                        <a href="{{ route('penjualan.indexHistorySJ') }}" id="backIndex"
                             class="btn btn-secondary waves-effect waves-light btn-custom">
                             <i class="bx bx-caret-left align-middle me-2 font-size-18"></i>Kembali
                         </a>
@@ -818,11 +802,6 @@ Edit Surat Jalan
                         <tbody>
                         </tbody>
                     </table>
-                    <div class="d-flex justify-content-center mt-3 mb-3">
-                        <button type="button" class="btn btn-dark waves-effect waves-light btn-custom"
-                            id="add-item-btn"><i class="bx bx-plus-circle align-middle me-2 font-size-18"></i>Tambah
-                            Barang</button>
-                    </div>
                 </div>
             </div>
             <div class="modal-footer justify-content-start">
@@ -864,6 +843,81 @@ Edit Surat Jalan
                 </div>
                 <div class="mt-3">
                     <button type="button" class="btn btn-secondary btn-custom" data-bs-dismiss="modal">Selesai</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="qtyModal" tabindex="-1" role="dialog" aria-labelledby="qtyModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title fw-bolder">Input Qty</h3>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="spek" class="form-label">Nama Barang :</label>
+                    <input type="text" id="modal-spek" class="form-control" readonly>
+                    <input type="hidden" id="modal-spek-id">
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="modal-qty" class="form-label">Qty PO :</label>
+                        <div class="d-flex align-items-center">
+                            <input type="text" inputmode="numeric" id="modal-qty" maxlength="10"
+                                class="form-control text-end me-2" required>
+                            <label for="satuan" class="form-label fw-bolder" id="modal-satuan1"></label>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="no_batch" class="form-label">No. Batch :</label>
+                        <input type="text" id="no_batch" class="form-control" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="keterangan" class="form-label">Keterangan :</label>
+                    <input type="text" translate="no" id="keterangan" class="form-control" readonly>
+                </div>
+                <input type="hidden" id="modal-selisih">
+                <input type="hidden" id="modal-konversi1">
+                <input type="hidden" id="modal-satuan2">
+                <input type="hidden" id="modal-no-po">
+                <input type="hidden" id="qtyPack">
+                <button type="button" class="btn btn-primary btn-custom addItem me-2" id="addItem">Tambah</button>
+                <button type="button" class="btn btn-secondary tutup-input-qty-btn btn-custom"
+                    data-bs-dismiss="modal">Sebelumnya</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row" id="list-pengiriman" style="display: none;">
+    <div class="col-md-8 mt-2">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title fw-bolder mb-4">List item baru</h4>
+                <div class="table-responsive">
+                    <table class="table align-middle table-nowrap table-bordered" id="selected-items">
+                        <thead class="table-light">
+                            <tr>
+                                <th>No</th>
+                                <th>Nama Barang</th>
+                                <th>No. Batch</th>
+                                <th>Ket</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3">
+                    <button type="submit" id="submitCreateItemButton"
+                        class="btn btn-primary waves-effect waves-light btn-custom me-2">
+                        <i class="bx bx bxs-save align-middle me-2 font-size-18"></i>Simpan
+                    </button>
                 </div>
             </div>
         </div>

@@ -22,7 +22,7 @@ Tambah Invoice
 
     .form-control {
         border-radius: 10px;
-        border: 3px solid #ddd;
+        border: 2px solid #ddd;
         font-weight: 600;
         font-size: 14px;
     }
@@ -30,6 +30,10 @@ Tambah Invoice
     .form-control:focus {
         border-color: #f1b44c;
         box-shadow: rgba(253, 174, 75, 0.5);
+    }
+
+    .form-check-input {
+        border-color: #007bff;
     }
 
     .form-check-input:checked {

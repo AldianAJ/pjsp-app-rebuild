@@ -310,7 +310,7 @@ History PO
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h4 class="modal-title fw-bolder" id="exampleModalLabel">Detail Barang PO - <span id="id-po"></span>
+                <h4 class="modal-title fw-bolder" id="exampleModalLabel">Detail Barang - <span id="id-po"></span>
                 </h4>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>

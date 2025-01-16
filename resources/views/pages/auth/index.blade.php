@@ -102,35 +102,6 @@
             color: #dc3545;
             font-size: 0.875rem;
         }
-
-        .input-wrapper {
-            position: relative;
-            margin-bottom: 1.5rem;
-        }
-
-        .input-wrapper label {
-            position: absolute;
-            left: 10px;
-            top: 10px;
-            background: #fff;
-            padding: 0px 5px;
-            transition: transform 0.3s ease, color 0.3s ease;
-            pointer-events: none;
-        }
-
-        .input-wrapper input {
-            border-radius: 10px;
-            border: 3px solid #ddd;
-            font-weight: 600;
-            font-size: 14px;
-            padding: 10px 10px 10px 5px;
-        }
-
-        .input-wrapper input:focus+label,
-        .input-wrapper input:not(:placeholder-shown)+label {
-            transform: translateY(-20px);
-            color: #f1b44c;
-        }
     </style>
 </head>
 
@@ -157,9 +128,10 @@
                             <div class="p-1">
                                 <form class="form-horizontal" action="{{ route('auth.login') }}" method="POST">
                                     @csrf
-                                    <div class="input-wrapper">
+                                    <div class="form-floating mb-3">
                                         <input type="text" class="form-control @error('username') is-invalid @enderror"
-                                            id="username" name="username" placeholder=" " value="{{ old('username') }}">
+                                            id="username" name="username" placeholder="Username"
+                                            value="{{ old('username') }}">
                                         <label for="username">Username</label>
                                         @error('username')
                                         <div class="invalid-feedback">
@@ -168,10 +140,10 @@
                                         @enderror
                                     </div>
 
-                                    <div class="input-wrapper">
+                                    <div class="form-floating mb-3">
                                         <input type="password"
                                             class="form-control @error('password') is-invalid @enderror" id="password"
-                                            name="password" placeholder=" ">
+                                            name="password" placeholder="Password">
                                         <label for="password">Password</label>
                                         @error('password')
                                         <div class="invalid-feedback">
@@ -179,7 +151,6 @@
                                         </div>
                                         @enderror
                                     </div>
-
                                     <div class="d-grid">
                                         <button class="btn btn-warning waves-effect waves-light fw-bold btn-submit"
                                             type="submit">Login</button>

@@ -372,7 +372,7 @@ class PenjualanController extends Controller
                     'spek_id' => $item['spek_id'],
                     'qty_karton' => $item['selisih'],
                     'qty_total' => $item['qty_total'],
-                    'no_batch' => $item['no_batch'],
+                    'no_batch' => ($item['no_batch'] === null) ? 0 : $item['no_batch'],
                     'ket' => $item['ket'] ?? $request->ket,
                     'id_po_detail' => $id_po,
                 ]);
@@ -429,7 +429,7 @@ class PenjualanController extends Controller
                 ->addColumn('action', function ($object) use ($path, $user) {
                     $no = str_replace('/', '_', $object->no_sj);
                     $html = '';
-                    if ($user->role == 'gdb' || $user->role == 'finance1') {
+                    if ($user->role == 'gdb' || $user->role == 'gbj1') {
                         $html = '<a href="' . route($path . 'editHistorySJ', ['no_sj' => $no]) . '" class="btn btn-success waves-effect waves-light me-2" style="border-radius: 10px; font-size: 14px; font-weight: 600;">'
                             . ' <i class="bx bx-edit align-middle me-2 font-size-18"></i> Edit</a>';
                     }
@@ -488,7 +488,7 @@ class PenjualanController extends Controller
                 $newItems = DB::table('v_updatehms as a')
                     ->join('m_brg_spek as b', 'a.spek_id', '=', 'b.spek_id')
                     ->join('m_brg as c', 'b.brg_id', '=', 'c.brg_id')
-                    ->select('b.spek_id', 'c.nm_brg', 'b.spek', 'a.qty_po', 'a.qty_krm', 'a.selisih', 'b.satuan1', 'b.konversi1')
+                    ->select('b.spek_id', 'c.nm_brg', 'b.spek', 'a.qty_po', 'a.selisih', 'b.satuan1', 'b.konversi1', 'b.satuan2', 'a.no_po')
                     ->where('a.status', 0)
                     ->where('b.status', 0)
                     ->where('c.status', 0)
@@ -503,7 +503,7 @@ class PenjualanController extends Controller
                     ->join('m_brg_spek as b', 'a.spek_id', '=', 'b.spek_id')
                     ->join('m_brg as c', 'b.brg_id', '=', 'c.brg_id')
                     ->join('v_updatehms as d', 'a.id_po_detail', '=', 'd.id')
-                    ->select('a.id', 'b.spek_id', 'b.spek', 'a.qty_karton', 'a.qty_total', 'b.konversi1', 'a.no_batch', 'b.satuan1', 'b.satuan2', 'c.nm_brg', 'd.qty_po', 'a.id_po_detail')
+                    ->select('a.id', 'b.spek_id', 'b.spek', 'a.qty_karton', 'a.qty_total', 'b.konversi1', 'a.no_batch', 'b.satuan1', 'b.satuan2', 'c.nm_brg', 'd.qty_po', 'a.id_po_detail', 'd.selisih')
                     ->where('a.status', 0)
                     ->where('b.status', 0)
                     ->where('c.status', 0)
@@ -553,21 +553,20 @@ class PenjualanController extends Controller
                         $nama = BarangSpek::where('spek_id', $item['spek_id'])->value('spek');
                         $id_po = DB::table('tr_hms_po as a')
                             ->join('tr_hms_po_detail as b', 'a.no_po', '=', 'b.no_po')
-                            ->select('b.id')
                             ->where('b.spek_id', $item['spek_id'])
-                            ->where('a.no_po', $request->no_po)
-                            ->first();
+                            ->where('a.no_po', $item['no_po'])
+                            ->first()->id;
 
                         TrSJDetail::create([
                             'no_sj' => $no_suja,
                             'spek_id' => $item['spek_id'],
                             'qty_karton' => $item['qty_karton'],
                             'qty_total' => $item['qty_total'],
-                            'no_batch' => $item['no_batch'],
-                            'ket' => "{$item['qty_karton']} {$item['satuan1']} @{$item['qty_total']} {$item['satuan2']}",
+                            'no_batch' => ($item['no_batch'] === null) ? 0 : $item['no_batch'],
+                            'ket' => "{$item['qty_karton']} {$item['satuan1']} @{$item['konversi1']} {$item['satuan2']}",
                             'id_po_detail' => $id_po,
                         ]);
-                        $responseMessageCreate = 'Data ' . $nama . ' berhasil ditambahkan. dengan Qty : ' . $item['qty_karton'] . ' ' . $item['satuan1'];
+                        $responseMessageCreate = 'Data barang berhasil ditambahkan.';
                     }
                 }
             } else {
@@ -667,7 +666,7 @@ class PenjualanController extends Controller
             ->where('b.status', 0)
             ->where('c.status', 0)
             ->where('a.no_sj', $no_suja)
-            ->orderby('b.id', 'ASC')
+            ->orderby('c.spek_id', 'ASC')
             ->get();
 
         $title = 'Laporan Surat Jalan ' . $no_sj;
@@ -763,7 +762,7 @@ class PenjualanController extends Controller
                     ->where('c.status', 0)
                     ->where('d.status', 0)
                     ->where('a.no_sj', $request->no_sj)
-                    ->orderBy('b.id', 'ASC')
+                    ->orderBy('d.brg_id', 'ASC')
                     ->get();
 
                 return DataTables::of($list_sj_detail)->make(true);
@@ -880,7 +879,7 @@ class PenjualanController extends Controller
                     $no = str_replace('/', '_', $object->no_inv);
                     // $html = '<a href="' . route($path . "editHistoryPO", ["no_po" => $no]) . '" class="btn btn-success waves-effect waves-light mx-1" style="border-radius: 10px; font-size: 14px; font-weight: 600;">'
                     //     . ' <i class="bx bx-edit align-middle me-2 font-size-18"></i> Edit</a>';
-    
+
                     $html = '<button class="btn btn-secondary waves-effect waves-light btn-detail mx-1" style="border-radius: 10px; font-size: 14px; font-weight: 600;" data-bs-toggle="modal" data-bs-target="#detailModal">'
                         . '<i class="bx bx-detail font-size-18 align-middle me-2"></i> Detail</button>';
 
@@ -944,7 +943,7 @@ class PenjualanController extends Controller
             ->where('b.status', 0)
             ->where('c.status', 0)
             ->where('a.no_inv', $no_invs)
-            ->orderby('b.id', 'ASC')
+            ->orderby('c.spek_id', 'ASC')
             ->get();
 
         $total_faktur = $inv_details->sum('total');

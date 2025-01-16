@@ -12,7 +12,7 @@ Tambah Surat Jalan
         padding: 0.25rem 0.25rem;
         height: 40px;
         border-radius: 10px;
-        border: 3px solid #ddd;
+        border: 2px solid #ddd;
         font-weight: 600;
         font-size: 14px;
     }
@@ -37,7 +37,7 @@ Tambah Surat Jalan
 
     .form-control {
         border-radius: 10px;
-        border: 3px solid #ddd;
+        border: 2px solid #ddd;
         font-weight: 600;
         font-size: 14px;
     }
@@ -58,7 +58,7 @@ Tambah Surat Jalan
     }
 
     #datatable-barang tbody tr:hover {
-        background-color: #FFE7C2;
+        background-color: #ffdf90;
     }
 </style>
 @endpush
@@ -72,11 +72,6 @@ Tambah Surat Jalan
     $(document).ready(function() {
             let index = 0;
             let selectedItems = [];
-
-            function checkItems() {
-                const itemsExist = $('#selected-items tbody tr').length > 0;
-                $('#saveButton').prop('disabled', !itemsExist);
-            }
 
             $('#no_po').change(function() {
                 var no_po = $(this).val();
@@ -94,15 +89,15 @@ Tambah Surat Jalan
                                     `<tr data-spek-id="${spek.spek_id}" data-selisih="${spek.selisih}"`;
 
                                 row += spek.selisih == 0 ?
-                                    ' class="disabled"' :
-                                    ` onclick="selectSpek('${spek.spek}','${spek.satuan1}', ${spek.konversi1}, '${spek.satuan2}', '${spek.spek_id}', ${spek.selisih})"`;
+                                    ' class="disabled" style="cursor: not-allowed; color: #b0b0b0;"' :
+                                    ` onclick="selectSpek('${spek.spek}', '${spek.satuan1}', ${spek.konversi1}, '${spek.satuan2}', '${spek.spek_id}', ${spek.selisih})"`;
 
                                 row += `>
                                 <td>${index + 1}</td>
                                 <td>${spek.nm_brg}</td>
                                 <td>${spek.spek}</td>
-                                <td class="text-end">${(spek.qty_po)}</td>
-                                <td class="text-end">${(spek.selisih)}</td>
+                                <td class="text-end">${spek.qty_po}</td>
+                                <td class="text-end">${spek.selisih}</td>
                                 <td>${spek.satuan1}</td>
                             </tr>`;
 
@@ -127,13 +122,12 @@ Tambah Surat Jalan
                 const $satuan = $('#satuan');
 
                 $spek.val(spek).data('spek-id', spekId);
-                $selisih.val(selisih)
-                    .data({
-                        satuan1,
-                        konversi1,
-                        satuan2,
-                        'max-qty': selisih
-                    });
+                $selisih.val(selisih).data({
+                    satuan1,
+                    konversi1,
+                    satuan2,
+                    'max-qty': selisih
+                });
                 $satuan.text(satuan1);
 
                 updateKeterangan(selisih, satuan1, konversi1, satuan2);
@@ -142,33 +136,19 @@ Tambah Surat Jalan
                 $('#qtyModal').modal('show');
             };
 
+            // Perbarui keterangan ketika selisih diubah
+            $('#selisih').on('input', function() {
+                const selisih = $(this).val();
+                const satuan1 = $(this).data('satuan1');
+                const konversi1 = $(this).data('konversi1');
+                const satuan2 = $(this).data('satuan2');
+                updateKeterangan(selisih, satuan1, konversi1, satuan2);
+            });
+
             function updateKeterangan(selisih, satuan1, konversi1, satuan2) {
                 const keteranganText = `${selisih} ${satuan1} @${konversi1} ${satuan2}`;
                 $('#keterangan').val(keteranganText);
             }
-
-            $('#selisih').on('input', function() {
-                const selisih = parseInt($(this).val());
-                const satuan1 = $('#selisih').data('satuan1');
-                const konversi1 = parseInt($('#selisih').data('konversi1')) || 0;
-                const satuan2 = $('#selisih').data('satuan2');
-                const maxQty = $('#selisih').data('max-qty');
-
-                if (!isNaN(selisih) && selisih >= 0) {
-                    updateKeterangan(selisih, satuan1, konversi1, satuan2);
-
-                    if (selisih > maxQty) {
-                        Swal.fire({
-                            icon: 'warning',
-                            title: 'Pemberitahuan',
-                            text: `Qty tidak boleh melebihi : ${maxQty} ${satuan1}`,
-                        });
-                        $('#selisih').val(maxQty);
-                        updateKeterangan(maxQty, satuan1, konversi1, satuan2);
-                        return;
-                    }
-                }
-            });
 
             $('#qtyModal .tutup-input-qty-btn').on('click', function() {
                 $('#qtyModal').modal('hide');
@@ -181,7 +161,10 @@ Tambah Surat Jalan
 
                 selectedItems = selectedItems.filter(item => item.spek_id !== spekId);
                 row.remove();
-                checkItems();
+
+                if ($('#selected-items tbody tr').length === 0) {
+                    $('#list-pengiriman').hide();
+                }
             };
 
             function addItem() {
@@ -194,11 +177,11 @@ Tambah Surat Jalan
                 var konversi1 = parseInt($('#selisih').data('konversi1')) || 0;
                 var maxQty = parseInt($('#selisih').data('max-qty'));
 
-                if (selisih === 0) {
+                if (isNaN(selisih) || selisih === 0) {
                     Swal.fire({
                         icon: 'warning',
                         title: 'Pemberitahuan',
-                        text: 'Qty tidak boleh 0!',
+                        text: 'Qty tidak boleh kosong atau 0!',
                     });
                 } else if (selisih > maxQty) {
                     Swal.fire({
@@ -207,6 +190,7 @@ Tambah Surat Jalan
                         text: `Qty tidak boleh melebihi : ${maxQty} ${satuan1}`,
                     });
                     $('#selisih').val(maxQty);
+                    updateKeterangan(maxQty, satuan1, konversi1, satuan1);
                 } else {
                     let totalQty = 0;
                     $('#selected-items tbody tr').each(function() {
@@ -215,7 +199,7 @@ Tambah Surat Jalan
                         }
                     });
 
-                    if (totalQty + selisih > maxQty) {
+                    if ((totalQty + selisih) > maxQty) {
                         Swal.fire({
                             icon: 'warning',
                             title: 'Pemberitahuan',
@@ -224,8 +208,8 @@ Tambah Surat Jalan
                     } else {
                         let qtyPack = selisih * konversi1;
 
-                        $('#selected-items tbody').append(
-                            `<tr data-spek-id="${spekId}" data-selisih="${selisih}">
+                        $('#selected-items tbody').append(`
+                        <tr data-spek-id="${spekId}" data-selisih="${selisih}">
                             <td>${index + 1}</td>
                             <td>${spek}</td>
                             <td>${no_batch}</td>
@@ -235,8 +219,8 @@ Tambah Surat Jalan
                                     <i class="bx bxs-trash align-middle font-size-14"></i>
                                 </button>
                             </td>
-                        </tr>`
-                        );
+                        </tr>
+                    `);
 
                         $('#selected-items tbody tr:last-child').data('qty-pack', qtyPack);
                         $('#selisih').val('');
@@ -246,7 +230,7 @@ Tambah Surat Jalan
                         $('#spekModal').modal('show');
                         index++;
 
-                        checkItems();
+                        $('#list-pengiriman').show();
                     }
                 }
             }
@@ -258,11 +242,21 @@ Tambah Surat Jalan
             $('#saveButton').click(function(e) {
                 e.preventDefault();
 
-                const noSegel = $('#no_segel').val().trim();
-                const noPol = $('#no_pol').val().trim();
-                const driver = $('#driver').val().trim();
+                const date = $('#tgl').val();
+                const noPO = $('#no_po').val();
+                const noSegel = $('#no_segel').val();
+                const noPol = $('#no_pol').val();
+                const driver = $('#driver').val();
 
                 const warnings = [{
+                        condition: !date,
+                        message: 'Data tanggal, diisi terlebih dahulu!'
+                    },
+                    {
+                        condition: !noPO,
+                        message: 'Data no. po, diisi terlebih dahulu!'
+                    },
+                    {
                         condition: !noSegel,
                         message: 'Data no. segel kosong, diisi terlebih dahulu!'
                     },
@@ -331,7 +325,15 @@ Tambah Surat Jalan
                         $.ajax({
                             url: "{{ route('penjualan.storeSJ') }}",
                             method: 'POST',
-                            data: $('form').serialize(),
+                            data: {
+                                tgl: date,
+                                no_po: noPO,
+                                no_segel: noSegel,
+                                no_pol: noPol,
+                                driver: driver,
+                                items: JSON.stringify(items),
+                                _token: '{{ csrf_token() }}',
+                            },
                             cache: false,
                             success: response => {
                                 Swal.fire({
@@ -350,11 +352,10 @@ Tambah Surat Jalan
                                 }).then(() => location.reload());
                             }
                         });
+
                     }
                 });
             });
-
-            checkItems();
 
             $('#no_po, #no_pol').select2({
                 width: 'resolve'
@@ -385,8 +386,6 @@ Tambah Surat Jalan
                             <input type="date" class="form-control" name="tgl" id="tgl"
                                 value="{{ old('tgl', \Carbon\Carbon::now()->format('Y-m-d')) }}" required>
                         </div>
-                    </div>
-                    <div class="form-group row">
                         <div class="col-md-6 mt-3">
                             <label for="no_po">No. PO :</label>
                             <select name="no_po" id="no_po" style="width: 100%" class="form-control" required>
@@ -396,13 +395,13 @@ Tambah Surat Jalan
                                 @endforeach
                             </select>
                         </div>
+                    </div>
+                    <div class="form-group row">
                         <div class="col-md-6 mt-3">
                             <label for="no_segel">No. Segel :</label>
                             <input type="text" class="form-control" id="no_segel" name="no_segel"
                                 value="{{ old('no_segel') }}" required>
                         </div>
-                    </div>
-                    <div class="form-group row">
                         <div class="col-md-6 mt-3">
                             <label for="no_pol">Armada :</label>
                             <select name="no_pol" id="no_pol" style="width: 100%" class="form-control" required>
@@ -412,6 +411,8 @@ Tambah Surat Jalan
                                 @endforeach
                             </select>
                         </div>
+                    </div>
+                    <div class="form-group row">
                         <div class="col-md-6 mt-3">
                             <label for="driver">Pengantar :</label>
                             <input type="text" class="form-control" id="driver" name="driver"
@@ -468,7 +469,7 @@ Tambah Surat Jalan
 </div>
 
 <!-- Modal untuk input qty -->
-<div class="modal fade" id="qtyModal" tabindex="-1" role="dialog">
+<div class="modal fade" id="qtyModal" tabindex="-1" role="dialog" aria-labelledby="qtyModalLabel" aria-hidden="true">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -498,8 +499,7 @@ Tambah Surat Jalan
                     <label for="keterangan" class="form-label">Keterangan :</label>
                     <input type="text" translate="no" id="keterangan" class="form-control" readonly>
                 </div>
-                <button type="button" class="btn btn-primary btn-custom addItem me-2" id="addItem"><i
-                        class="mdi mdi-plus align-middle me-1 font-size-18"></i>Tambah</button>
+                <button type="button" class="btn btn-primary btn-custom addItem me-2" id="addItem">Tambah</button>
                 <button type="button" class="btn btn-secondary tutup-input-qty-btn btn-custom"
                     data-bs-dismiss="modal">Sebelumnya</button>
             </div>
@@ -507,7 +507,7 @@ Tambah Surat Jalan
     </div>
 </div>
 
-<div class="row">
+<div class="row" id="list-pengiriman" style="display: none;">
     <div class="col-md-8 mt-2">
         <div class="card">
             <div class="card-body">

@@ -18,7 +18,7 @@ History Invoice
 
     .form-control {
         border-radius: 10px;
-        border: 3px solid #ddd;
+        border: 2px solid #ddd;
         font-weight: 600;
         font-size: 14px;
     }
@@ -235,19 +235,11 @@ History Invoice
                             data: {
                                 _token: '{{ csrf_token() }}',
                             },
-                            success: function(response) {
-                                Swal.fire('Berhasil', response.message, 'success').then(
-                                    (
-                                        result) => {
-                                        if (result.isConfirmed) {
-                                            location.reload();
-                                        }
-                                    });
-                            },
-                            error: function() {
-                                Swal.fire('Gagal',
-                                    'Terjadi kesalahan, coba lagi nanti.', 'error');
-                            }
+                            success: response => Swal.fire('Berhasil', response.message,
+                                'success').then(result => result.isConfirmed && location
+                                .reload()),
+                            error: () => Swal.fire('Gagal',
+                                'Terjadi kesalahan, coba lagi nanti.', 'error')
                         });
                     }
                 });

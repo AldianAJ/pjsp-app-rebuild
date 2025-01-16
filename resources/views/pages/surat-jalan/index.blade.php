@@ -13,7 +13,7 @@ Surat Jalan
         padding: 0.2rem 0.2rem;
         height: 38.2px;
         border-radius: 10px;
-        border: 3px solid #ddd;
+        border: 2px solid #ddd;
         font-weight: 600;
         font-size: 14px;
     }
@@ -38,7 +38,7 @@ Surat Jalan
 
     .form-control {
         border-radius: 10px;
-        border: 3px solid #ddd;
+        border: 2px solid #ddd;
         cursor: pointer;
         font-weight: 600;
         font-size: 14px;
