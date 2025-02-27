@@ -10,6 +10,7 @@ use App\Models\Admin\TrHMSPO;
 use App\Models\Admin\TrHMSPODetail;
 use App\Models\Admin\TrInv;
 use App\Models\Admin\TrInvDetail;
+use App\Models\Admin\TrInvSum;
 use App\Models\Admin\TrSJ;
 use App\Models\Admin\TrSJDetail;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -17,6 +18,8 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\HistoryInvoiceExport;
 use NumberToWords\NumberToWords;
 use Yajra\DataTables\DataTables;
 
@@ -25,7 +28,6 @@ class PenjualanController extends Controller
     public function userAuth()
     {
         $user = Auth::guard('web')->user();
-
         return $user;
     }
 
@@ -52,10 +54,7 @@ class PenjualanController extends Controller
     public function storePO(Request $request)
     {
         $no_po = $request->no_po;
-        $userId = Auth::user();
-        $user = $userId->user_id;
 
-        // Periksa jika nomor po sudah ada
         if (TrHMSPO::where('no_po', $no_po)->exists()) {
             return response()->json(['message' => 'No. PO Sudah Tersedia', 'code' => 409], 200);
         }
@@ -72,7 +71,6 @@ class PenjualanController extends Controller
                     'no_po' => $tr_po->no_po,
                     'spek_id' => $item['spek_id'],
                     'qty_po' => $item['qty_po'],
-                    'satuan_po' => $item['satuan1'],
                     'harga_po' => $item['harga_per_unit'],
                     'total' => $item['total_harga'],
                     'isi_karton' => $item['konversi1'],
@@ -82,7 +80,7 @@ class PenjualanController extends Controller
             }
 
             ActUser::create([
-                'user_id' => $user,
+                'user_id' => Auth::id(),
                 'modul' => 'PO',
                 'aktivitas' => 'Tambah',
             ]);
@@ -102,13 +100,11 @@ class PenjualanController extends Controller
         $path = 'penjualan.';
 
         if ($request->ajax()) {
-            $tr_po = DB::table('tr_hms_po')
-                ->where('status', 0);
+            $tr_po = TrHMSPO::where('status', 0);
 
             $request->date_start ? $tr_po->where('tgl', '>=', $request->date_start) : null;
             $request->date_end ? $tr_po->where('tgl', '<=', $request->date_end) : null;
-            $tr_po = $tr_po->orderBy('tgl', 'DESC')
-                ->get();
+            $tr_po = $tr_po->orderBy('tgl', 'DESC')->orderBy('no_po', 'DESC')->get();
 
             return DataTables::of($tr_po)
                 ->addColumn('action', function ($object) use ($path, $user) {
@@ -147,7 +143,7 @@ class PenjualanController extends Controller
             ->where('c.status', 0)
             ->where('d.status', 0)
             ->where('b.no_po', $request->no_po)
-            ->orderby('d.brg_id', 'ASC')
+            ->orderby('c.spek_id', 'ASC')
             ->get();
 
         return DataTables::of($details)->make(true);
@@ -172,7 +168,7 @@ class PenjualanController extends Controller
                     ->where('b.status', 0)
                     ->where('b.spek_id', 'LIKE', 'BJR%')
                     ->where('b.satuan1', 'Karton')
-                    ->orderby('a.brg_id', 'ASC')
+                    ->orderby('b.spek_id', 'ASC')
                     ->get();
 
                 $groupedItems = $newItems->groupBy('brg_id');
@@ -189,7 +185,7 @@ class PenjualanController extends Controller
                     ->where('b.status', 0)
                     ->where('c.status', 0)
                     ->where('a.no_po', $no_pos)
-                    ->orderby('c.brg_id', 'ASC')
+                    ->orderby('b.spek_id', 'ASC')
                     ->get();
 
                 return DataTables::of($details)->make(true);
@@ -308,7 +304,7 @@ class PenjualanController extends Controller
                 ->where('b.status', 0)
                 ->where('c.status', 0)
                 ->where('a.no_po', $no_po)
-                ->orderby('c.brg_id', 'ASC')
+                ->orderby('b.spek_id', 'ASC')
                 ->get();
 
             return DataTables::of($speks)->make(true);
@@ -322,8 +318,6 @@ class PenjualanController extends Controller
         $no_sj = $request->no_sj;
         $tgl = $request->tgl;
         $items = json_decode($request->items, true);
-        $userId = Auth::user();
-        $user = $userId->user_id;
 
         $prefix = 'SJ/PJSP-SCL/';
 
@@ -365,7 +359,7 @@ class PenjualanController extends Controller
                     ->select('b.id')
                     ->where('b.spek_id', $item['spek_id'])
                     ->where('a.no_po', $request->no_po)
-                    ->first()->id;
+                    ->value('id');
 
                 TrSJDetail::create([
                     'no_sj' => $trSj->no_sj,
@@ -379,7 +373,7 @@ class PenjualanController extends Controller
             }
 
             ActUser::create([
-                'user_id' => $user,
+                'user_id' => Auth::id(),
                 'modul' => 'Surat Jalan',
                 'aktivitas' => 'Tambah',
             ]);
@@ -421,9 +415,7 @@ class PenjualanController extends Controller
             $request->no_po ? $query->where('a.no_po', $request->no_po) : null;
             $request->no_sj ? $query->where('a.no_sj', $request->no_sj) : null;
 
-            $no_suja = $query->distinct()
-                ->orderBy('a.no_sj', 'DESC')
-                ->get();
+            $no_suja = $query->distinct()->orderBy('a.tgl', 'DESC')->orderBy('a.no_sj', 'DESC')->get();
 
             return DataTables::of($no_suja)
                 ->addColumn('action', function ($object) use ($path, $user) {
@@ -455,31 +447,25 @@ class PenjualanController extends Controller
         $no_suja = str_replace('_', '/', $no_sj);
 
         $no_pos = TrSJ::where('no_sj', $no_suja)
-            ->where('status', 0)
-            ->value('no_po');
+            ->where('status', 0)->value('no_po');
 
         $tgl = TrSJ::where('no_sj', $no_suja)
-            ->where('status', 0)
-            ->value('tgl');
+            ->where('status', 0)->value('tgl');
 
         $segels = TrSJ::where('no_sj', $no_suja)
-            ->where('status', 0)
-            ->value('no_segel');
+            ->where('status', 0)->value('no_segel');
 
         $data_pol = DB::table('tr_sj as a')
-            ->join('tr_sj_detail as b', 'a.no_sj', '=', 'b.no_sj')
-            ->join('m_armada as c', 'a.no_pol', '=', 'c.no_pol')
+            ->join('m_armada as b', 'a.no_pol', '=', 'b.no_pol')
             ->where('a.status', 0)
             ->where('b.status', 0)
-            ->where('c.status', 0)
             ->where('a.no_sj', $no_suja)
             ->value('a.no_pol');
 
         $pols = Armada::where('status', 0)->get();
 
         $drivers = TrSJ::where('no_sj', $no_suja)
-            ->where('status', 0)
-            ->value('driver');
+            ->where('status', 0)->value('driver');
 
         if ($request->ajax()) {
             $type = $request->type;
@@ -493,11 +479,10 @@ class PenjualanController extends Controller
                     ->where('b.status', 0)
                     ->where('c.status', 0)
                     ->where('a.no_po', $no_pos)
-                    ->orderby('c.brg_id', 'ASC')
+                    ->orderby('b.spek_id', 'ASC')
                     ->get();
 
                 return DataTables::of($newItems)->make(true);
-
             } elseif ($type == 'details') {
                 $details = DB::table('tr_sj_detail as a')
                     ->join('m_brg_spek as b', 'a.spek_id', '=', 'b.spek_id')
@@ -509,7 +494,7 @@ class PenjualanController extends Controller
                     ->where('c.status', 0)
                     ->where('d.status', 0)
                     ->where('a.no_sj', $no_suja)
-                    ->orderby('c.brg_id', 'ASC')
+                    ->orderby('b.spek_id', 'ASC')
                     ->get();
 
                 return DataTables::of($details)->make(true);
@@ -549,6 +534,12 @@ class PenjualanController extends Controller
                             ]);
                             $responseMessageEdit = 'Data ' . $nama . ' berhasil diubah. Menjadi Qty : ' . $item['qty_karton'] . ' ' . $item['satuan1'];
                         }
+
+                        ActUser::create([
+                            'user_id' => Auth::id(),
+                            'modul' => 'Surat Jalan',
+                            'aktivitas' => 'Edit detail',
+                        ]);
                     } elseif ($last == 'create') {
                         $nama = BarangSpek::where('spek_id', $item['spek_id'])->value('spek');
                         $id_po = DB::table('tr_hms_po as a')
@@ -567,6 +558,12 @@ class PenjualanController extends Controller
                             'id_po_detail' => $id_po,
                         ]);
                         $responseMessageCreate = 'Data barang berhasil ditambahkan.';
+
+                        ActUser::create([
+                            'user_id' => Auth::id(),
+                            'modul' => 'Surat Jalan',
+                            'aktivitas' => 'Tambah item di edit',
+                        ]);
                     }
                 }
             } else {
@@ -577,6 +574,12 @@ class PenjualanController extends Controller
                     'driver' => $request->driver,
                 ]);
                 $responseMessageHeader = 'Data transaksi berhasil diubah.';
+
+                ActUser::create([
+                    'user_id' => Auth::id(),
+                    'modul' => 'Surat Jalan',
+                    'aktivitas' => 'Edit header',
+                ]);
             }
 
             DB::commit();
@@ -600,7 +603,7 @@ class PenjualanController extends Controller
             ->where('c.status', 0)
             ->where('d.status', 0)
             ->where('a.no_sj', $request->no_sj)
-            ->orderby('d.brg_id', 'ASC')
+            ->orderby('c.spek_id', 'ASC')
             ->get();
 
         return DataTables::of($details)->make(true);
@@ -750,7 +753,6 @@ class PenjualanController extends Controller
                     ->get();
 
                 return DataTables::of($list_sj)->make(true);
-
             } elseif ($type == 'list_sj_detail') {
                 $list_sj_detail = DB::table('tr_sj as a')
                     ->join('tr_sj_detail as b', 'a.no_sj', '=', 'b.no_sj')
@@ -762,7 +764,7 @@ class PenjualanController extends Controller
                     ->where('c.status', 0)
                     ->where('d.status', 0)
                     ->where('a.no_sj', $request->no_sj)
-                    ->orderBy('d.brg_id', 'ASC')
+                    ->orderBy('c.spek_id', 'ASC')
                     ->get();
 
                 return DataTables::of($list_sj_detail)->make(true);
@@ -775,7 +777,7 @@ class PenjualanController extends Controller
     public function storeINV(Request $request)
     {
         $no_suja = $request->no_sj;
-        $sj = DB::table('tr_sj')->whereIn('no_sj', $no_suja)->where('status', 0)->first();
+        $sj = TrSJ::whereIn('no_sj', $no_suja)->where('status', 0)->first();
 
         if (!$sj) {
             return response()->json(['message' => 'Data SJ tidak ditemukan', 'code' => 404], 200);
@@ -810,7 +812,7 @@ class PenjualanController extends Controller
                 'tgl_jt' => $tgl_jt,
             ]);
 
-            foreach ($request->input('no_sj') as $no_sj) {
+            foreach ($request->no_sj as $no_sj) {
                 // Ambil detail SJ berdasarkan no_sj
                 $sj_details = DB::table('tr_sj_detail as a')
                     ->join('tr_sj as b', 'a.no_sj', '=', 'b.no_sj')
@@ -821,8 +823,12 @@ class PenjualanController extends Controller
                             ->on('a.spek_id', '=', 'e.spek_id');
                     })
                     ->select('a.id', 'b.no_sj', 'a.spek_id', 'a.qty_karton', 'e.harga_po', DB::raw('a.qty_karton * e.harga_po as total_harga'), 'e.satuan_po')
-                    ->where('a.no_sj', $no_sj)
                     ->where('a.status', 0)
+                    ->where('b.status', 0)
+                    ->where('c.status', 0)
+                    ->where('d.status', 0)
+                    ->where('e.status', 0)
+                    ->where('a.no_sj', $no_sj)
                     ->get();
 
                 // Simpan detail invoice
@@ -865,22 +871,43 @@ class PenjualanController extends Controller
         $user = $this->userAuth();
         $path = 'penjualan.';
 
-        if ($request->ajax()) {
-            $tr_inv = DB::table('tr_inv')
-                ->where('status', 0);
+        $date_start = $request->date_start;
+        $date_end = $request->date_end;
 
-            $request->date_start ? $tr_inv->where('tgl_inv', '>=', $request->date_start) : null;
-            $request->date_end ? $tr_inv->where('tgl_inv', '<=', $request->date_end) : null;
-            $tr_inv = $tr_inv->orderBy('tgl_inv', 'desc')
-                ->get();
+        if ($request->ajax()) {
+            $tr_inv = TrInv::where('status', 0);
+
+            $date_start ? $tr_inv->where('tgl_inv', '>=', $date_start) : null;
+            $date_end ? $tr_inv->where('tgl_inv', '<=', $date_end) : null;
+            $tr_inv = $tr_inv->orderBy('tgl_inv', 'DESC')->orderBy('no_inv', 'DESC')->get();
 
             return DataTables::of($tr_inv)
+                ->addColumn('status_pembayaran', function ($object) {
+                    $invSum = TrInvSum::where('rn', $object->rn)->first();
+
+                    if ($invSum && $invSum->lunas == 1) {
+                        return '<span class="badge badge-pill badge-soft-success rounded-pill font-size-12">Dibayar</span>';
+                    } else {
+                        return '<span class="badge badge-pill badge-soft-danger rounded-pill font-size-12">Belum Dibayar</span>';
+                    }
+                })
                 ->addColumn('action', function ($object) use ($path, $user) {
                     $no = str_replace('/', '_', $object->no_inv);
-                    // $html = '<a href="' . route($path . "editHistoryPO", ["no_po" => $no]) . '" class="btn btn-success waves-effect waves-light mx-1" style="border-radius: 10px; font-size: 14px; font-weight: 600;">'
-                    //     . ' <i class="bx bx-edit align-middle me-2 font-size-18"></i> Edit</a>';
+                    $invSum = TrInvSum::where('rn', $object->rn)->first();
 
-                    $html = '<button class="btn btn-secondary waves-effect waves-light btn-detail mx-1" style="border-radius: 10px; font-size: 14px; font-weight: 600;" data-bs-toggle="modal" data-bs-target="#detailModal">'
+                    $html = '<button class="btn btn-warning waves-effect waves-light btn-tagih mx-1" style="border-radius: 10px; font-size: 14px; font-weight: 600;" data-no-inv="' . $object->no_inv . '">'
+                        . '<i class="bx bx-money align-middle me-2 font-size-18"></i> Tagih</button>';
+                    if ($invSum) {
+                        if ($invSum->lunas == 0) {
+                            $html = '<button class="btn btn-success waves-effect waves-light btn-lunas mx-1" style="border-radius: 10px; font-size: 14px; font-weight: 600;" data-no-inv="' . $object->no_inv . '" data-rn="' . $object->rn . '">'
+                                . '<i class="bx bx-check align-middle me-2 font-size-18"></i> Lunas</button>';
+                        } elseif ($invSum->lunas == 1) {
+                            $html = '';  // Clear HTML content or make both buttons invisible
+                        }
+                    }
+
+
+                    $html .= '<button class="btn btn-secondary waves-effect waves-light btn-detail mx-1" style="border-radius: 10px; font-size: 14px; font-weight: 600;" data-bs-toggle="modal" data-bs-target="#detailModal">'
                         . '<i class="bx bx-detail font-size-18 align-middle me-2"></i> Detail</button>';
 
                     if ($user->role == 'gdb') {
@@ -891,14 +918,52 @@ class PenjualanController extends Controller
                     $html .= '<a href="' . route($path . 'INVexportPDF', ['no_inv' => $no]) . '" class="btn btn-primary waves-effect waves-light mx-1" style="border-radius: 10px; font-size: 14px; font-weight: 600;">'
                         . ' <i class="bx bx-printer align-middle me-2 font-size-18"></i> Cetak PDF</a>';
 
+
                     return $html;
                 })
-                ->rawColumns(['action'])
+                ->rawColumns(['status_pembayaran', 'action'])
                 ->make(true);
         }
 
         return view('pages.invoice.index', compact('user'));
     }
+
+    public function INVtagih($no_inv)
+    {
+        $no_invs = str_replace('_', '/', $no_inv);
+        $tr_inv = TrInv::where('status', 0)->where('no_inv', $no_invs)->first();
+
+        if ($tr_inv) {
+            $nominal = TrInvDetail::where('no_inv', $no_invs)->sum('total');
+            $inv_sum = TrInvSum::create([
+                'tgl_krm' => now()->format('Y-m-d'),
+                'nominal' => $nominal,
+            ]);
+
+            $tr_inv->update(['rn' => $inv_sum->rn]);
+
+            return response()->json(['message' => 'Invoice berhasil ditagih.']);
+        }
+
+        return response()->json(['message' => 'Invoice tidak ditemukan.'], 404);
+    }
+
+    public function INVlunas($rn)
+    {
+        $inv_sum = TrInvSum::where('rn', $rn)->first();
+
+        if ($inv_sum) {
+            $inv_sum->update([
+                'tgl_byr' => now()->format('Y-m-d'),
+                'lunas' => 1,
+            ]);
+
+            return response()->json(['message' => 'Invoice telah lunas.']);
+        }
+
+        return response()->json(['message' => 'Data tidak ditemukan.'], 404);
+    }
+
 
     public function detailHistoryINV(Request $request)
     {
@@ -912,12 +977,11 @@ class PenjualanController extends Controller
             ->where('c.status', 0)
             ->where('d.status', 0)
             ->where('b.no_inv', $request->no_inv)
-            ->orderby('d.brg_id', 'ASC')
+            ->orderby('c.spek_id', 'ASC')
             ->get();
 
         return DataTables::of($details)->make(true);
     }
-
 
     public function INVexportPDF(string $no_inv)
     {
@@ -961,5 +1025,17 @@ class PenjualanController extends Controller
         $numberTransformer = $numberToWords->getNumberTransformer('id');
 
         return $numberTransformer->toWords($number);
+    }
+
+    public function INVexportExcel(Request $request)
+    {
+        $date_start = $request->date_start;
+        $date_end = $request->date_end;
+
+        // Menentukan nama file berdasarkan filter tanggal
+        $fileName = 'Laporan Invoice_' . $date_start . '_to_' . $date_end . '.xlsx';
+
+        // Menjalankan ekspor menggunakan HistoryInvoiceExport yang akan dibuat di langkah berikutnya
+        return Excel::download(new HistoryInvoiceExport($date_start, $date_end), $fileName);
     }
 }

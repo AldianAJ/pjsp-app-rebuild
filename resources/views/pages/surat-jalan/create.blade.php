@@ -8,6 +8,10 @@ Tambah Surat Jalan
 <link href="{{ asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <style>
+    .card {
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.4);
+    }
+
     .select2-container .select2-selection--single {
         padding: 0.25rem 0.25rem;
         height: 40px;
@@ -19,7 +23,7 @@ Tambah Surat Jalan
 
     .select2-container .select2-selection--single:focus,
     .select2-container--open .select2-selection--single {
-        border-color: #f1b44c;
+        border-color: #DDB808;
     }
 
     .select2-container--default .select2-results__option {
@@ -43,8 +47,7 @@ Tambah Surat Jalan
     }
 
     .form-control:focus {
-        border-color: #f1b44c;
-        box-shadow: rgba(253, 174, 75, 0.5);
+        border-color: #DDB808;
     }
 
     .btn-custom {
@@ -58,7 +61,7 @@ Tambah Surat Jalan
     }
 
     #datatable-barang tbody tr:hover {
-        background-color: #ffdf90;
+        background-color: #FFE4A5;
     }
 </style>
 @endpush
@@ -83,7 +86,13 @@ Tambah Surat Jalan
                             no_po: no_po
                         },
                         success: function(data) {
+                            // Hapus DataTable lama dan konten tbody
+                            var table = $('#datatable-barang').DataTable();
+                            table.clear().destroy(); // Clear the old DataTable
+
                             $('#datatable-barang tbody').empty();
+
+                            // Loop untuk menambahkan data ke tabel
                             $.each(data.data, function(index, spek) {
                                 var row =
                                     `<tr data-spek-id="${spek.spek_id}" data-selisih="${spek.selisih}"`;
@@ -93,28 +102,31 @@ Tambah Surat Jalan
                                     ` onclick="selectSpek('${spek.spek}', '${spek.satuan1}', ${spek.konversi1}, '${spek.satuan2}', '${spek.spek_id}', ${spek.selisih})"`;
 
                                 row += `>
-                                <td>${index + 1}</td>
-                                <td>${spek.nm_brg}</td>
-                                <td>${spek.spek}</td>
-                                <td class="text-end">${spek.qty_po}</td>
-                                <td class="text-end">${spek.selisih}</td>
-                                <td>${spek.satuan1}</td>
-                            </tr>`;
+                        <td>${index + 1}</td>
+                        <td>${spek.nm_brg}</td>
+                        <td>${spek.spek}</td>
+                        <td class="text-end">${spek.qty_po}</td>
+                        <td class="text-end">${spek.selisih}</td>
+                        <td>${spek.satuan1}</td>
+                    </tr>`;
 
                                 $('#datatable-barang tbody').append(row);
                             });
 
+                            // Inisialisasi DataTable kembali
                             $('#datatable-barang').DataTable({
                                 "pageLength": 10,
                                 "destroy": true,
                                 "ordering": false,
                             });
 
+                            // Tampilkan modal setelah data dimuat
                             $('#spekModal').modal('show');
                         }
                     });
                 }
             });
+
 
             window.selectSpek = (spek, satuan1, konversi1, satuan2, spekId, selisih) => {
                 const $selisih = $('#selisih');
@@ -366,15 +378,22 @@ Tambah Surat Jalan
 
 @section('content')
 <div class="row">
-    <div class="col-12">
+    <div class="col-xl-12">
         <div class="page-title-box d-sm-flex align-items-center justify-content-between">
             <h4 class="mb-sm-0 font-size-18">Tambah Surat Jalan</h4>
+
+            <div class="page-title-right">
+                <ol class="breadcrumb m-0">
+                    <li class="breadcrumb-item"><a href="{{ route('penjualan.indexHistorySJ') }}">History Surat Jalan</a></li>
+                    <li class="breadcrumb-item active">Tambah Surat Jalan</li>
+                </ol>
+            </div>
         </div>
     </div>
 </div>
 
 <div class="row">
-    <div class="col-md-6">
+    <div class="col-xl-6">
         <div class="card">
             <div class="card-body">
                 <h5 class="card-title">Data Transaksi</h5>
@@ -400,7 +419,7 @@ Tambah Surat Jalan
                         <div class="col-md-6 mt-3">
                             <label for="no_segel">No. Segel :</label>
                             <input type="text" class="form-control" id="no_segel" name="no_segel"
-                                value="{{ old('no_segel') }}" required>
+                                value="{{ old('no_segel') }}" placeholder="Masukkan Nomor Segel" required>
                         </div>
                         <div class="col-md-6 mt-3">
                             <label for="no_pol">Armada :</label>
@@ -413,7 +432,7 @@ Tambah Surat Jalan
                         </div>
                     </div>
                     <div class="form-group row">
-                        <div class="col-md-6 mt-3">
+                        <div class="col-md-12 mt-3">
                             <label for="driver">Pengantar :</label>
                             <input type="text" class="form-control" id="driver" name="driver"
                                 value="{{ old('driver') }}" placeholder="Driver / Helper" required>
@@ -422,7 +441,7 @@ Tambah Surat Jalan
                     <div class="mt-3">
                         <button type="submit" class="btn btn-primary waves-effect waves-light btn-custom"
                             id="saveButton">
-                            <i class="mdi mdi-content-save align-middle me-1 font-size-18"></i>Simpan
+                            <i class="mdi mdi-content-save align-middle me-2 font-size-18"></i>Simpan
                         </button>
                     </div>
                 </form>
@@ -492,7 +511,7 @@ Tambah Surat Jalan
                     </div>
                     <div class="col-md-6 mb-3">
                         <label for="no_batch" class="form-label">No. Batch :</label>
-                        <input type="text" id="no_batch" class="form-control" required>
+                        <input type="text" id="no_batch" class="form-control" value="0" required>
                     </div>
                 </div>
                 <div class="mb-3">
@@ -516,10 +535,10 @@ Tambah Surat Jalan
                     <table class="table align-middle table-nowrap table-bordered" id="selected-items">
                         <thead class="table-light">
                             <tr>
-                                <th>No</th>
-                                <th>Nama Barang</th>
-                                <th>No. Batch</th>
-                                <th>Ket</th>
+                                <th class="text-center">No</th>
+                                <th class="text-center">Nama Barang</th>
+                                <th class="text-center">No. Batch</th>
+                                <th class="text-center">Ket</th>
                                 <th class="text-center">Action</th>
                             </tr>
                         </thead>

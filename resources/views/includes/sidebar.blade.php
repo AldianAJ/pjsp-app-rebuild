@@ -457,7 +457,7 @@
                 <li>
                     <a href="{{ route('dashboard') }}">
                         <i class="bx bx-home-circle"></i>
-                        <span key="t-dashboards">Welcome</span>
+                        <span key="t-dashboards">Dashboard</span>
                     </a>
                 </li>
                 <li class="menu-title" key="t-apps">Laporan</li>
@@ -513,11 +513,11 @@
                 </li>
                 @endif
 
-                @if ($user->role == 'finance1')
+                @if ($user->role == 'Acc1')
                 <li>
                     <a href="{{ route('dashboard') }}">
                         <i class="bx bx-home-circle"></i>
-                        <span key="t-dashboards">Welcome</span>
+                        <span key="t-dashboards">Dashboard</span>
                     </a>
                 </li>
                 <li class="menu-title" key="t-apps">Laporan</li>
@@ -579,11 +579,11 @@
                 </li> --}}
                 @endif
 
-                @if ($user->role == 'financeAll')
+                @if ($user->role == 'AccAll')
                 <li>
                     <a href="{{ route('dashboard') }}">
                         <i class="bx bx-home-circle"></i>
-                        <span key="t-dashboards">Welcome</span>
+                        <span key="t-dashboards">Dashboard</span>
                     </a>
                 </li>
                 <li class="menu-title" key="t-apps">Laporan</li>
@@ -591,6 +591,13 @@
                     <a href="{{ route('laporan') }}" class="waves-effect">
                         <i class="bx bxs-component"></i>
                         <span key="t-laporan">laporan</span>
+                    </a>
+                </li>
+                <li class="menu-title" key="t-apps">Form</li>
+                <li>
+                    <a href="{{ route('penjualan.createINV') }}" class="waves-effect">
+                        <i class="bx bxs-file-plus"></i>
+                        <span key="t-penjualan">Invoice</span>
                     </a>
                 </li>
                 <li class="menu-title" key="t-history">Riwayat</li>

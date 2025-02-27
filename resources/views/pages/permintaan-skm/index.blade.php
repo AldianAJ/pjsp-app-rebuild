@@ -80,7 +80,8 @@ Permintaan
                 },
                 ordering: false,
                 columns: [{
-                        data: "no_reqskm"
+                        data: "no_reqskm",
+                        className: 'text-center'
                     },
                     {
                         data: "tgl",
@@ -90,7 +91,8 @@ Permintaan
                                 month: 'long',
                                 year: 'numeric'
                             });
-                        }
+                        },
+                        className: 'text-center'
                     },
                     {
                         data: "action"
@@ -131,7 +133,6 @@ Permintaan
                         }
                     },
                     ordering: false,
-                    lengthMenu: [5],
                     columns: [{
                             data: null,
                             render: (data, type, row, meta) => meta.row + 1
@@ -232,8 +233,8 @@ Permintaan
                     <table class="table align-middle table-nowrap table-bordered" id="datatable">
                         <thead class="table-light">
                             <tr>
-                                <th>No. Dokumen</th>
-                                <th>Tanggal Permintaan</th>
+                                <th class="text-center">No. Dokumen</th>
+                                <th class="text-center">Tanggal Permintaan</th>
                                 <th>Action</th>
                             </tr>
                         </thead>
@@ -259,11 +260,11 @@ Permintaan
                     <table class="table align-middle table-nowrap table-bordered" id="detail-datatable">
                         <thead class="table-light">
                             <tr>
-                                <th>No</th>
-                                <th>Nama Barang</th>
-                                <th>Detail Barang</th>
-                                <th>Qty</th>
-                                <th>Satuan</th>
+                                <th class="text-center">No</th>
+                                <th class="text-center">Nama Barang</th>
+                                <th class="text-center">Detail Barang</th>
+                                <th class="text-center">Qty</th>
+                                <th class="text-center">Satuan</th>
                             </tr>
                         </thead>
                         <tbody>

@@ -17,10 +17,6 @@
             overflow: hidden;
         }
 
-        .nama-pjsp {
-            margin-bottom: 1.5rem;
-        }
-
         .video-background {
             position: fixed;
             top: 0;
@@ -42,16 +38,26 @@
         }
 
         .card {
-            margin-top: 2rem;
+            margin: auto;
             box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.5);
             border-radius: 20px;
+            width: 100%;
         }
 
         .btn-submit {
-            border-radius: 10px;
-            font-size: 14px;
+            background-color: #DDB808;
+            color: white;
+            border: none;
             font-weight: 600;
+            font-size: 14px;
+            border-radius: 10px;
+            height: 2.5rem;
         }
+
+        .btn-submit:hover {
+            background-color: #DDB808;
+        }
+
 
         img {
             width: 100%;
@@ -59,47 +65,26 @@
             height: auto;
         }
 
-        @media (max-width: 575.98px) {
-            .card-body {
-                padding: 1rem;
-            }
-        }
-
-        @media (min-width: 576px) and (max-width: 991.98px) {
-            .card-body {
-                padding: 2rem;
-            }
-
-            .fw-bold.fs-4.ms-2 {
-                font-size: 1.5rem;
-            }
-        }
-
-        @media (min-width: 992px) {
-            .card-body {
-                padding: 2.5rem;
-            }
-        }
-
         .form-control {
             border-radius: 10px;
-            border: 3px solid #ddd;
+            border: 2px solid #ddd;
             font-weight: 600;
             font-size: 14px;
         }
 
         .form-control:focus {
-            border-color: #f1b44c;
-            box-shadow: rgba(253, 174, 75, 0.5);
+            box-shadow: 0 0 15px rgba(255, 230, 0, 0.900);
+            border-color: transparent;
         }
 
+
         .is-invalid {
-            border-color: #dc3545;
+            border-color: #DDB808;
         }
 
         .invalid-feedback {
             display: block;
-            color: #dc3545;
+            color: #DDB808;
             font-size: 0.875rem;
         }
     </style>
@@ -113,7 +98,7 @@
     <div class="account-pages">
         <div class="container">
             <div class="row justify-content-center">
-                <div class="col-lg-4 col-md-8 col-md-8 col-8">
+                <div class="col-lg-4 col-md-6 col-sm-4 col-10">
                     <div class="card overflow-hidden">
                         <div class="card-body">
                             <div class="row">
@@ -121,10 +106,10 @@
                                     <img src="{{ asset('assets/images/logo-smart.png') }}" alt="Logo">
                                 </div>
                                 <div class="d-flex align-items-center justify-content-center mb-4">
-                                    <p class="mb-0 text-dark fw-bolder font-size-16 ms-2">Stok Material & Sparepart</p>
+                                    <p class="fw-bolder text-dark font-size-16 mb-0 ms-2">Stok Material & Sparepart</p>
                                 </div>
                             </div>
-                            <h5 class="fw-bolder text-center nama-pjsp">PT. Putera Jaya Sakti Perkasa</h5>
+                            <h5 class="fw-bolder text-center mb-3">PT. Putera Jaya Sakti Perkasa</h5>
                             <div class="p-1">
                                 <form class="form-horizontal" action="{{ route('auth.login') }}" method="POST">
                                     @csrf
@@ -152,13 +137,23 @@
                                         @enderror
                                     </div>
                                     <div class="d-grid">
-                                        <button class="btn btn-warning waves-effect waves-light fw-bold btn-submit"
-                                            type="submit">Login</button>
+                                        <button class="btn-submit waves-effect waves-light fw-bolder" type="submit">
+                                            Login
+                                        </button>
                                     </div>
                                 </form>
                             </div>
                         </div>
                     </div>
+                    {{-- <div class="mt-4 text-center fw-bold">
+                        <div>
+                            <p>Design & Apps by IT PJSP .
+                                <script>
+                                    document.write(new Date().getFullYear())
+                                </script>
+                            </p>
+                        </div>
+                    </div> --}}
                 </div>
             </div>
         </div>

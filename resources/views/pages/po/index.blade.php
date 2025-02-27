@@ -8,6 +8,10 @@ History PO
 <!-- Sweet Alert-->
 <link href="{{ asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
 <style>
+    .card {
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.4);
+        }
+
     .text-right {
         text-align: right;
     }
@@ -18,14 +22,13 @@ History PO
 
     .form-control {
         border-radius: 10px;
-        border: 3px solid #ddd;
+        border: 2px solid #ddd;
         font-weight: 600;
         font-size: 14px;
     }
 
     .form-control:focus {
-        border-color: #f1b44c;
-        box-shadow: rgba(253, 174, 75, 0.5);
+        border-color: #DDB808;
     }
 
     .btn-custom {
@@ -55,7 +58,8 @@ History PO
                 },
                 ordering: false,
                 columns: [{
-                        data: "no_po"
+                        data: "no_po",
+                        className: 'text-center'
                     },
                     {
                         data: "tgl",
@@ -111,7 +115,8 @@ History PO
                     ordering: false,
                     columns: [{
                             data: null,
-                            render: (data, type, row, meta) => meta.row + 1
+                            render: (data, type, row, meta) => meta.row + 1,
+                            className: 'text-center'
                         },
                         {
                             data: 'nm_brg'
@@ -259,15 +264,20 @@ History PO
 @endpush
 
 @section('content')
-<!-- start page title -->
 <div class="row">
-    <div class="col-12">
+    <div class="col-xl-12">
         <div class="page-title-box d-sm-flex align-items-center justify-content-between">
             <h4 class="mb-sm-0 font-size-18">History PO</h4>
+
+            <div class="page-title-right">
+                <ol class="breadcrumb m-0">
+                    <li class="breadcrumb-item"><a href="{{ route('penjualan.createPO') }}">Tambah PO</a></li>
+                    <li class="breadcrumb-item active">History PO</li>
+                </ol>
+            </div>
         </div>
     </div>
 </div>
-<!-- end page title -->
 
 <div class="mb-3 d-flex flex-wrap align-items-center">
     <div class="col-12 col-sm-5 col-md-2 mb-2 mb-sm-0">
@@ -292,7 +302,7 @@ History PO
                     <table class="table align-middle table-nowrap table-bordered" id="datatable">
                         <thead class="table-light">
                             <tr>
-                                <th>No. Dokumen</th>
+                                <th class="text-center">No. Dokumen</th>
                                 <th class="text-center">Tanggal PO</th>
                                 <th>Action</th>
                             </tr>
@@ -319,11 +329,11 @@ History PO
                     <table class="table align-middle table-nowrap table-bordered" id="detail-datatable">
                         <thead class="table-light">
                             <tr>
-                                <th>No</th>
-                                <th>Nama Barang</th>
-                                <th>Detail Barang</th>
-                                <th>Qty</th>
-                                <th>Satuan</th>
+                                <th class="text-center">No</th>
+                                <th class="text-center">Nama Barang</th>
+                                <th class="text-center">Detail Barang</th>
+                                <th class="text-center">Qty</th>
+                                <th class="text-center">Satuan</th>
                                 <th class="text-center">Harga/Unit</th>
                                 <th class="text-center">Total Harga</th>
                                 <th class="text-center">Tgl Kirim</th>
@@ -340,6 +350,10 @@ History PO
                             </tr>
                         </tfoot>
                     </table>
+                </div>
+                <div class="mt-3">
+                    <button type="button" class="btn btn-secondary btn-custom"
+                        data-bs-dismiss="modal">Tutup</button>
                 </div>
             </div>
         </div>

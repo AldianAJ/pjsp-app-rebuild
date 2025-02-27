@@ -259,5 +259,8 @@ Route::middleware('user')->group(function () {
         Route::get('/penjualan-invoice/history/destroy/{no_inv}', 'INVdestroyHeader')->name('penjualan.INVdestroyHeader');
         Route::get('penjualan-invoice/history/edit/destroy/{no_inv}', 'INVdestroyDetail')->name('penjualan.INVdestroyDetail');
         Route::get('/penjualan-invoice/exportPDF/{no_inv}', 'INVexportPDF')->name('penjualan.INVexportPDF');
+        Route::get('/penjualan-invoice/exportExcel', 'INVexportExcel')->name('penjualan.INVexportExcel');
+        Route::get('/penjualan-invoice/tagih/{no_inv}', 'INVtagih')->name('penjualan.INVtagih');
+        Route::get('/penjualan-invoice/lunas/{rn}', 'INVlunas')->name('penjualan.INVlunas');
     });
 });

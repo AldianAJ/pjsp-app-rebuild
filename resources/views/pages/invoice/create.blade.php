@@ -7,6 +7,10 @@ Tambah Invoice
 @push('after-app-style')
 <link href="{{ asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
 <style>
+    .card {
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.4);
+    }
+
     .check-sj {
         width: 20px;
         height: 20px;
@@ -28,8 +32,7 @@ Tambah Invoice
     }
 
     .form-control:focus {
-        border-color: #f1b44c;
-        box-shadow: rgba(253, 174, 75, 0.5);
+        border-color: #DDB808;
     }
 
     .form-check-input {
@@ -54,132 +57,142 @@ Tambah Invoice
 <script src="{{ asset('assets/libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
-    let mainTable, selectedSJ = [];
-    const saveButton = document.querySelector('button[type="submit"]');
-    saveButton.disabled = true;
+    let mainTable, selectedSJ = []; // Variabel untuk menyimpan instance DataTable dan array no_sj yang dipilih
+        const saveButton = document.querySelector('#saveButton'); // Mengambil elemen tombol simpan
 
-    // Inisialisasi DataTable utama
-    mainTable = $('#datatable-check').DataTable({
-        ajax: {
-            url: "{{ route('penjualan.createINV') }}",
-            data: {
-                type: 'list_sj'
-            }
-        },
-        ordering: false,
-        columns: [
-            {
-                data: null,
-                render: (data, type, row, meta) => meta.row + 1
-            },
-            {
-                data: "no_sj"
-            },
-            {
-                data: "nama"
-            },
-            {
-                data: null,
-                render: (data, type, row) => {
-                    // Tombol action dengan modal detail
-                    return `<button class="btn btn-secondary waves-effect waves-light btn-detail" style="border-radius: 10px; font-size: 14px; font-weight: 600;" data-bs-toggle="modal" data-bs-target="#detailModal">
-                                <i class="fa fa-eye font-size-16 align-middle me-1"></i> View
-                            </button>`;
-                },
-                className: 'text-center'
-            },
-            {
-                data: null,
-                render: (data, type, row) => {
-                    let checked = selectedSJ.includes(row.no_sj) ? 'checked' : '';
-                    return `<input type="checkbox" class="form-check-input check-sj" value="${row.no_sj}" ${checked}>`;
-                },
-                className: 'text-center'
-            }
-        ],
-    });
-
-    // Toggle selected Surat Jalan (SJ)
-    $('#datatable-check').on('click', '.check-sj', function() {
-        const noSJ = $(this).val();
-        if ($(this).prop('checked')) {
-            selectedSJ.push(noSJ);
-        } else {
-            selectedSJ = selectedSJ.filter(item => item !== noSJ);
-        }
-        saveButton.disabled = selectedSJ.length === 0;
-    });
-
-    // View detail logic (tampilkan data detail dalam modal)
-    $('#datatable-check').on('click', '.btn-detail', function(event) {
-        event.stopPropagation(); // Menghentikan propagasi klik ke elemen lainnya
-        event.preventDefault();  // Mencegah aksi default yang mungkin memicu form submit
-
-        let selectedData = mainTable.row($(this).closest('tr')).data();
-        $("#id-sj").text(selectedData.no_sj);
-
-        // Hapus dan inisialisasi kembali datatable-detail
-        if ($.fn.DataTable.isDataTable('#datatable-detail')) {
-            $('#datatable-detail').DataTable().clear().destroy();
-        }
-
-        // Inisialisasi datatable-detail dengan data yang relevan
-        $('#datatable-detail').DataTable({
+        // Inisialisasi DataTable untuk tabel utama (datatable-check)
+        mainTable = $('#datatable-check').DataTable({
             ajax: {
-                type: "GET",
-                url: "{{ route('penjualan.createINV') }}",
+                url: "{{ route('penjualan.createINV') }}", // URL untuk mengambil data dari server
                 data: {
-                    type: 'list_sj_detail',
-                    no_sj: selectedData.no_sj
+                    type: 'list_sj' // Menambahkan parameter untuk filter data 'list_sj'
                 }
             },
-            ordering: false,
-            columns: [
+            ordering: false, // Menonaktifkan pengurutan di DataTable
+            columns: [{
+                    data: null,
+                    render: (data, type, row, meta) => meta.row + 1 // Menampilkan nomor urut pada kolom pertama
+                },
+                {
+                    data: "no_sj" // Menampilkan kolom "no_sj"
+                },
+                {
+                    data: "nama" // Menampilkan kolom "nama"
+                },
                 {
                     data: null,
-                    render: (data, type, row, meta) => meta.row + 1
+                    render: (data, type, row) => {
+                        // Menambahkan tombol "View" untuk melihat detail surat jalan
+                        return `<button class="btn btn-secondary waves-effect waves-light btn-detail" style="border-radius: 10px; font-size: 14px; font-weight: 600;" data-bs-toggle="modal" data-bs-target="#detailModal">
+                                <i class="fa fa-eye font-size-16 align-middle me-1"></i> View
+                            </button>`;
+                    },
+                    className: 'text-center' // Menambahkan kelas 'text-center' agar tombol berada di tengah
                 },
                 {
-                    data: "spek"
-                },
-                {
-                    data: "qty_karton",
-                    render: data => new Intl.NumberFormat('id-ID', {
-                        minimumFractionDigits: 0,
-                        maximumFractionDigits: 2
-                    }).format(data),
-                    className: 'text-right'
-                },
-                {
-                    data: "qty_total",
-                    render: data => new Intl.NumberFormat('id-ID', {
-                        minimumFractionDigits: 0,
-                        maximumFractionDigits: 2
-                    }).format(data),
-                    className: 'text-right'
-                },
-                {
-                    data: "no_batch",
-                    className: 'text-center'
+                    data: null,
+                    render: (data, type, row) => {
+                        // Menambahkan checkbox untuk memilih Surat Jalan (SJ)
+                        let checked = selectedSJ.includes(row.no_sj) ? 'checked' :
+                        ''; // Menentukan apakah checkbox tercentang atau tidak
+                        return `<input type="checkbox" class="form-check-input check-sj" value="${row.no_sj}" ${checked}>`;
+                    },
+                    className: 'text-center' // Menambahkan kelas 'text-center' agar checkbox berada di tengah
                 }
-            ]
+            ],
         });
 
-        // Tampilkan modal detail
-        $('#dataSJDetail').modal('show');
-    });
+        // Event listener untuk mengubah status checkbox saat diklik
+        $('#datatable-check').on('click', '.check-sj', function() {
+            const noSJ = $(this).val(); // Mengambil nilai no_sj dari checkbox
+            if ($(this).prop('checked')) {
+                selectedSJ.push(noSJ); // Menambahkan no_sj ke array selectedSJ jika checkbox dicentang
+            } else {
+                selectedSJ = selectedSJ.filter(item => item !==
+                noSJ); // Menghapus no_sj dari array jika checkbox tidak dicentang
+            }
+        });
 
-    // Form submission hanya terjadi saat klik tombol saveButton
-    $('#saveButton').click(function(e) {
-        e.preventDefault(); // Mencegah form submit default
-        $('#items-container').empty(); // Kosongkan container sebelum menambahkan data
+        // Event listener untuk tombol "View" yang akan membuka modal dengan detail SJ
+        $('#datatable-check').on('click', '.btn-detail', function(event) {
+            event.stopPropagation(); // Mencegah propagasi klik ke elemen lainnya
+            event.preventDefault(); // Mencegah aksi default yang mungkin memicu form submit
 
-        // Tambahkan data no_sj yang terpilih ke dalam form
-        selectedSJ.forEach(noSJ => $('#items-container').append(
-            `<input type="hidden" name="no_sj[]" value="${noSJ}">`));
+            let selectedData = mainTable.row($(this).closest('tr')).data(); // Mendapatkan data baris yang dipilih
+            $("#id-sj").text(selectedData.no_sj); // Menampilkan no_sj di modal detail
 
-        // Cek apakah ada no_sj yang dipilih sebelum melanjutkan
-        if (selectedSJ.length > 0) {
+            // Hapus dan inisialisasi ulang DataTable untuk tabel detail
+            if ($.fn.DataTable.isDataTable('#datatable-detail')) {
+                $('#datatable-detail').DataTable().clear().destroy(); // Menghancurkan DataTable yang ada
+            }
+
+            // Inisialisasi DataTable baru dengan data detail sesuai no_sj yang dipilih
+            $('#datatable-detail').DataTable({
+                ajax: {
+                    type: "GET",
+                    url: "{{ route('penjualan.createINV') }}",
+                    data: {
+                        type: 'list_sj_detail', // Mengambil data detail berdasarkan no_sj
+                        no_sj: selectedData.no_sj
+                    }
+                },
+                ordering: false, // Menonaktifkan pengurutan pada DataTable
+                columns: [{
+                        data: null,
+                        render: (data, type, row, meta) => meta.row + 1,
+                        className: 'text-center' // Menampilkan angka di tengah
+                    },
+                    {
+                        data: "spek" // Menampilkan kolom "spek"
+                    },
+                    {
+                        data: "qty_karton", // Menampilkan kolom "qty_karton"
+                        render: data => new Intl.NumberFormat('id-ID', {
+                            minimumFractionDigits: 0,
+                            maximumFractionDigits: 2
+                        }).format(data), // Format angka dengan format Indonesia
+                        className: 'text-right' // Menampilkan angka di sebelah kanan
+                    },
+                    {
+                        data: "qty_total", // Menampilkan kolom "qty_total"
+                        render: data => new Intl.NumberFormat('id-ID', {
+                            minimumFractionDigits: 0,
+                            maximumFractionDigits: 2
+                        }).format(data), // Format angka dengan format Indonesia
+                        className: 'text-right' // Menampilkan angka di sebelah kanan
+                    },
+                    {
+                        data: "no_batch", // Menampilkan kolom "no_batch"
+                        className: 'text-center' // Menampilkan angka di tengah
+                    }
+                ]
+            });
+
+            // Menampilkan modal detail
+            $('#dataSJDetail').modal('show');
+        });
+
+        // Event listener untuk tombol saveButton
+        $('#saveButton').click(function(e) {
+            e.preventDefault(); // Mencegah form submit default
+
+            // Mengecek apakah ada Surat Jalan yang dipilih
+            if (selectedSJ.length === 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Pemberitahuan',
+                    text: 'Silakan pilih setidaknya satu Surat Jalan untuk melanjutkan proses.',
+                });
+                return; // Menghentikan proses jika tidak ada yang dipilih
+            }
+
+            $('#items-container').empty(); // Kosongkan container form sebelum menambahkan data baru
+
+            // Menambahkan input tersembunyi untuk setiap no_sj yang dipilih
+            selectedSJ.forEach(noSJ => $('#items-container').append(
+                `<input type="hidden" name="no_sj[]" value="${noSJ}">`));
+
+            // Menampilkan konfirmasi kepada pengguna sebelum melanjutkan pengiriman data
             Swal.fire({
                 title: 'Apakah data yang anda checklist sudah benar?',
                 icon: 'question',
@@ -188,49 +201,57 @@ Tambah Invoice
                 cancelButtonText: 'Cek Lagi',
             }).then(result => {
                 if (result.isConfirmed) {
+                    // Mengirim data ke server jika pengguna menekan 'Sudah'
                     $.ajax({
                         url: "{{ route('penjualan.storeINV') }}",
                         method: 'POST',
                         data: {
-                            no_sj: selectedSJ,
-                            _token: '{{ csrf_token() }}',
+                            no_sj: selectedSJ, // Data no_sj yang dipilih
+                            _token: '{{ csrf_token() }}', // Token CSRF untuk keamanan
                         },
                         cache: false,
                         success: response => {
-                                Swal.fire({
-                                    icon: response.code === 200 ? 'success' :
-                                        'error',
-                                    title: response.code === 200 ? 'Sukses' :
-                                        'Error',
-                                    text: response.message,
-                                }).then(() => location.reload());
-                            },
-                            error: () => {
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: 'Error',
-                                    text: 'Terjadi kesalahan, silakan coba lagi.',
-                                }).then(() => location.reload());
-                            }
+                            // Menampilkan notifikasi berdasarkan respons dari server
+                            Swal.fire({
+                                icon: response.code === 200 ? 'success' : 'error',
+                                title: response.code === 200 ? 'Sukses' : 'Error',
+                                text: response.message,
+                            }).then(() => location
+                        .reload()); // Refresh halaman setelah aksi selesai
+                        },
+                        error: () => {
+                            // Menampilkan notifikasi jika terjadi error
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: 'Terjadi kesalahan, silakan coba lagi.',
+                            }).then(() => location.reload()); // Refresh halaman setelah error
+                        }
                     });
                 }
             });
-        }
-    });
+        });
 </script>
 @endpush
 
 @section('content')
 <div class="row">
-    <div class="col-12">
+    <div class="col-xl-12">
         <div class="page-title-box d-sm-flex align-items-center justify-content-between">
             <h4 class="mb-sm-0 font-size-18">Tambah Invoice</h4>
+
+            <div class="page-title-right">
+                <ol class="breadcrumb m-0">
+                    <li class="breadcrumb-item"><a href="{{ route('penjualan.indexHistoryINV') }}">History Invoice</a></li>
+                    <oice class="breadcrumb-item active">Tambah Invoice</oice>
+                </ol>
+            </div>
         </div>
     </div>
 </div>
 
 <div class="row">
-    <div class="col-md-12">
+    <div class="col-xl-12">
         <div class="card">
             <div class="card-body">
                 <form action="{{ route('penjualan.storeINV') }}" method="post" enctype="multipart/form-data">
@@ -257,7 +278,6 @@ Tambah Invoice
                             <i class="bx bx bxs-save align-middle me-2 font-size-18"></i>Simpan
                         </button>
                     </div>
-                    <!-- Hidden Input Container -->
                     <div id="items-container"></div>
                 </form>
             </div>

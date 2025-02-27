@@ -1,72 +1,74 @@
 @extends('layouts.app')
 
 @section('title')
-Surat Jalan
+    Surat Jalan
 @endsection
 
 @push('after-app-style')
-<!-- Sweet Alert-->
-<link href="{{ asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-<style>
-    .select2-container .select2-selection--single {
-        padding: 0.2rem 0.2rem;
-        height: 38.2px;
-        border-radius: 10px;
-        border: 2px solid #ddd;
-        font-weight: 600;
-        font-size: 14px;
-    }
+    <!-- Sweet Alert-->
+    <link href="{{ asset('assets/libs/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet" type="text/css" />
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <style>
+        .card {
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.4);
+        }
 
-    .select2-container .select2-selection--single:focus,
-    .select2-container--open .select2-selection--single {
-        border-color: #f1b44c;
-    }
+        .select2-container .select2-selection--single {
+            padding: 0.2rem 0.2rem;
+            height: 38.2px;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            font-weight: 600;
+            font-size: 14px;
+        }
 
-    .select2-container--default .select2-results__option {
-        font-weight: 600;
-        font-size: 14px;
-    }
+        .select2-container .select2-selection--single:focus,
+        .select2-container--open .select2-selection--single {
+            border-color: #DDB808;
+        }
 
-    .text-right {
-        text-align: right;
-    }
+        .select2-container--default .select2-results__option {
+            font-weight: 600;
+            font-size: 14px;
+        }
 
-    .text-center {
-        text-align: center;
-    }
+        .text-right {
+            text-align: right;
+        }
 
-    .form-control {
-        border-radius: 10px;
-        border: 2px solid #ddd;
-        cursor: pointer;
-        font-weight: 600;
-        font-size: 14px;
-    }
+        .text-center {
+            text-align: center;
+        }
 
-    .form-control:focus {
-        border-color: #f1b44c;
-        box-shadow: rgba(253, 174, 75, 0.5);
-    }
+        .form-control {
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            font-weight: 600;
+            font-size: 14px;
+        }
 
-    .btn-custom {
-        border-radius: 10px;
-        font-size: 14px;
-        font-weight: 600;
-    }
-</style>
+        .form-control:focus {
+            border-color: #DDB808;
+        }
+
+        .btn-custom {
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+    </style>
 @endpush
 
 @push('after-app-script')
-<script src="{{ asset('assets/libs/datatables.net/js/jquery.dataTables.min.js') }}"></script>
-<script src="{{ asset('assets/libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js') }}"></script>
-<script src="{{ asset('assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js') }}"></script>
-<script src="{{ asset('assets/libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js') }}"></script>
-<script src="{{ asset('assets/js/pages/datatables.init.js') }}"></script>
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="{{ asset('assets/libs/datatables.net/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-responsive/js/dataTables.responsive.min.js') }}"></script>
+    <script src="{{ asset('assets/libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js') }}"></script>
+    <script src="{{ asset('assets/js/pages/datatables.init.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
-<script>
-    let mainTable;
+    <script>
+        let mainTable;
 
         function initializeDataTable(filters = {}) {
             mainTable = $('#datatable').DataTable({
@@ -76,33 +78,36 @@ Surat Jalan
                 },
                 ordering: false,
                 columns: [{
-                        data: 'no_sj'
+                    data: 'no_sj',
+                    className: 'text-center'
+                },
+                {
+                    data: "tgl",
+                    render: function (data) {
+                        return new Date(data).toLocaleDateString('id-ID', {
+                            day: 'numeric',
+                            month: 'long',
+                            year: 'numeric'
+                        });
                     },
-                    {
-                        data: "tgl",
-                        render: function(data) {
-                            return new Date(data).toLocaleDateString('id-ID', {
-                                day: 'numeric',
-                                month: 'long',
-                                year: 'numeric'
-                            });
-                        },
-                        className: 'text-center'
-                    },
-                    {
-                        data: 'no_pol'
-                    },
-                    {
-                        data: 'driver'
-                    },
-                    {
-                        data: 'action'
-                    }
+                    className: 'text-center'
+                },
+                {
+                    data: 'no_pol',
+                    className: 'text-center'
+                },
+                {
+                    data: 'driver',
+                    className: 'text-center'
+                },
+                {
+                    data: 'action'
+                }
                 ],
             });
         }
 
-        $(document).ready(function() {
+        $(document).ready(function () {
             function toggleFilters() {
                 const customerSelected = $('#customer-filter').val() !== '';
                 $('#filter-btn, #date-start, #date-end, #po-filter, #sj-filter').prop('disabled', !
@@ -111,18 +116,16 @@ Surat Jalan
 
             toggleFilters();
 
-            $('#customer-filter').change(function() {
+            $('#customer-filter').change(function () {
                 toggleFilters();
             });
 
-            $('#filter-btn').click(function() {
+            $('#filter-btn').click(function () {
                 const customer = $('#customer-filter').val();
                 const dateStart = $('#date-start').val();
                 const dateEnd = $('#date-end').val();
                 const po = $('#po-filter').val();
                 const sj = $('#sj-filter').val();
-
-                console.log(dateStart, dateEnd);
 
                 const filters = {
                     customer: customer,
@@ -140,7 +143,7 @@ Surat Jalan
                 $('#rowShow').show();
             });
 
-            $('#datatable').on('click', '.btn-detail', function() {
+            $('#datatable').on('click', '.btn-detail', function () {
                 let selectedData = mainTable.row($(this).closest('tr')).data();
                 $("#id-terima").text(selectedData.no_sj);
                 $("#id-cust").text(selectedData.nama);
@@ -162,51 +165,52 @@ Surat Jalan
                     },
                     ordering: false,
                     columns: [{
-                            data: null,
-                            render: (data, type, row, meta) => meta.row + 1
+                        data: null,
+                        render: (data, type, row, meta) => meta.row + 1,
+                        className: 'text-center' // Menampilkan angka di tengah
+                    },
+                    {
+                        data: 'nm_brg',
+                    },
+                    {
+                        data: 'spek',
+                    },
+                    {
+                        data: 'pc',
+                        render: function (data) {
+                            return new Intl.NumberFormat('id-ID', {
+                                minimumFractionDigits: 0,
+                                maximumFractionDigits: 2
+                            }).format(data);
                         },
-                        {
-                            data: 'nm_brg',
+                        className: 'text-right'
+                    },
+                    {
+                        data: 'qty_karton',
+                        render: function (data) {
+                            return new Intl.NumberFormat('id-ID', {
+                                minimumFractionDigits: 0,
+                                maximumFractionDigits: 2
+                            }).format(data);
                         },
-                        {
-                            data: 'spek',
+                        className: 'text-right'
+                    },
+                    {
+                        data: 'qty_total',
+                        render: function (data) {
+                            return new Intl.NumberFormat('id-ID', {
+                                minimumFractionDigits: 0,
+                                maximumFractionDigits: 2
+                            }).format(data);
                         },
-                        {
-                            data: 'pc',
-                            render: function(data) {
-                                return new Intl.NumberFormat('id-ID', {
-                                    minimumFractionDigits: 0,
-                                    maximumFractionDigits: 2
-                                }).format(data);
-                            },
-                            className: 'text-right'
-                        },
-                        {
-                            data: 'qty_karton',
-                            render: function(data) {
-                                return new Intl.NumberFormat('id-ID', {
-                                    minimumFractionDigits: 0,
-                                    maximumFractionDigits: 2
-                                }).format(data);
-                            },
-                            className: 'text-right'
-                        },
-                        {
-                            data: 'qty_total',
-                            render: function(data) {
-                                return new Intl.NumberFormat('id-ID', {
-                                    minimumFractionDigits: 0,
-                                    maximumFractionDigits: 2
-                                }).format(data);
-                            },
-                            className: 'text-right'
-                        },
-                        {
-                            data: 'no_batch',
-                            className: 'text-center'
-                        }
+                        className: 'text-right'
+                    },
+                    {
+                        data: 'no_batch',
+                        className: 'text-center'
+                    }
                     ],
-                    footerCallback: function(row, data, start, end, display) {
+                    footerCallback: function (row, data, start, end, display) {
                         let api = this.api();
                         const calculateTotal = (columnIndex) => {
                             return api.column(columnIndex).data()
@@ -236,138 +240,149 @@ Surat Jalan
                 width: 'resolve'
             });
         });
-</script>
+    </script>
 @endpush
 
 @section('content')
-<!-- start page title -->
-<div class="row">
-    <div class="col-md-12">
-        <div class="page-title-box d-sm-flex align-items-center justify-content-between">
-            <h4 class="mb-sm-0 font-size-18">Surat Jalan</h4>
-        </div>
-    </div>
-</div>
-<!-- end page title -->
-<div class="row">
-    <div class="col-6 col-md-3 me-2 mb-3 p-0">
-        <select id="customer-filter" class="form-select" style="width: 100%">
-            <option value="">-- Pilih Customer --</option>
-            @foreach ($customers as $customer)
-            <option value="{{ $customer->cust_id }}">{{ $customer->nama }}</option>
-            @endforeach
-        </select>
-    </div>
-    <div class="col-5 col-md-3 mb-3 p-0">
-        <button id="filter-btn" class="btn btn-primary waves-effect waves-light btn-custom" disabled>
-            <i class="bx bx-search align-middle me-1 font-size-18"></i>Tampilkan
-        </button>
-    </div>
-</div>
+    <!-- start page title -->
+    <div class="row">
+        <div class="col-xl-12">
+            <div class="page-title-box d-sm-flex align-items-center justify-content-between">
+                <h4 class="mb-sm-0 font-size-18">History Surat Jalan</h4>
 
-<div class="mb-3 d-flex flex-wrap align-items-center">
-    <div class="col-5 col-sm-3 col-md-2">
-        <input type="date" id="date-start" class="form-control" value="{{ now()->startOfMonth()->format('Y-m-d') }}"
-            disabled>
-    </div>
-    <span class="mx-2 fw-bolder">s/d</span>
-    <div class="col-5 col-sm-3 col-md-2">
-        <input type="date" id="date-end" class="form-control" value="{{ now()->format('Y-m-d') }}" disabled>
-    </div>
-</div>
-
-<div class="row mb-3">
-    <div class="col-md-3 mb-3 me-2 p-0">
-        <select id="po-filter" class="form-select" style="width: 100%" disabled>
-            <option value="">-- Pilih No. PO --</option>
-            @foreach ($po_list as $po)
-            <option value="{{ $po->no_po }}">{{ $po->no_po }}</option>
-            @endforeach
-        </select>
-    </div>
-    <div class="col-md-3 p-0">
-        <select id="sj-filter" class="form-select" style="width: 100%" disabled>
-            <option value="">-- Pilih No. SJ --</option>
-            @foreach ($sj_list as $sj)
-            <option value="{{ $sj->no_sj }}">{{ $sj->no_sj }}</option>
-            @endforeach
-        </select>
-    </div>
-</div>
-
-<div class="row" id="rowShow" style="display:none;">
-    <div class="col-md-12">
-        <div class="card">
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table align-middle table-nowrap table-bordered" id="datatable">
-                        <thead class="table-light">
-                            <tr>
-                                <th class="text-center">No. SJ</th>
-                                <th class="text-center">Tanggal</th>
-                                <th class="text-center">Armada</th>
-                                <th class="text-center">Driver</th>
-                                <th class="text-center">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                    </table>
+                <div class="page-title-right">
+                    <ol class="breadcrumb m-0">
+                        <li class="breadcrumb-item"><a href="{{ route('penjualan.createSJ') }}">Tambah Surat Jalan</a></li>
+                        <li class="breadcrumb-item active">History Surat Jalan</li>
+                    </ol>
                 </div>
             </div>
         </div>
     </div>
-</div>
+    <!-- end page title -->
+    <div class="row">
+        <div class="col-6 col-md-3 me-2 mb-3 p-0">
+            <select id="customer-filter" class="form-select" style="width: 100%">
+                <option value="">-- Pilih Customer --</option>
+                @foreach ($customers as $customer)
+                    <option value="{{ $customer->cust_id }}">{{ $customer->nama }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col-5 col-md-3 mb-3 p-0">
+            <button id="filter-btn" class="btn btn-primary waves-effect waves-light btn-custom" disabled>
+                <i class="bx bx-search align-middle me-1 font-size-18"></i>Tampilkan
+            </button>
+        </div>
+    </div>
 
-<div class="modal modal-lg fade" id="detailModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h4 class="modal-title fw-bolder" id="exampleModalLabel">Detail Barang - <span id="id-terima"></span>
-                </h4>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <div class="font-size-14 mb-1">
-                    <strong>Nama Cust :</strong> <span id="id-cust"></span>
-                </div>
-                <div class="font-size-14 mb-1">
-                    <strong>No. PO :</strong> <span id="id-po"></span>
-                </div>
-                <div class="font-size-14 mb-1">
-                    <strong>No. Segel :</strong> <span id="id-segel"></span>
-                </div>
-                <div class="font-size-14 mb-1">
-                    <strong>No. Pol :</strong> <span id="id-pol"></span>
-                </div>
-                <div class="font-size-14 mb-2">
-                    <strong>Driver :</strong> <span id="id-driver"></span>
-                </div>
-                <div class="table-responsive">
-                    <table class="table align-middle table-nowrap table-bordered" id="detail-datatable">
-                        <thead class="table-light">
-                            <tr>
-                                <th class="text-center">No</th>
-                                <th class="text-center">Nama Barang</th>
-                                <th class="text-center">Detail Barang</th>
-                                <th class="text-center">Pita Cukai</th>
-                                <th class="text-center">Qty Karton</th>
-                                <th class="text-center">Qty Pack</th>
-                                <th>No. Batch</th>
-                            </tr>
-                        </thead>
-                        <tbody></tbody>
-                        <tfoot>
-                            <tr>
-                                <th colspan="4" class="text-center">Total :</th>
-                                <th></th>
-                                <th></th>
-                                <th>-</th>
-                            </tr>
-                        </tfoot>
-                    </table>
+    <div class="mb-3 d-flex flex-wrap align-items-center">
+        <div class="col-5 col-sm-3 col-md-2">
+            <input type="date" id="date-start" class="form-control" value="{{ now()->startOfMonth()->format('Y-m-d') }}"
+                disabled>
+        </div>
+        <span class="mx-2 fw-bolder">s/d</span>
+        <div class="col-5 col-sm-3 col-md-2">
+            <input type="date" id="date-end" class="form-control" value="{{ now()->format('Y-m-d') }}" disabled>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-3 mb-3 me-2 p-0">
+            <select id="po-filter" class="form-select" style="width: 100%" disabled>
+                <option value="">-- Pilih No. PO --</option>
+                @foreach ($po_list as $po)
+                    <option value="{{ $po->no_po }}">{{ $po->no_po }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col-md-3 p-0">
+            <select id="sj-filter" class="form-select" style="width: 100%" disabled>
+                <option value="">-- Pilih No. SJ --</option>
+                @foreach ($sj_list as $sj)
+                    <option value="{{ $sj->no_sj }}">{{ $sj->no_sj }}</option>
+                @endforeach
+            </select>
+        </div>
+    </div>
+
+    <div class="row" id="rowShow" style="display:none;">
+        <div class="col-xl-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table align-middle table-nowrap table-bordered" id="datatable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center">No. SJ</th>
+                                    <th class="text-center">Tanggal</th>
+                                    <th class="text-center">Armada</th>
+                                    <th class="text-center">Driver</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
+
+    <div class="modal modal-lg fade" id="detailModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title fw-bolder" id="exampleModalLabel">Detail Barang - <span id="id-terima"></span>
+                    </h4>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="font-size-14 mb-1">
+                        <strong>Nama Cust :</strong> <span id="id-cust"></span>
+                    </div>
+                    <div class="font-size-14 mb-1">
+                        <strong>No. PO :</strong> <span id="id-po"></span>
+                    </div>
+                    <div class="font-size-14 mb-1">
+                        <strong>No. Segel :</strong> <span id="id-segel"></span>
+                    </div>
+                    <div class="font-size-14 mb-1">
+                        <strong>No. Pol :</strong> <span id="id-pol"></span>
+                    </div>
+                    <div class="font-size-14 mb-2">
+                        <strong>Driver :</strong> <span id="id-driver"></span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle table-nowrap table-bordered" id="detail-datatable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center">No</th>
+                                    <th class="text-center">Nama Barang</th>
+                                    <th class="text-center">Detail Barang</th>
+                                    <th class="text-center">Pita Cukai</th>
+                                    <th class="text-center">Qty Karton</th>
+                                    <th class="text-center">Qty Pack</th>
+                                    <th class="text-center">No. Batch</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="4" class="text-center">Total :</th>
+                                    <th></th>
+                                    <th></th>
+                                    <th>-</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div class="mt-3">
+                        <button type="button" class="btn btn-secondary btn-custom"
+                            data-bs-dismiss="modal">Tutup</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
