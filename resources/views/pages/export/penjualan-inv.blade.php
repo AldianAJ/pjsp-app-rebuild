@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -50,6 +51,7 @@
         }
     </style>
 </head>
+
 <body>
     <table class="table-custom" cellpadding="1" cellspacing="0">
         <tr>
@@ -94,29 +96,31 @@
                         </td>
                     </tr>
                     <tr>
-                        <td>No. Invoice <span style="display: inline-block; margin-left: 65px;"></span>: {{
-                            $inv_header->no_inv }}</td>
+                        <td>No. Invoice <span style="display: inline-block; margin-left: 65px;"></span>:
+                            {{ $inv_header->no_inv }}
+                        </td>
                     </tr>
                 </table>
                 <table style="width:100%; font-size: 12px;">
                     <tr>
-                        <td>Tanggal <span style="display: inline-block; margin-left: 80px;"></span>: {{
-                            \Carbon\Carbon::parse($inv_header->tgl_inv)->locale('id')->isoFormat('DD MMMM YYYY') }}</td>
+                        <td>Tanggal <span style="display: inline-block; margin-left: 80px;"></span>:
+                            {{ \Carbon\Carbon::parse($inv_header->tgl_inv)->locale('id')->isoFormat('DD MMMM YYYY') }}
+                        </td>
                     </tr>
                     <tr>
-                        <td>No. PO <span style="display: inline-block; margin-left: 84px;"></span>: {{
-                            $inv_header->no_po
-                            }}</td>
+                        <td>No. PO <span style="display: inline-block; margin-left: 84px;"></span>:
+                            {{ $inv_header->no_po }}
+                        </td>
                     </tr>
                     <tr>
-                        <td>No. SJ <span style="display: inline-block; margin-left: 87px;"></span>: {{
-                            $inv_header->no_sj
-                            }}</td>
+                        <td>No. SJ <span style="display: inline-block; margin-left: 87px;"></span>:
+                            {{ $inv_header->no_sj }}
+                        </td>
                     </tr>
                     <tr>
-                        <td><b>Tgl Jatuh Tempo <span style="display: inline-block; margin-left: 27px;"></span>: {{
-                                \Carbon\Carbon::parse($inv_header->tgl_jt)->locale('id')->isoFormat('DD MMMM YYYY')
-                                }}</b></td>
+                        <td><b>Tgl Jatuh Tempo <span style="display: inline-block; margin-left: 27px;"></span>:
+                                {{ \Carbon\Carbon::parse($inv_header->tgl_jt)->locale('id')->isoFormat('DD MMMM YYYY') }}</b>
+                        </td>
                     </tr>
                 </table>
             </td>
@@ -134,57 +138,71 @@
             <th width="19%">Jumlah</th>
         </tr>
 
-        @php $total = 0; $no = 1; @endphp
+        @php
+            $total = 0;
+            $no = 1;
+        @endphp
+
         @foreach ($inv_details as $detail)
-        <tr>
-            <td class="align-center">{{ $no++ }}</td>
-            <td>{{ $detail->spek }}</td>
-            <td class="align-right">{{ $detail->qty }}</td>
-            <td class="align-center">{{ $detail->satuan }}</td>
-            <td class="align-right">{{ number_format($detail->harga, 0, ',', '.') }}</td>
-            <td class="align-right">{{ $detail->disc_inv }}</td>
-            <td class="align-right">{{ number_format($detail->total, 0, ',', '.') }}</td>
-        </tr>
-        @php $total += $detail->total; @endphp
+                <tr>
+                    <td class="align-center">{{ $no++ }}</td>
+                    <td>{{ $detail->spek }}</td>
+                    <td class="align-right">{{ $detail->qty }}</td>
+                    <td class="align-center">{{ $detail->satuan }}</td>
+                    <td class="align-right">{{ number_format($detail->harga, 0, ',', '.') }}</td>
+                    <td class="align-right">{{ $detail->disc_inv }}</td>
+                    <td class="align-right">{{ number_format($detail->total, 0, ',', '.') }}</td>
+                </tr>
+                @php
+                    $total += $detail->total;
+                @endphp
         @endforeach
     </table>
 
     <table class="table-custom">
         <tr>
-            <td style="width:45%">
+            <td style="width:50%">
                 <table class="table-custom">
                     <tr>
                         <td>Terbilang: {{ $terbilang }}</td>
                     </tr>
                 </table>
-                <table class="table-custom" style="width:65%" border="1" cellpadding="1" cellspacing="0" align="center">
+                <table class="table-custom" style="width:80%; text-align: center;" border="1" cellpadding="1"
+                    cellspacing="0" align="center">
                     <tr>
-                        <td align="center"><b>No. Rek : IBK ac. 030000-14800-1001 An. PT. Putera Jaya Sakti Perkasa</b>
+                        <td><b style="display: block; text-align: center;">No. Rek : IBK ac. 030000-14800-1001 <br>
+                                An. PT. Putera Jaya Sakti Perkasa</b>
                         </td>
                     </tr>
                 </table>
             </td>
-            <td style="width:10%"></td>
+            <td style="width:5%"></td>
             <td style="width:45%">
                 <table class="table-custom" border="1" cellpadding="1" cellspacing="0">
                     <tr>
-                        <td>Total Faktur <span style="display: inline-block; margin-left: 58px;"></span>: <span
-                                style="display: inline-block; margin-left: 103px; padding: 0;">{{
-                                number_format($total, 0,
-                                ',', '.') }}</td>
+                        <td style="border-right: none;">Total Faktur <span
+                                style="display: inline-block; margin-left: 45px;"></span>:</td>
+                        <td style="text-align: right; border-left: none;">{{ number_format($total, 0, ',', '.') }}</td>
                     </tr>
                     <tr>
-                        <td>Uang Muka <span style="display: inline-block; margin-left: 60px;"></span>: </td>
+                        <td style="border-right: none;">Uang Muka <span
+                                style="display: inline-block; margin-left: 47px;"></span>:</td>
+                        <td style="text-align: right; border-left: none;"> </td>
                     </tr>
                 </table>
+
                 <table class="table-custom" border="1" cellpadding="1" cellspacing="0">
                     <tr>
-                        <td>Biaya Ongkos Kirim <span style="display: inline-block; margin-left: 20px;"></span>:
+                        <td style="border-right: none;">Biaya Ongkos Kirim <span
+                                style="display: inline-block; margin-left: 8px;"></span>:</td>
+                        <td style="text-align: right; border-left: none;"> </td>
                     </tr>
                     <tr>
-                        <td>Sisa Pembayaran <span style="display: inline-block; margin-left: 28px;"></span>:<span
-                                style="display: inline-block; margin-left: 108px; padding: 0;"><b>{{
-                                    number_format($total, 0, ',', '.') }}</b></td>
+                        <td style="border-right: none;">Sisa Pembayaran <span
+                                style="display: inline-block; margin-left: 19px;"></span>:</td>
+                        <td style="text-align: right; border-left: none;">
+                            <b>{{ number_format($total, 0, ',', '.') }}</b>
+                        </td>
                     </tr>
                 </table>
             </td>
@@ -199,18 +217,20 @@
             <th>Penerima</th>
         </tr>
         <tr align="center">
-            <td width="15%" height="150px"><span style="display: inline-block; margin-left: 10px;"></span>( <span
+            <td width="15%" height="100px"><span style="display: inline-block; margin-left: 10px;"></span>( <span
                     style="display: inline-block; margin-left: 10px;"></span><b>N A D Y
                     A</b><span style="display: inline-block; margin-left: 10px;"></span> )</td>
             <td width="15%" height="10px"><span style="display: inline-block; margin-left: 18px;">( <span
                         style="display: inline-block; margin-left: 10px;"></span><b>N I T
                         A</b><span style="display: inline-block; margin-left: 10px;"></span> )</td>
-            <td width="15%" height="10px"><span style="display: inline-block; margin-left: 7px;">( <span
-                        style="display: inline-block; margin-left: 80px;"></span>)</td>
+            <td width="14%" height="10px"><span style="display: inline-block; margin-left: 10px;">(<span
+                        style="display: inline-block; margin-left: 10px;"></span><b>D H A N U</b><span
+                        style="display: inline-block; margin-left: 10px;"></span>)</td>
             <td width="15%" height="10px"><span style="display: inline-block; margin-left: 7px;">( <span
                         style="display: inline-block; margin-left: 80px;"></span>)</td>
             <td width="40%"></td>
         </tr>
     </table>
 </body>
+
 </html>

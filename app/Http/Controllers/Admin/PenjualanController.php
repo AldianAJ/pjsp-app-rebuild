@@ -6,13 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Models\Admin\ActUser;
 use App\Models\Admin\Armada;
 use App\Models\Admin\BarangSpek;
-use App\Models\Admin\TrHMSPO;
-use App\Models\Admin\TrHMSPODetail;
+use App\Models\Admin\TrPO;
+use App\Models\Admin\TrPODetail;
+use App\Models\Admin\TrSJ;
+use App\Models\Admin\TrSJDetail;
+use App\Models\Admin\TrSO;
+use App\Models\Admin\TrSODetail;
 use App\Models\Admin\TrInv;
 use App\Models\Admin\TrInvDetail;
 use App\Models\Admin\TrInvSum;
-use App\Models\Admin\TrSJ;
-use App\Models\Admin\TrSJDetail;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -20,6 +22,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\HistoryInvoiceExport;
+use App\Exports\HistoryTagihanExport;
 use NumberToWords\NumberToWords;
 use Yajra\DataTables\DataTables;
 
@@ -34,7 +37,6 @@ class PenjualanController extends Controller
     public function createPO(Request $request)
     {
         $user = $this->userAuth();
-
         if ($request->ajax()) {
             $speks = DB::table('m_brg as a')
                 ->join('m_brg_spek as b', 'a.brg_id', '=', 'b.brg_id')
@@ -42,32 +44,36 @@ class PenjualanController extends Controller
                 ->where('b.status', 0)
                 ->where('b.spek_id', 'LIKE', 'BJR%')
                 ->where('b.satuan1', 'Karton')
-                ->orderBy('a.brg_id', 'ASC')
+                ->orderBy('b.spek_id', 'ASC')
                 ->get();
 
             return DataTables::of($speks)->make(true);
         }
 
-        return view('pages.po.create', compact('user'));
+        try {
+            return view('pages.po.create', compact('user'));
+        } catch (\Exception $e) {
+            abort(404);
+        }
     }
 
     public function storePO(Request $request)
     {
         $no_po = $request->no_po;
 
-        if (TrHMSPO::where('no_po', $no_po)->exists()) {
-            return response()->json(['message' => 'No. PO Sudah Tersedia', 'code' => 409], 200);
+        if (TrPO::where('no_po', $no_po)->exists()) {
+            return response()->json(['message' => $no_po . ' Sudah Tersedia', 'code' => 409], 409);
         }
 
         DB::beginTransaction();
         try {
-            $tr_po = TrHMSPO::create([
+            $tr_po = TrPO::create([
                 'no_po' => $no_po,
                 'tgl' => $request->tgl,
             ]);
 
             foreach ($request->items as $item) {
-                TrHMSPODetail::create([
+                TrPODetail::create([
                     'no_po' => $tr_po->no_po,
                     'spek_id' => $item['spek_id'],
                     'qty_po' => $item['qty_po'],
@@ -87,10 +93,10 @@ class PenjualanController extends Controller
 
             DB::commit();
 
-            return response()->json(['message' => 'Data PO berhasil ditambahkan', 'code' => 200], 200);
+            return response()->json(['message' => 'Data ' . $no_po .  ' berhasil ditambahkan', 'code' => 200], 200);
         } catch (\Exception $ex) {
             DB::rollBack();
-            return response()->json(['message' => $ex->getMessage(), 'code' => 500], 200);
+            return response()->json(['message' => $ex->getMessage(), 'code' => 500], 500);
         }
     }
 
@@ -100,7 +106,7 @@ class PenjualanController extends Controller
         $path = 'penjualan.';
 
         if ($request->ajax()) {
-            $tr_po = TrHMSPO::where('status', 0);
+            $tr_po = TrPO::where('status', 0);
 
             $request->date_start ? $tr_po->where('tgl', '>=', $request->date_start) : null;
             $request->date_end ? $tr_po->where('tgl', '<=', $request->date_end) : null;
@@ -110,17 +116,17 @@ class PenjualanController extends Controller
                 ->addColumn('action', function ($object) use ($path, $user) {
                     $no = str_replace('/', '_', $object->no_po);
                     $html = '';
-                    if ($user->role == 'gdb' || $user->role == 'finance1') {
-                        $html = '<a href="' . route($path . 'editHistoryPO', ['no_po' => $no]) . '" class="btn btn-success waves-effect waves-light mx-1" style="border-radius: 10px; font-size: 14px; font-weight: 600;">'
-                            . ' <i class="bx bx-edit align-middle me-2 font-size-18"></i> Edit</a>';
+                    if ($user->role == 'gdb') {
+                        $html = '<a href="' . route($path . 'editHistoryPO', ['no_po' => $no]) . '" class="btn btn-success waves-effect waves-light mx-1" style="border-radius: 10px; font-weight: 600;">'
+                            . ' <i class="bx bx-edit align-middle me-1 font-size-16"></i> Edit</a>';
                     }
 
-                    $html .= '<button class="btn btn-secondary waves-effect waves-light btn-detail mx-1" style="border-radius: 10px; font-size: 14px; font-weight: 600;" data-bs-toggle="modal" data-bs-target="#detailModal">'
-                        . '<i class="bx bx-detail font-size-18 align-middle me-2"></i> Detail</button>';
+                    $html .= '<button class="btn btn-secondary waves-effect waves-light btn-detail mx-1" style="border-radius: 10px; font-weight: 600;" data-bs-toggle="modal" data-bs-target="#detailModal">'
+                        . '<i class="bx bx-detail align-middle me-1 font-size-16"></i> Detail</button>';
 
                     if ($user->role == 'gdb') {
-                        $html .= '<button class="btn btn-danger waves-effect waves-light mx-1 btn-delete" style="border-radius: 10px; font-size: 14px; font-weight: 600;">'
-                            . ' <i class="bx bx-trash align-middle me-2 font-size-18" ></i> Hapus</button>';
+                        $html .= '<button class="btn btn-danger waves-effect waves-light mx-1 btn-delete" style="border-radius: 10px; font-weight: 600;">'
+                            . ' <i class="bx bx-trash align-middle me-1 font-size-16" ></i> Hapus</button>';
                     }
 
                     return $html;
@@ -129,12 +135,16 @@ class PenjualanController extends Controller
                 ->make(true);
         }
 
-        return view('pages.po.index', compact('user'));
+        try {
+            return view('pages.po.index', compact('user'));
+        } catch (\Exception $e) {
+            abort(404);
+        }
     }
 
-    public function detailHistoryPO(Request $request)
+    private function getDetailNoPO($no_po)
     {
-        $details = DB::table('tr_hms_po as a')
+        return DB::table('tr_hms_po as a')
             ->join('tr_hms_po_detail as b', 'a.no_po', '=', 'b.no_po')
             ->join('m_brg_spek as c', 'b.spek_id', '=', 'c.spek_id')
             ->join('m_brg as d', 'c.brg_id', '=', 'd.brg_id')
@@ -142,9 +152,14 @@ class PenjualanController extends Controller
             ->where('b.status', 0)
             ->where('c.status', 0)
             ->where('d.status', 0)
-            ->where('b.no_po', $request->no_po)
-            ->orderby('c.spek_id', 'ASC')
+            ->where('b.no_po', $no_po)
+            ->orderby('b.id', 'ASC')
             ->get();
+    }
+
+    public function detailHistoryPO(Request $request)
+    {
+        $details = $this->getDetailNoPO($request->no_po);
 
         return DataTables::of($details)->make(true);
     }
@@ -154,42 +169,14 @@ class PenjualanController extends Controller
         $user = $this->userAuth();
         $no_pos = str_replace('_', '/', $no_po);
 
-        $tgl = TrHMSPO::where('no_po', $no_pos)
+        $tgl = TrPO::where('no_po', $no_pos)
             ->where('status', 0)
             ->value('tgl');
 
         if ($request->ajax()) {
-            $type = $request->type;
-            if ($type == 'newItems') {
-                $newItems = DB::table('m_brg as a')
-                    ->join('m_brg_spek as b', 'a.brg_id', '=', 'b.brg_id')
-                    ->select('a.brg_id', 'a.nm_brg', 'b.spek_id', 'b.spek', 'b.satuan1', 'b.konversi1')
-                    ->where('a.status', 0)
-                    ->where('b.status', 0)
-                    ->where('b.spek_id', 'LIKE', 'BJR%')
-                    ->where('b.satuan1', 'Karton')
-                    ->orderby('b.spek_id', 'ASC')
-                    ->get();
+            $details = $this->getDetailNoPO($no_pos);
 
-                $groupedItems = $newItems->groupBy('brg_id');
-
-                return response()->json([
-                    'groupedItems' => $groupedItems,
-                ]);
-            } elseif ($type == 'details') {
-                $details = DB::table('tr_hms_po_detail as a')
-                    ->join('m_brg_spek as b', 'a.spek_id', '=', 'b.spek_id')
-                    ->join('m_brg as c', 'b.brg_id', '=', 'c.brg_id')
-                    ->select('a.id', 'b.spek_id', 'b.spek', 'c.brg_id', 'c.nm_brg', 'a.qty_po', 'a.satuan_po', 'a.harga_po', 'a.total', 'a.tgl_krm', 'b.konversi1')
-                    ->where('a.status', 0)
-                    ->where('b.status', 0)
-                    ->where('c.status', 0)
-                    ->where('a.no_po', $no_pos)
-                    ->orderby('b.spek_id', 'ASC')
-                    ->get();
-
-                return DataTables::of($details)->make(true);
-            }
+            return DataTables::of($details)->make(true);
         }
 
         return view('pages.po.edit', compact('user', 'no_po', 'no_pos', 'tgl'));
@@ -207,35 +194,36 @@ class PenjualanController extends Controller
             if (!empty($request->items)) {
                 foreach ($request->items as $item) {
                     if ($last == 'edit') {
-                        $data_tr_po_detail = TrHMSPODetail::where('no_po', $no_po)
+                        $data_tr_po_detail = TrPODetail::where('no_po', $no_po)
                             ->where('id', $item['id'])
-                            ->where('spek_id', $item['spek_id'])
                             ->first();
 
                         if ($data_tr_po_detail) {
-                            $nama = BarangSpek::where('spek_id', $item['spek_id'])->value('spek');
+                            $details_po = DB::table('tr_hms_po_detail as a')
+                                ->join('m_brg_spek as b', 'a.spek_id', '=', 'b.spek_id')
+                                ->select('b.spek', 'a.satuan_po')
+                                ->where('a.id', $item['id'])
+                                ->first();
+
                             $data_tr_po_detail->update([
                                 'qty_po' => $item['qty_po'],
-                                'harga_po' => $item['harga_po'],
-                                'total' => $item['total'],
+                                'harga_po' => $item['harga_per_unit'],
+                                'total' => $item['total_harga'],
                                 'tgl_krm' => $item['tgl_krm'],
                             ]);
-                            $responseMessageEdit = 'Data ' . $nama . ' berhasil diubah. Menjadi Qty : ' . $item['qty_po'];
+                            $responseMessageEdit = 'Data ' . $details_po->spek . ' berhasil diubah. Menjadi Qty : ' . $item['qty_po'] . ' ' . $details_po->satuan_po;
                         }
                     } elseif ($last == 'create') {
-                        $nama = BarangSpek::where('spek_id', $item['spek_id'])->value('spek');
-                        TrHMSPODetail::create([
+                        TrPODetail::create([
                             'no_po' => $no_po,
                             'spek_id' => $item['spek_id'],
                             'qty_po' => $item['qty_po'],
-                            'satuan_po' => $item['satuan_po'],
+                            'satuan_po' => $item['satuan1'],
                             'harga_po' => $item['harga_po'],
-                            'total' => $item['total'],
-                            'isi_karton' => $item['isi_karton'],
-                            'harga_pack' => $item['harga_po'] / $item['isi_karton'],
+                            'total' => $item['harga_per_unit'],
                             'tgl_krm' => $item['tgl_krm'],
                         ]);
-                        $responseMessageCreate = 'Data ' . $nama . ' berhasil ditambahkan. dengan Qty : ' . $item['qty_po'] . ' ' . $item['satuan_po'];
+                        $responseMessageCreate = 'Data item baru berhasil ditambahkan';
                     }
                 }
             }
@@ -255,30 +243,45 @@ class PenjualanController extends Controller
 
         DB::beginTransaction();
         try {
-            TrHMSPO::where('no_po', $no_pos)->update(['status' => 1]);
+            TrPO::where('no_po', $no_pos)->delete();
+            TrPODetail::where('no_po', $no_pos)->delete();
+
+            ActUser::create([
+                'user_id' => Auth::id(),
+                'modul' => 'PO',
+                'aktivitas' => 'Hapus semua',
+            ]);
             DB::commit();
 
-            return response()->json(['message' => 'Data transaksi berhasil dihapus']);
+            return response()->json(['message' => 'Data ' . $no_pos . ' berhasil dihapus']);
         } catch (\Exception $ex) {
             return response()->json(['message' => $ex->getMessage()], 400);
         }
     }
 
-    public function POdestroyDetail(Request $request, string $no_po)
+    public function POdestroyDetail(Request $request)
     {
-        $no_pos = str_replace('-', '/', $no_po);
         $responseMessage = '';
         DB::beginTransaction();
 
         try {
-            $spek_id = $request->spek_id;
-            $spek = BarangSpek::where('spek_id', $spek_id)->value('spek');
+            $id = $request->id;
 
-            TrHMSPODetail::where('no_po', $no_pos)
-                ->where('spek_id', $spek_id)
-                ->update(['status' => 1]);
+            $detail_po = DB::table('tr_hms_po_detail as a')
+                ->join('m_brg_spek as b', 'a.spek_id', '=', 'b.spek_id')
+                ->select('b.spek')
+                ->where('a.id', $id)
+                ->first();
 
-            $responseMessage = 'Data ' . $spek . ' berhasil dihapus';
+            TrPoDetail::where('id', $id)->update(['status' => 1]);
+
+            $responseMessage = 'Data ' . $detail_po->spek . ' berhasil dihapus';
+
+            ActUser::create([
+                'user_id' => Auth::id(),
+                'modul' => 'PO',
+                'aktivitas' => 'Hapus detail item',
+            ]);
             DB::commit();
 
             return response()->json(['code' => 200, 'message' => $responseMessage]);
@@ -288,29 +291,37 @@ class PenjualanController extends Controller
         }
     }
 
+    private function getSisaPO($no_po)
+    {
+        return DB::table('v_updatehms as a')
+            ->join('m_brg_spek as b', 'a.spek_id', '=', 'b.spek_id')
+            ->join('m_brg as c', 'b.brg_id', '=', 'c.brg_id')
+            ->select('b.spek_id', 'c.nm_brg', 'b.spek', 'a.qty_po', 'a.qty_krm', 'a.selisih', 'b.satuan1', 'b.konversi1', 'b.satuan2')
+            ->where('a.status', 0)
+            ->where('b.status', 0)
+            ->where('c.status', 0)
+            ->where('a.no_po', $no_po)
+            ->orderby('b.spek_id', 'ASC')
+            ->get();
+    }
+
     public function createSJ(Request $request)
     {
         $user = $this->userAuth();
-        $hms_poo = TrHMSPO::with('tr_hms_po_detail')->where('status', 0)->get();
+        $poo = TrPO::where('status', 0)->get();
         $armadas = Armada::where('status', 0)->get();
 
         if ($request->ajax()) {
-            $no_po = $request->no_po;
-            $speks = DB::table('v_updatehms as a')
-                ->join('m_brg_spek as b', 'a.spek_id', '=', 'b.spek_id')
-                ->join('m_brg as c', 'b.brg_id', '=', 'c.brg_id')
-                ->select('b.spek_id', 'c.nm_brg', 'b.spek', 'a.qty_po', 'a.qty_krm', 'a.selisih', 'b.satuan1', 'b.konversi1', 'b.satuan2')
-                ->where('a.status', 0)
-                ->where('b.status', 0)
-                ->where('c.status', 0)
-                ->where('a.no_po', $no_po)
-                ->orderby('b.spek_id', 'ASC')
-                ->get();
+            $speks = $this->getSisaPO($request->no_po);
 
             return DataTables::of($speks)->make(true);
         }
 
-        return view('pages.surat-jalan.create', compact('user', 'hms_poo', 'armadas'));
+        try {
+            return view('pages.surat-jalan.create', compact('user', 'poo', 'armadas'));
+        } catch (\Exception $e) {
+            abort(404);
+        }
     }
 
     public function storeSJ(Request $request)
@@ -339,7 +350,7 @@ class PenjualanController extends Controller
 
         // Periksa jika nomor invoice sudah ada
         if (TrSJ::where('no_sj', $no_sj)->exists()) {
-            return response()->json(['message' => 'No. Surat Jalan Sudah Tersedia', 'code' => 409], 200);
+            return response()->json(['message' => $no_sj . ' Sudah Tersedia', 'code' => 409], 409);
         }
 
         DB::beginTransaction();
@@ -356,9 +367,8 @@ class PenjualanController extends Controller
             foreach ($items as $item) {
                 $id_po = DB::table('tr_hms_po as a')
                     ->join('tr_hms_po_detail as b', 'a.no_po', '=', 'b.no_po')
-                    ->select('b.id')
-                    ->where('b.spek_id', $item['spek_id'])
                     ->where('a.no_po', $request->no_po)
+                    ->where('b.spek_id', $item['spek_id'])
                     ->value('id');
 
                 TrSJDetail::create([
@@ -380,10 +390,10 @@ class PenjualanController extends Controller
 
             DB::commit();
 
-            return response()->json(['message' => 'Data surat jalan berhasil ditambahkan', 'code' => 200], 200);
+            return response()->json(['message' => 'Data ' . $no_sj . ' berhasil ditambahkan', 'code' => 200], 200);
         } catch (\Exception $ex) {
             DB::rollBack();
-            return response()->json(['message' => $ex->getMessage(), 'code' => 500], 200);
+            return response()->json(['message' => $ex->getMessage(), 'code' => 500], 500);
         }
     }
 
@@ -397,7 +407,6 @@ class PenjualanController extends Controller
 
         $customers = DB::table('m_cust')->select('cust_id', 'nama')->where('status', 0)->get();
         $po_list = DB::table('tr_hms_po')->select('no_po')->where('status', 0)->get();
-
         $sj_list = DB::table('tr_sj')->select('no_sj')->where('status', 0)->whereMonth('tgl', '=', now()->month)->get();
 
         if ($request->ajax()) {
@@ -422,15 +431,15 @@ class PenjualanController extends Controller
                     $no = str_replace('/', '_', $object->no_sj);
                     $html = '';
                     if ($user->role == 'gdb' || $user->role == 'gbj1') {
-                        $html = '<a href="' . route($path . 'editHistorySJ', ['no_sj' => $no]) . '" class="btn btn-success waves-effect waves-light me-2" style="border-radius: 10px; font-size: 14px; font-weight: 600;">'
-                            . ' <i class="bx bx-edit align-middle me-2 font-size-18"></i> Edit</a>';
+                        $html = '<a href="' . route($path . 'editHistorySJ', ['no_sj' => $no]) . '" class="btn btn-success waves-effect waves-light me-2" style="border-radius: 10px; font-weight: 600;">'
+                            . ' <i class="bx bx-edit align-middle me-1 font-size-16"></i> Edit</a>';
                     }
 
-                    $html .= '<button class="btn btn-secondary waves-effect waves-light btn-detail me-2" style="border-radius: 10px; font-size: 14px; font-weight: 600;" data-bs-toggle="modal" data-bs-target="#detailModal">'
-                        . '<i class="bx bx-detail font-size-18 align-middle me-2"></i> Detail</button>';
+                    $html .= '<button class="btn btn-secondary waves-effect waves-light btn-detail me-2" style="border-radius: 10px; font-weight: 600;" data-bs-toggle="modal" data-bs-target="#detailModal">'
+                        . '<i class="bx bx-detail font-size-16 align-middle me-1"></i> Detail</button>';
 
-                    $html .= '<a href="' . route($path . 'SJexportPDF', ['no_sj' => $no]) . '" class="btn btn-primary waves-effect waves-light" style="border-radius: 10px; font-size: 14px; font-weight: 600;">'
-                        . ' <i class="bx bx-printer align-middle me-2 font-size-18"></i> Cetak PDF</a>';
+                    $html .= '<a href="' . route($path . 'SJexportPDF', ['no_sj' => $no]) . '" class="btn btn-primary waves-effect waves-light" style="border-radius: 10px; font-weight: 600;">'
+                        . ' <i class="bx bx-printer align-middle me-1 font-size-16"></i> Cetak PDF</a>';
 
                     return $html;
                 })
@@ -438,7 +447,33 @@ class PenjualanController extends Controller
                 ->make(true);
         }
 
-        return view('pages.surat-jalan.index', compact('user', 'customers', 'po_list', 'sj_list'));
+        try {
+            return view('pages.surat-jalan.index', compact('user', 'customers', 'po_list', 'sj_list'));
+        } catch (\Exception $e) {
+            abort(404);
+        }
+    }
+
+    private function getDetailNoSJ($no_sj)
+    {
+        return DB::table('tr_sj as a')
+            ->join('tr_sj_detail as b', 'a.no_sj', '=', 'b.no_sj')
+            ->join('m_brg_spek as c', 'b.spek_id', '=', 'c.spek_id')
+            ->join('m_brg as d', 'c.brg_id', '=', 'd.brg_id')
+            ->where('a.status', 0)
+            ->where('b.status', 0)
+            ->where('c.status', 0)
+            ->where('d.status', 0)
+            ->where('a.no_sj', $no_sj)
+            ->orderby('b.id', 'ASC')
+            ->get();
+    }
+
+    public function detailHistorySJ(Request $request)
+    {
+        $details = $this->getDetailNoSJ($request->no_sj);
+
+        return DataTables::of($details)->make(true);
     }
 
     public function editHistorySJ(Request $request, string $no_sj)
@@ -446,14 +481,12 @@ class PenjualanController extends Controller
         $user = $this->userAuth();
         $no_suja = str_replace('_', '/', $no_sj);
 
-        $no_pos = TrSJ::where('no_sj', $no_suja)
-            ->where('status', 0)->value('no_po');
+        $header_sj = TrSJ::where('status', 0)->where('no_sj', $no_suja)->first();
 
-        $tgl = TrSJ::where('no_sj', $no_suja)
-            ->where('status', 0)->value('tgl');
-
-        $segels = TrSJ::where('no_sj', $no_suja)
-            ->where('status', 0)->value('no_segel');
+        $no_pos = $header_sj->no_po;
+        $tgls = $header_sj->tgl;
+        $segels = $header_sj->no_segel;
+        $drivers = $header_sj->driver;
 
         $data_pol = DB::table('tr_sj as a')
             ->join('m_armada as b', 'a.no_pol', '=', 'b.no_pol')
@@ -464,23 +497,11 @@ class PenjualanController extends Controller
 
         $pols = Armada::where('status', 0)->get();
 
-        $drivers = TrSJ::where('no_sj', $no_suja)
-            ->where('status', 0)->value('driver');
-
         if ($request->ajax()) {
             $type = $request->type;
 
             if ($type == 'newItems') {
-                $newItems = DB::table('v_updatehms as a')
-                    ->join('m_brg_spek as b', 'a.spek_id', '=', 'b.spek_id')
-                    ->join('m_brg as c', 'b.brg_id', '=', 'c.brg_id')
-                    ->select('b.spek_id', 'c.nm_brg', 'b.spek', 'a.qty_po', 'a.selisih', 'b.satuan1', 'b.konversi1', 'b.satuan2', 'a.no_po')
-                    ->where('a.status', 0)
-                    ->where('b.status', 0)
-                    ->where('c.status', 0)
-                    ->where('a.no_po', $no_pos)
-                    ->orderby('b.spek_id', 'ASC')
-                    ->get();
+                $newItems = $this->getSisaPO($no_pos);
 
                 return DataTables::of($newItems)->make(true);
             } elseif ($type == 'details') {
@@ -488,20 +509,24 @@ class PenjualanController extends Controller
                     ->join('m_brg_spek as b', 'a.spek_id', '=', 'b.spek_id')
                     ->join('m_brg as c', 'b.brg_id', '=', 'c.brg_id')
                     ->join('v_updatehms as d', 'a.id_po_detail', '=', 'd.id')
-                    ->select('a.id', 'b.spek_id', 'b.spek', 'a.qty_karton', 'a.qty_total', 'b.konversi1', 'a.no_batch', 'b.satuan1', 'b.satuan2', 'c.nm_brg', 'd.qty_po', 'a.id_po_detail', 'd.selisih')
+                    ->select('a.id', 'b.spek_id', 'b.spek', 'a.qty_karton', 'a.qty_total', 'b.konversi1', 'a.no_batch', 'b.satuan1', 'b.satuan2', 'c.nm_brg', 'd.qty_po', 'a.id_po_detail', 'd.selisih', 'd.qty_krm')
                     ->where('a.status', 0)
                     ->where('b.status', 0)
                     ->where('c.status', 0)
                     ->where('d.status', 0)
                     ->where('a.no_sj', $no_suja)
-                    ->orderby('b.spek_id', 'ASC')
+                    ->orderby('a.id', 'ASC')
                     ->get();
 
                 return DataTables::of($details)->make(true);
             }
         }
 
-        return view('pages.surat-jalan.edit', compact('user', 'no_pos', 'tgl', 'segels', 'data_pol', 'pols', 'drivers', 'no_sj', 'no_suja'));
+        try {
+            return view('pages.surat-jalan.edit', compact('user', 'no_pos', 'tgls', 'segels', 'data_pol', 'pols', 'drivers', 'no_sj', 'no_suja'));
+        } catch (\Exception $e) {
+            abort(404);
+        }
     }
 
     public function updateHistorySJ(Request $request, string $no_sj)
@@ -519,20 +544,26 @@ class PenjualanController extends Controller
                     if ($last == 'edit') {
                         $data_tr_sj_detail = TrSJDetail::where('no_sj', operator: $no_suja)
                             ->where('id', $item['id'])
-                            ->where('spek_id', $item['spek_id'])
                             ->first();
 
                         if ($data_tr_sj_detail) {
-                            $nama = BarangSpek::where('spek_id', $item['spek_id'])->value('spek');
-                            $ket = "{$item['qty_karton']} {$item['satuan1']} @{$item['qty_total']} {$item['satuan2']}";
+                            $detail_sj = DB::table('tr_sj_detail as a')
+                                ->join('m_brg_spek as b', 'a.spek_id', '=', 'b.spek_id')
+                                ->select('b.spek', 'b.satuan1', 'b.konversi1', 'b.satuan2')
+                                ->where('a.id', $item['id'])
+                                ->first();
+
+                            $konversiFormatted = (int) $detail_sj->konversi1;
+                            $ket = "{$item['qty_karton_baru']} {$detail_sj->satuan1} @{$konversiFormatted} {$detail_sj->satuan2}";
+
                             $data_tr_sj_detail->update([
-                                'qty_karton' => $item['qty_karton'],
+                                'qty_karton' => $item['qty_karton_baru'],
                                 'qty_total' => $item['qty_total'],
                                 'no_batch' => $item['no_batch'],
                                 'ket' => $ket,
                                 'cek' => 1,
                             ]);
-                            $responseMessageEdit = 'Data ' . $nama . ' berhasil diubah. Menjadi Qty : ' . $item['qty_karton'] . ' ' . $item['satuan1'];
+                            $responseMessageEdit = 'Data ' . $detail_sj->spek . ' berhasil diubah. Menjadi Qty : ' . $item['qty_karton_baru'] . ' ' . $detail_sj->satuan1;
                         }
 
                         ActUser::create([
@@ -541,12 +572,11 @@ class PenjualanController extends Controller
                             'aktivitas' => 'Edit detail',
                         ]);
                     } elseif ($last == 'create') {
-                        $nama = BarangSpek::where('spek_id', $item['spek_id'])->value('spek');
                         $id_po = DB::table('tr_hms_po as a')
                             ->join('tr_hms_po_detail as b', 'a.no_po', '=', 'b.no_po')
-                            ->where('b.spek_id', $item['spek_id'])
                             ->where('a.no_po', $item['no_po'])
-                            ->first()->id;
+                            ->where('b.spek_id', $item['spek_id'])
+                            ->value('id');
 
                         TrSJDetail::create([
                             'no_sj' => $no_suja,
@@ -557,7 +587,7 @@ class PenjualanController extends Controller
                             'ket' => "{$item['qty_karton']} {$item['satuan1']} @{$item['konversi1']} {$item['satuan2']}",
                             'id_po_detail' => $id_po,
                         ]);
-                        $responseMessageCreate = 'Data barang berhasil ditambahkan.';
+                        $responseMessageCreate = 'Data item baru berhasil ditambahkan.';
 
                         ActUser::create([
                             'user_id' => Auth::id(),
@@ -573,7 +603,7 @@ class PenjualanController extends Controller
                     'no_pol' => $request->no_pol,
                     'driver' => $request->driver,
                 ]);
-                $responseMessageHeader = 'Data transaksi berhasil diubah.';
+                $responseMessageHeader = 'Data No. ' . $no_suja . ' berhasil diubah.';
 
                 ActUser::create([
                     'user_id' => Auth::id(),
@@ -587,26 +617,8 @@ class PenjualanController extends Controller
             return response()->json(['code' => 200, 'messageCreate' => $responseMessageCreate, 'messageEdit' => $responseMessageEdit, 'messageHeader' => $responseMessageHeader]);
         } catch (\Exception $ex) {
             DB::rollBack();
-            return response()->json(['message' => $ex->getMessage(), 'code' => 500], 200);
+            return response()->json(['message' => $ex->getMessage(), 'code' => 500], 500);
         }
-    }
-
-    public function detailHistorySJ(Request $request)
-    {
-        $details = DB::table('tr_sj as a')
-            ->join('tr_sj_detail as b', 'a.no_sj', '=', 'b.no_sj')
-            ->join('m_brg_spek as c', 'b.spek_id', '=', 'c.spek_id')
-            ->join('m_brg as d', 'c.brg_id', '=', 'd.brg_id')
-            ->select('c.spek', 'd.nm_brg', 'c.pc', 'b.qty_karton', 'b.qty_total', 'b.no_batch')
-            ->where('a.status', 0)
-            ->where('b.status', 0)
-            ->where('c.status', 0)
-            ->where('d.status', 0)
-            ->where('a.no_sj', $request->no_sj)
-            ->orderby('c.spek_id', 'ASC')
-            ->get();
-
-        return DataTables::of($details)->make(true);
     }
 
     public function SJdestroyHeader(string $no_sj)
@@ -615,32 +627,45 @@ class PenjualanController extends Controller
         DB::beginTransaction();
 
         try {
-            TrSJ::where('no_sj', $no_suja)->update(['status' => 1]);
+            TrSJ::where('no_sj', $no_suja)->delete();
+            TrSJDetail::where('no_sj', $no_suja)->delete();
+
+            ActUser::create([
+                'user_id' => Auth::id(),
+                'modul' => 'Surat jalan',
+                'aktivitas' => 'Hapus semua',
+            ]);
             DB::commit();
 
-            return response()->json(['message' => 'Data transaksi berhasil dihapus']);
+            return response()->json(['message' => 'Data ' . $no_suja . ' berhasil dihapus']);
         } catch (\Exception $ex) {
             return response()->json(['message' => $ex->getMessage()], 400);
         }
     }
 
-    public function SJdestroyDetail(Request $request, string $no_sj)
+    public function SJdestroyDetail(Request $request)
     {
-        $no_suja = str_replace('_', '/', $no_sj);
         $responseMessage = '';
 
         DB::beginTransaction();
         try {
             $id = $request->id;
-            $spek_id = $request->spek_id;
-            $spek = BarangSpek::where('spek_id', $spek_id)->value('spek');
 
-            TrSJDetail::where('no_sj', $no_suja)
+            $detail_sj = DB::table('tr_sj_detail as a')
+                ->join('m_brg_spek as b', 'a.spek_id', '=', 'b.spek_id')
+                ->select('b.spek')
                 ->where('id', $id)
-                ->where('spek_id', $spek_id)
-                ->update(['status' => 1, 'cek' => 2]);
+                ->first();
 
-            $responseMessage = 'Data ' . $spek . ' berhasil dihapus';
+            TrSJDetail::where('id', $id)->update(['status' => 1]);
+
+            $responseMessage = 'Data ' . $detail_sj->spek . ' berhasil dihapus';
+
+            ActUser::create([
+                'user_id' => Auth::id(),
+                'modul' => 'Surat jalan',
+                'aktivitas' => 'Hapus detail item',
+            ]);
             DB::commit();
 
             return response()->json(['code' => 200, 'message' => $responseMessage]);
@@ -661,22 +686,15 @@ class PenjualanController extends Controller
             ->where('a.no_sj', $no_suja)
             ->first();
 
-        $sj_details = DB::table('tr_sj as a')
-            ->join('tr_sj_detail as b', 'a.no_sj', '=', 'b.no_sj')
-            ->join('m_brg_spek as c', 'b.spek_id', '=', 'c.spek_id')
-            ->select('a.no_sj', 'c.spek', 'c.pc', 'b.qty_karton', 'b.qty_total', 'b.ket', 'b.no_batch')
-            ->where('a.status', 0)
-            ->where('b.status', 0)
-            ->where('c.status', 0)
-            ->where('a.no_sj', $no_suja)
-            ->orderby('c.spek_id', 'ASC')
-            ->get();
+        $sj_details = $this->getDetailNoSJ($no_suja);
 
-        $title = 'Laporan Surat Jalan ' . $no_sj;
-
-        $pdf = PDF::loadView('pages.export.penjualan-sj', compact('sj_header', 'sj_details', 'title'));
-
-        return $pdf->download($title . '.pdf');
+        try {
+            $title = 'Laporan Surat Jalan ' . $no_sj;
+            $pdf = PDF::loadView('pages.export.penjualan-sj', compact('sj_header', 'sj_details', 'title'));
+            return $pdf->download($title . '.pdf');
+        } catch (\Exception $e) {
+            abort(404);
+        }
     }
 
     public function trackingPO(Request $request)
@@ -688,7 +706,7 @@ class PenjualanController extends Controller
             $type = $request->input('type');
 
             if ($type == 'po') {
-                $po = DB::table('tr_hms_po as a')
+                $po = DB::table('tr_po as a')
                     ->select('a.no_po', 'a.tgl')
                     ->where('a.status', 0);
 
@@ -709,7 +727,7 @@ class PenjualanController extends Controller
 
                 return DataTables::of($barangs)->make(true);
             } elseif ($type == 'detail_po') {
-                $detail_po = DB::table('tr_hms_po_detail as a')
+                $detail_po = DB::table('tr_po_detail as a')
                     ->join('m_brg_spek as b', 'a.spek_id', '=', 'b.spek_id')
                     ->select('a.no_po', 'a.spek_id', 'b.spek', 'a.qty_po', 'qty_krm', 'selisih')
                     ->where('a.status', 0)
@@ -718,8 +736,8 @@ class PenjualanController extends Controller
             } elseif ($type == 'rincian_sj') {
                 $rincian_sj = DB::table('tr_sj as a')
                     ->join('tr_sj_detail as b', 'a.no_sj', '=', 'b.no_sj')
-                    ->join('tr_hms_po as c', 'a.no_po', '=', 'c.no_po')
-                    ->join('tr_hms_po_detail as d', 'c.no_po', '=', 'd.no_po')
+                    ->join('tr_po as c', 'a.no_po', '=', 'c.no_po')
+                    ->join('tr_po_detail as d', 'c.no_po', '=', 'd.no_po')
                     ->join('m_brg_spek as e', 'd.spek_id', '=', 'e.spek_id')
                     ->select('a.no_sj', 'a.tgl', 'b.qty_karton', 'b.no_batch', 'a.no_pol', 'a.no_segel', 'a.driver')
                     ->where('a.status', 0)
@@ -754,87 +772,96 @@ class PenjualanController extends Controller
 
                 return DataTables::of($list_sj)->make(true);
             } elseif ($type == 'list_sj_detail') {
-                $list_sj_detail = DB::table('tr_sj as a')
-                    ->join('tr_sj_detail as b', 'a.no_sj', '=', 'b.no_sj')
-                    ->join('m_brg_spek as c', 'b.spek_id', '=', 'c.spek_id')
-                    ->join('m_brg as d', 'c.brg_id', '=', 'd.brg_id')
-                    ->select('a.no_sj', 'a.tgl', 'd.nm_brg', 'c.spek', 'b.qty_karton', 'b.qty_total', 'b.no_batch')
-                    ->where('a.status', 0)
-                    ->where('b.status', 0)
-                    ->where('c.status', 0)
-                    ->where('d.status', 0)
-                    ->where('a.no_sj', $request->no_sj)
-                    ->orderBy('c.spek_id', 'ASC')
-                    ->get();
+                $list_sj_detail = $this->getDetailNoSJ($request->no_sj);
 
                 return DataTables::of($list_sj_detail)->make(true);
             }
         }
 
-        return view('pages.invoice.create', compact('user'));
+        try {
+            return view('pages.invoice.create', compact('user'));
+        } catch (\Exception $e) {
+            abort(404);
+        }
     }
 
     public function storeINV(Request $request)
     {
-        $no_suja = $request->no_sj;
-        $sj = TrSJ::whereIn('no_sj', $no_suja)->where('status', 0)->first();
+        // Ambil array no_sj dari request
+        $list_no_sj = $request->no_sj;
 
-        if (!$sj) {
-            return response()->json(['message' => 'Data SJ tidak ditemukan', 'code' => 404], 200);
+        // Validasi jika tidak ada SJ yang dipilih
+        if (empty($list_no_sj)) {
+            return response()->json(['message' => 'Silakan pilih setidaknya satu Surat Jalan.', 'code' => 400], 400);
         }
 
-        $tgl_inv = $sj->tgl;
-        $tgl_jt = Carbon::parse($tgl_inv)->addDays(7)->format('Y-m-d');
-
-        $prefix = 'INV/PJSP-SCL/';
-        $yearMonth = date('y/m', strtotime($tgl_inv));
-
-        // Generate nomor invoice baru
-        $lastEntry = TrInv::where('no_inv', 'LIKE', "{$prefix}{$yearMonth}%")
-            ->orderBy('no_inv', 'desc')
-            ->first();
-
-        $newNumber = $lastEntry ? intval(substr($lastEntry->no_inv, -3)) + 1 : 1;
-
-        $no_inv = "{$prefix}{$yearMonth}/" . str_pad($newNumber, 3, '0', STR_PAD_LEFT);
-
-        // Periksa jika nomor invoice sudah ada
-        if (TrInv::where('no_inv', $no_inv)->exists()) {
-            return response()->json(['message' => 'No. Invoice Sudah Tersedia', 'code' => 409], 200);
-        }
-
+        // Mulai transaksi database
         DB::beginTransaction();
-        try {
-            // Simpan data invoice utama
-            $tr_inv = TrInv::create([
-                'no_inv' => $no_inv,
-                'tgl_inv' => $tgl_inv,
-                'tgl_jt' => $tgl_jt,
-            ]);
 
-            foreach ($request->no_sj as $no_sj) {
-                // Ambil detail SJ berdasarkan no_sj
-                $sj_details = DB::table('tr_sj_detail as a')
-                    ->join('tr_sj as b', 'a.no_sj', '=', 'b.no_sj')
-                    ->join('m_brg_spek as c', 'a.spek_id', '=', 'c.spek_id')
+        try {
+            $created_invoices = [];
+            $failed_items = [];
+
+            // Loop melalui setiap no_sj yang dipilih
+            foreach ($list_no_sj as $no_sj) {
+                // 1. Ambil data SJ yang spesifik, pastikan belum di-invoice (inv = 0)
+                $sj = TrSJ::where('no_sj', $no_sj)->where('status', 0)->where('inv', 0)->first();
+
+                // Lanjutkan ke SJ berikutnya jika tidak ditemukan atau sudah diproses
+                if (!$sj) {
+                    $failed_items[] = "SJ {$no_sj} tidak ditemukan atau sudah diproses menjadi invoice.";
+                    continue;
+                }
+
+                // 2. Generate nomor invoice dengan mengganti prefix dari no_sj
+                $no_inv = str_replace('SJ/', 'INV/', $sj->no_sj);
+
+                // 3. Periksa jika nomor invoice yang digenerate sudah ada
+                if (TrInv::where('no_inv', $no_inv)->exists()) {
+                    $failed_items[] = "Invoice {$no_inv} sudah ada di database.";
+                    continue;
+                }
+
+                // 4. Siapkan data untuk tabel TrInv
+                $tgl_inv = $sj->tgl;
+                $tgl_jt = Carbon::parse($tgl_inv)->addDays(7)->format('Y-m-d'); // Asumsi jatuh tempo 7 hari
+
+                // 5. Simpan data invoice utama (header)
+                $tr_inv = TrInv::create([
+                    'no_inv' => $no_inv,
+                    'tgl_inv' => $tgl_inv,
+                    'tgl_jt' => $tgl_jt,
+                ]);
+
+                // 6. Ambil semua detail dari SJ yang sedang diproses
+                $sj_details = DB::table('tr_sj as a')
+                    ->join('tr_sj_detail as b', 'a.no_sj', '=', 'b.no_sj')
+                    ->join('m_brg_spek as c', 'b.spek_id', '=', 'c.spek_id')
                     ->join('m_brg as d', 'c.brg_id', '=', 'd.brg_id')
                     ->join('tr_hms_po_detail as e', function ($join) {
-                        $join->on('b.no_po', '=', 'e.no_po')
-                            ->on('a.spek_id', '=', 'e.spek_id');
+                        $join->on('a.no_po', '=', 'e.no_po')
+                            ->on('b.spek_id', '=', 'e.spek_id')
+                            ->on('b.id_po_detail', '=', 'e.id');
                     })
-                    ->select('a.id', 'b.no_sj', 'a.spek_id', 'a.qty_karton', 'e.harga_po', DB::raw('a.qty_karton * e.harga_po as total_harga'), 'e.satuan_po')
+                    ->select('b.id', 'a.no_sj', 'b.spek_id', 'b.qty_karton', 'e.harga_po', DB::raw('b.qty_karton * e.harga_po as total_harga'), 'e.satuan_po')
                     ->where('a.status', 0)
                     ->where('b.status', 0)
                     ->where('c.status', 0)
                     ->where('d.status', 0)
                     ->where('e.status', 0)
                     ->where('a.no_sj', $no_sj)
+                    ->orderBy('b.id', 'ASC')
                     ->get();
 
-                // Simpan detail invoice
+                if ($sj_details->isEmpty()) {
+                    $failed_items[] = "Tidak ditemukan detail barang untuk SJ {$no_sj}.";
+                    continue;
+                }
+
+                // 7. Simpan setiap detail ke TrInvDetail
                 foreach ($sj_details as $detail) {
                     TrInvDetail::create([
-                        'no_inv' => $tr_inv->no_inv,
+                        'no_inv' => $tr_inv->no_inv, // Gunakan no_inv yang baru dibuat
                         'no_sj' => $detail->no_sj,
                         'spek_id' => $detail->spek_id,
                         'qty' => $detail->qty_karton,
@@ -844,25 +871,34 @@ class PenjualanController extends Controller
                         'rn' => $detail->id,
                     ]);
                 }
+
+                // 8. Update status 'inv' di tabel TrSJ menjadi 1 (telah di-invoice)
+                $sj->update(['inv' => 1]);
+                $created_invoices[] = $no_inv;
             }
 
-            $update_sj_to_inv = TrSJ::whereIn('no_sj', $no_suja)
-                ->where('status', 0)
-                ->update(['inv' => 1]);
+            // 9. Tambahkan log aktivitas jika ada invoice yang berhasil dibuat
+            if (!empty($created_invoices)) {
+                ActUser::create([
+                    'user_id' => Auth::id(),
+                    'modul' => 'Invoice',
+                    'aktivitas' => 'Membuat ' . count($created_invoices) . ' invoice baru: ' . implode(', ', $created_invoices),
+                ]);
+            }
 
-            // Tambahkan log aktivitas
-            ActUser::create([
-                'user_id' => Auth::id(),
-                'modul' => 'Invoice',
-                'aktivitas' => 'Tambah',
-            ]);
-
+            // 10. Commit transaksi jika semua berhasil
             DB::commit();
 
-            return response()->json(['message' => 'Data Invoice berhasil ditambahkan', 'code' => 200], 200);
+            $message = 'Proses selesai. ' . count($created_invoices) . ' invoice berhasil dibuat.';
+            if (!empty($failed_items)) {
+                $message .= ' Gagal memproses: ' . implode('; ', $failed_items);
+            }
+
+            return response()->json(['message' => $message, 'code' => 200], 200);
         } catch (\Exception $ex) {
+            // Rollback jika terjadi error
             DB::rollBack();
-            return response()->json(['message' => $ex->getMessage(), 'code' => 500], 200);
+            return response()->json(['message' => 'Terjadi kesalahan fatal: ' . $ex->getMessage(), 'code' => 500], 500);
         }
     }
 
@@ -879,44 +915,22 @@ class PenjualanController extends Controller
 
             $date_start ? $tr_inv->where('tgl_inv', '>=', $date_start) : null;
             $date_end ? $tr_inv->where('tgl_inv', '<=', $date_end) : null;
-            $tr_inv = $tr_inv->orderBy('tgl_inv', 'DESC')->orderBy('no_inv', 'DESC')->get();
+            $tr_inv = $tr_inv->orderBy('no_inv', 'DESC')->get();
 
             return DataTables::of($tr_inv)
-                ->addColumn('status_pembayaran', function ($object) {
-                    $invSum = TrInvSum::where('rn', $object->rn)->first();
-
-                    if ($invSum && $invSum->lunas == 1) {
-                        return '<span class="badge badge-pill badge-soft-success rounded-pill font-size-12">Dibayar</span>';
-                    } else {
-                        return '<span class="badge badge-pill badge-soft-danger rounded-pill font-size-12">Belum Dibayar</span>';
-                    }
-                })
                 ->addColumn('action', function ($object) use ($path, $user) {
                     $no = str_replace('/', '_', $object->no_inv);
-                    $invSum = TrInvSum::where('rn', $object->rn)->first();
 
-                    $html = '<button class="btn btn-warning waves-effect waves-light btn-tagih mx-1" style="border-radius: 10px; font-size: 14px; font-weight: 600;" data-no-inv="' . $object->no_inv . '">'
-                        . '<i class="bx bx-money align-middle me-2 font-size-18"></i> Tagih</button>';
-                    if ($invSum) {
-                        if ($invSum->lunas == 0) {
-                            $html = '<button class="btn btn-success waves-effect waves-light btn-lunas mx-1" style="border-radius: 10px; font-size: 14px; font-weight: 600;" data-no-inv="' . $object->no_inv . '" data-rn="' . $object->rn . '">'
-                                . '<i class="bx bx-check align-middle me-2 font-size-18"></i> Lunas</button>';
-                        } elseif ($invSum->lunas == 1) {
-                            $html = '';  // Clear HTML content or make both buttons invisible
-                        }
-                    }
-
-
-                    $html .= '<button class="btn btn-secondary waves-effect waves-light btn-detail mx-1" style="border-radius: 10px; font-size: 14px; font-weight: 600;" data-bs-toggle="modal" data-bs-target="#detailModal">'
-                        . '<i class="bx bx-detail font-size-18 align-middle me-2"></i> Detail</button>';
+                    $html = '<button class="btn btn-secondary waves-effect waves-light btn-detail mx-1" style="border-radius: 10px; font-weight: 600;" data-bs-toggle="modal" data-bs-target="#detailModal">'
+                        . '<i class="bx bx-detail font-size-16 align-middle me-2"></i> Detail</button>';
 
                     if ($user->role == 'gdb') {
-                        $html .= '<button class="btn btn-danger waves-effect waves-light mx-1 btn-delete" style="border-radius: 10px; font-size: 14px; font-weight: 600;">'
-                            . ' <i class="bx bx-trash align-middle me-2 font-size-18" ></i> Hapus</button>';
+                        $html .= '<button class="btn btn-danger waves-effect waves-light mx-1 btn-delete" style="border-radius: 10px; font-weight: 600;">'
+                            . ' <i class="bx bx-trash align-middle me-2 font-size-16" ></i> Hapus</button>';
                     }
 
-                    $html .= '<a href="' . route($path . 'INVexportPDF', ['no_inv' => $no]) . '" class="btn btn-primary waves-effect waves-light mx-1" style="border-radius: 10px; font-size: 14px; font-weight: 600;">'
-                        . ' <i class="bx bx-printer align-middle me-2 font-size-18"></i> Cetak PDF</a>';
+                    $html .= '<a href="' . route($path . 'INVexportPDF', ['no_inv' => $no]) . '" class="btn btn-primary waves-effect waves-light mx-1" style="border-radius: 10px; font-weight: 600;">'
+                        . ' <i class="bx bx-printer align-middle me-2 font-size-16"></i> Cetak PDF</a>';
 
 
                     return $html;
@@ -925,49 +939,145 @@ class PenjualanController extends Controller
                 ->make(true);
         }
 
-        return view('pages.invoice.index', compact('user'));
+        try {
+            return view('pages.invoice.index', compact('user'));
+        } catch (\Exception $e) {
+            abort(404);
+        }
     }
 
-    public function INVtagih($no_inv)
+    public function createTAGIH(Request $request)
     {
-        $no_invs = str_replace('_', '/', $no_inv);
-        $tr_inv = TrInv::where('status', 0)->where('no_inv', $no_invs)->first();
+        $user = $this->userAuth();
 
-        if ($tr_inv) {
-            $nominal = TrInvDetail::where('no_inv', $no_invs)->sum('total');
-            $inv_sum = TrInvSum::create([
-                'tgl_krm' => now()->format('Y-m-d'),
-                'nominal' => $nominal,
-            ]);
+        if ($request->ajax()) {
+            $type = $request->type;
 
-            $tr_inv->update(['rn' => $inv_sum->rn]);
+            if ($type == 'list_inv') {
+                $list_inv = DB::table('tr_inv as a')
+                    ->join('tr_inv_detail as b', 'a.no_inv', '=', 'b.no_inv')
+                    ->select('a.no_inv', 'a.tgl_inv', 'a.tgl_jt', DB::raw('SUM(b.total) as total_harga'))
+                    ->where('a.cek', 0)
+                    ->groupBy('a.no_inv', 'a.tgl_inv', 'a.tgl_jt')
+                    ->orderBy('no_inv', 'ASC')
+                    ->get();
+                return DataTables::of($list_inv)->make(true);
+            } elseif ($type == 'list_inv_detail') {
+                $list_inv_detail = $this->getDetailNoInv($request->no_inv);
 
-            return response()->json(['message' => 'Invoice berhasil ditagih.']);
+                return DataTables::of($list_inv_detail)->make(true);
+            }
         }
 
-        return response()->json(['message' => 'Invoice tidak ditemukan.'], 404);
+        try {
+            return view('pages.tagihan.create', compact('user'));
+        } catch (\Exception $e) {
+            abort(404);
+        }
     }
 
-    public function INVlunas($rn)
+    public function storeTAGIH(Request $request)
     {
-        $inv_sum = TrInvSum::where('rn', $rn)->first();
+        $no_invoices = $request->no_inv;
+        $nominal = $request->total;
 
-        if ($inv_sum) {
-            $inv_sum->update([
-                'tgl_byr' => now()->format('Y-m-d'),
-                'lunas' => 1,
+        $tgl_krm = Carbon::now();
+
+        DB::beginTransaction();
+        try {
+            $invoices = TrInv::whereIn('no_inv', $no_invoices)->get();
+
+            foreach ($invoices as $inv) {
+                $inv->update(['cek' => 1]);
+
+                TrInvSum::create([
+                    'rn' => $inv->rn ?? null,
+                    'tgl_krm' => $tgl_krm,
+                    'nominal' => $nominal[$inv->no_inv],
+                ]);
+            }
+
+            ActUser::create([
+                'user_id' => Auth::id(),
+                'modul' => 'Tagihan',
+                'aktivitas' => 'Tambah',
             ]);
 
-            return response()->json(['message' => 'Invoice telah lunas.']);
-        }
+            DB::commit();
 
-        return response()->json(['message' => 'Data tidak ditemukan.'], 404);
+            return response()->json(['message' => 'Data invoice berhasil ditagih', 'code' => 200], 200);
+        } catch (\Exception $ex) {
+            DB::rollBack();
+            return response()->json(['message' => $ex->getMessage(), 'code' => 500], 500);
+        }
     }
 
-
-    public function detailHistoryINV(Request $request)
+    public function indexHistoryTAGIH(Request $request)
     {
-        $details = DB::table('tr_inv as a')
+        $user = $this->userAuth();
+        $path = 'penjualan.';
+
+        $date_start = $request->date_start;
+        $date_end = $request->date_end;
+
+        if ($request->ajax()) {
+            $tr_inv = DB::table('tr_inv as a')
+                ->join('tr_inv_sum as b', 'a.rn', '=', 'b.rn')
+                ->select('a.no_inv', 'b.rn', 'a.tgl_jt', 'b.tgl_krm', 'b.tgl_byr', 'b.nominal', 'b.lunas')
+                ->where('a.status', 0);
+
+            $date_start ? $tr_inv->where('b.tgl_krm', '>=', $date_start) : null;
+            $date_end ? $tr_inv->where('b.tgl_krm', '<=', $date_end) : null;
+
+            $tr_inv = $tr_inv->orderBy('a.no_inv', 'DESC')->get();
+
+            return DataTables::of($tr_inv)
+                ->addColumn('rn_id', function ($object) {
+                    return $object->rn ?? null; // fallback jika null
+                })
+                ->addColumn('status_pembayaran', function ($object) {
+                    return $object->lunas == 1
+                        ? '<span class="badge badge-pill badge-soft-success rounded-pill font-size-12">Dibayar</span>'
+                        : '<span class="badge badge-pill badge-soft-danger rounded-pill font-size-12">Belum Dibayar</span>';
+                })
+                ->addColumn('action', function ($object) use ($path, $user) {
+                    $no = str_replace('/', '_', $object->no_inv);
+                    if ($user->role == 'gdb') {
+                        return '<button class="btn btn-danger waves-effect waves-light mx-1 btn-delete"
+                            style="border-radius: 10px; font-weight: 600;">
+                            <i class="bx bx-trash align-middle me-2 font-size-16" ></i> Hapus</button>';
+                    }
+                })
+                ->rawColumns(['status_pembayaran', 'action'])
+                ->make(true);
+        }
+
+        try {
+            return view('pages.tagihan.index', compact('user'));
+        } catch (\Exception $e) {
+            abort(404);
+        }
+    }
+
+    public function TagihLunas(Request $request)
+    {
+        $rns = $request->rns;
+
+        if (!$rns || !is_array($rns)) {
+            return response()->json(['message' => 'Data tidak valid.'], 400);
+        }
+
+        TrInvSum::whereIn('rn', $rns)->update([
+            'tgl_byr' => now()->format('Y-m-d'),
+            'lunas' => 1,
+        ]);
+
+        return response()->json(['message' => count($rns) . ' invoice yang sudah ditagih berhasil ditandai sebagai lunas.']);
+    }
+
+    private function getDetailNoInv($no_inv)
+    {
+        return DB::table('tr_inv as a')
             ->join('tr_inv_detail as b', 'a.no_inv', '=', 'b.no_inv')
             ->join('m_brg_spek as c', 'b.spek_id', '=', 'c.spek_id')
             ->join('m_brg as d', 'c.brg_id', '=', 'd.brg_id')
@@ -976,9 +1086,14 @@ class PenjualanController extends Controller
             ->where('b.status', 0)
             ->where('c.status', 0)
             ->where('d.status', 0)
-            ->where('b.no_inv', $request->no_inv)
-            ->orderby('c.spek_id', 'ASC')
+            ->where('b.no_inv', $no_inv)
+            ->orderby('b.id', 'ASC')
             ->get();
+    }
+
+    public function detailHistoryINV(Request $request)
+    {
+        $details = $this->getDetailNoInv($request->no_inv);
 
         return DataTables::of($details)->make(true);
     }
@@ -999,24 +1114,18 @@ class PenjualanController extends Controller
             ->where('a.no_inv', $no_invs)
             ->first();
 
-        $inv_details = DB::table('tr_inv as a')
-            ->join('tr_inv_detail as b', 'a.no_inv', '=', 'b.no_inv')
-            ->join('m_brg_spek as c', 'b.spek_id', '=', 'c.spek_id')
-            ->select('a.no_inv', 'c.spek', 'b.qty', 'b.satuan', 'b.harga', 'b.disc_inv', 'b.total')
-            ->where('a.status', 0)
-            ->where('b.status', 0)
-            ->where('c.status', 0)
-            ->where('a.no_inv', $no_invs)
-            ->orderby('c.spek_id', 'ASC')
-            ->get();
+        $inv_details = $this->getDetailNoInv($no_invs);
 
         $total_faktur = $inv_details->sum('total');
         $terbilang = $this->convertToWords($total_faktur);
 
-        $title = 'Laporan Invoice ' . $no_inv;
-        $pdf = PDF::loadView('pages.export.penjualan-inv', compact('inv_header', 'inv_details', 'total_faktur', 'terbilang', 'title'));
-
-        return $pdf->download($title . '.pdf');
+        try {
+            $title = 'Laporan Invoice ' . $no_inv;
+            $pdf = PDF::loadView('pages.export.penjualan-inv', compact('inv_header', 'inv_details', 'total_faktur', 'terbilang', 'title'));
+            return $pdf->download($title . '.pdf');
+        } catch (\Exception $e) {
+            abort(404);
+        }
     }
 
     private function convertToWords($number)
@@ -1027,15 +1136,206 @@ class PenjualanController extends Controller
         return $numberTransformer->toWords($number);
     }
 
-    public function INVexportExcel(Request $request)
+    public function InvoiceExcel(Request $request)
     {
         $date_start = $request->date_start;
         $date_end = $request->date_end;
 
-        // Menentukan nama file berdasarkan filter tanggal
         $fileName = 'Laporan Invoice_' . $date_start . '_to_' . $date_end . '.xlsx';
-
-        // Menjalankan ekspor menggunakan HistoryInvoiceExport yang akan dibuat di langkah berikutnya
         return Excel::download(new HistoryInvoiceExport($date_start, $date_end), $fileName);
+    }
+
+    public function TagihanExcel(Request $request)
+    {
+        $date_start = $request->date_start;
+        $date_end = $request->date_end;
+
+        $fileName = 'Laporan Tagihan_' . $date_start . '_to_' . $date_end . '.xlsx';
+        return Excel::download(new HistoryTagihanExport($date_start, $date_end), $fileName);
+    }
+
+    public function CreateSO(Request $request)
+    {
+        $user = $this->userAuth();
+        $path = 'penjualan.';
+
+        $customers = DB::table('m_cust')->select('cust_id', 'nama')->where('status', 0)->get();
+
+        if ($request->ajax()) {
+            $type = $request->type;
+
+            if ($type == 'tr_po') {
+                $tr_po = TrPO::where('status', 0)->get();
+                return DataTables::of($tr_po)->make(true);
+            } elseif ($type == 'tr_po_detail') {
+                $tr_po_detail = DB::table('v_update_so as a')
+                    ->join('m_brg_spek as b', 'a.spek_id', '=', 'b.spek_id')
+                    ->join('m_brg as c', 'b.brg_id', '=', 'c.brg_id')
+                    ->select('a.id', 'a.no_po', 'b.spek_id', 'c.nm_brg', 'b.spek', 'b.konversi1', 'a.qty_po', DB::raw('a.qty_po * b.konversi1 as qty_pack'), 'a.selisih', DB::raw('a.selisih * b.konversi1 as qty_pack_selisih'))
+                    ->where('a.status', 0)
+                    ->where('b.status', 0)
+                    ->where('c.status', 0)
+                    ->where('a.no_po', $request->no_po)
+                    ->orderBy('a.id', 'ASC')
+                    ->get();
+
+                return DataTables::of($tr_po_detail)->make(true);
+            }
+        }
+
+        try {
+            return view('pages.sales-order.create', compact('user', 'customers'));
+        } catch (\Exception $e) {
+            abort(404);
+        }
+    }
+
+    public function storeSO(Request $request)
+    {
+        $tgl = Carbon::now();
+        $week = $request->week;
+        $cust_id = $request->cust_id;
+
+        $prefix = 'SO/SCL/';
+        $yearMonth = date('y/m', strtotime($tgl));
+
+        // Generate nomor invoice baru
+        $lastEntry = TrSO::where('no_so', 'LIKE', "{$prefix}{$yearMonth}%")
+            ->orderBy('no_so', 'desc')
+            ->first();
+
+        $newNumber = $lastEntry ? intval(substr($lastEntry->no_so, -3)) + 1 : 1;
+
+        $no_so = "{$prefix}{$yearMonth}/" . str_pad($newNumber, 3, '0', STR_PAD_LEFT);
+
+        // Periksa jika nomor invoice sudah ada
+        if (TrSO::where('no_so', $no_so)->exists()) {
+            return response()->json(['message' => $no_so . ' Sudah Tersedia', 'code' => 409], 200);
+        }
+
+        DB::beginTransaction();
+        try {
+            // Simpan data sales order
+            $tr_so = TrSO::create([
+                'no_so' => $no_so,
+                'tgl' => $tgl,
+                'week' => $week,
+                'cust_id' => $cust_id,
+            ]);
+
+            foreach ($request->items as $item) {
+                TrSODetail::create([
+                    'no_so' => $tr_so->no_so,
+                    'no_po' => $item['no_po'],
+                    'spek_id' => $item['spek_id'],
+                    'thn_pc' => $item['thn_pc'],
+                    'qty_karton' => $item['qty_karton'],
+                    'qty_pack' => $item['qty_total'],
+                    'id_po_detail' => $item['id']
+                ]);
+            }
+
+            // Tambahkan log aktivitas
+            ActUser::create([
+                'user_id' => Auth::id(),
+                'modul' => 'Sales Order',
+                'aktivitas' => 'Tambah',
+            ]);
+
+            DB::commit();
+
+            return response()->json(['message' => 'Data ' . $no_so . ' berhasil ditambahkan', 'code' => 200], 200);
+        } catch (\Exception $ex) {
+            DB::rollBack();
+            return response()->json(['message' => $ex->getMessage(), 'code' => 500], 200);
+        }
+    }
+
+    public function indexHistorySO(Request $request)
+    {
+        $user = $this->userAuth();
+        $path = 'penjualan.';
+
+        $customers = DB::table('m_cust')->select('cust_id', 'nama')->where('status', 0)->get();
+
+        if ($request->ajax()) {
+            $tr_so = TrSO::where('status', 0);
+
+            $request->customer ? $tr_so->where('cust_id', $request->customer) : null;
+            $request->date_start ? $tr_so->where('tgl', '>=', $request->date_start) : null;
+            $request->date_end ? $tr_so->where('tgl', '<=', $request->date_end) : null;
+            $tr_so = $tr_so->orderBy('tgl', 'DESC')->orderBy('no_so', 'DESC')->get();
+
+            return DataTables::of($tr_so)
+                ->addColumn('action', function ($object) use ($path, $user) {
+                    $no = str_replace('/', '_', $object->no_so);
+                    $html = '<button class="btn btn-secondary waves-effect waves-light btn-detail mx-1" style="border-radius: 10px; font-weight: 600;" data-bs-toggle="modal" data-bs-target="#detailModal">'
+                        . '<i class="bx bx-detail font-size-16 align-middle me-2"></i> Detail</button>';
+
+                    if ($user->role == 'gdb') {
+                        $html .= '<button class="btn btn-danger waves-effect waves-light mx-1 btn-delete" style="border-radius: 10px; font-weight: 600;">'
+                            . ' <i class="bx bx-trash align-middle me-2 font-size-16" ></i> Hapus</button>';
+                    }
+
+                    if ($user->role == 'gdb' || $user->role == 'ppic1') {
+                        $html .= '<a href="' . route($path . 'SOexportPDF', ['no_so' => $no]) . '" class="btn btn-primary waves-effect waves-light mx-1" style="border-radius: 10px; font-weight: 600;">'
+                            . ' <i class="bx bx-printer align-middle me-2 font-size-16"></i> Cetak PDF</a>';
+                    }
+
+                    return $html;
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+        }
+
+        try {
+            return view('pages.sales-order.index', compact('user', 'customers'));
+        } catch (\Exception $e) {
+            abort(404);
+        }
+    }
+
+    private function getDetailNoSO($no_so)
+    {
+        return DB::table('tr_so as a')
+            ->join('tr_so_detail as b', 'a.no_so', '=', 'b.no_so')
+            ->join('m_brg_spek as c', 'b.spek_id', '=', 'c.spek_id')
+            ->join('m_brg as d', 'c.brg_id', '=', 'd.brg_id')
+            ->where('a.status', 0)
+            ->where('b.status', 0)
+            ->where('c.status', 0)
+            ->where('d.status', 0)
+            ->where('b.no_so', $no_so)
+            ->orderby('b.id', 'ASC')
+            ->get();
+    }
+
+    public function detailHistorySO(Request $request)
+    {
+        $details = $this->getDetailNoSO($request->no_so);
+
+        return DataTables::of($details)->make(true);
+    }
+
+    public function SOexportPDF(string $no_so)
+    {
+        $no_saor = str_replace('_', '/', $no_so);
+        $so_header = DB::table('tr_so as a')
+            ->join('m_cust as b', 'a.cust_id', '=', 'b.cust_id')
+            ->select('a.no_so', 'a.tgl', 'b.nama', 'a.week',)
+            ->where('a.status', 0)
+            ->where('b.status', 0)
+            ->where('a.no_so', $no_saor)
+            ->first();
+
+        $so_details = $this->getDetailNoSO($no_saor);
+
+        try {
+            $title = 'Laporan Sales Order ' . $no_so;
+            $pdf = PDF::loadView('pages.export.penjualan-so', compact('so_header', 'so_details', 'title'));
+            return $pdf->download($title . '.pdf');
+        } catch (\Exception $e) {
+            abort(404);
+        }
     }
 }

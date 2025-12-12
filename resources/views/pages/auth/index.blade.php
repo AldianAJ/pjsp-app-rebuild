@@ -3,158 +3,181 @@
 
 <head>
     <meta charset="utf-8" />
-    <title>SMART - Admin</title>
+    <title>SMART - Login</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta content="Premium Multipurpose Admin & Dashboard Template" name="description" />
+    <meta content="SMART - Admin" name="description" />
     <meta content="Themesbrand" name="author" />
     <link rel="shortcut icon" href="{{ asset('assets/images/pjsp-logo.png') }}">
     <link href="{{ asset('assets/css/bootstrap.min.css') }}" id="bootstrap-style" rel="stylesheet" type="text/css" />
     <link href="{{ asset('assets/css/icons.min.css') }}" rel="stylesheet" type="text/css" />
     <link href="{{ asset('assets/css/app.min.css') }}" id="app-style" rel="stylesheet" type="text/css" />
     <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+
     <style>
-        body {
-            overflow: hidden;
-        }
-
-        .video-background {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
+        body,
+        html {
             height: 100%;
-            object-fit: cover;
-            z-index: -1;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
         }
 
-        .account-pages {
-            padding-top: 1rem;
+        .login-container {
+            display: flex;
+            height: 100vh;
+            width: 100%;
+        }
+
+        .login-branding {
+            flex: 1;
+            background: url("{{ asset('assets/images/gudang.jpg') }}") no-repeat center center;
+            background-size: cover;
             position: relative;
-            z-index: 1;
             display: flex;
             align-items: center;
             justify-content: center;
-            height: 100vh;
-        }
-
-        .card {
-            margin: auto;
-            box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.5);
-            border-radius: 20px;
-            width: 100%;
-        }
-
-        .btn-submit {
-            background-color: #DDB808;
             color: white;
-            border: none;
-            font-weight: 600;
-            font-size: 14px;
-            border-radius: 10px;
-            height: 2.5rem;
+            text-align: center;
         }
 
-        .btn-submit:hover {
-            background-color: #DDB808;
+        .login-branding::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, rgba(221, 184, 8, 0.7), rgba(0, 0, 0, 0.8));
         }
 
+        .branding-content {
+            position: relative;
+            padding: 2rem;
+        }
 
-        img {
+        .branding-content h1 {
+            font-weight: 700;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .branding-content p {
+            font-size: 1.1rem;
+            max-width: 400px;
+            margin: auto;
+        }
+        .login-form-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffffff;
+            padding: 3rem;
+        }
+
+        .login-form-wrapper {
             width: 100%;
-            max-width: 300px;
-            height: auto;
+            max-width: 400px;
         }
-
         .form-control {
-            border-radius: 10px;
-            border: 2px solid #ddd;
-            font-weight: 600;
-            font-size: 14px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            padding: 1rem;
+            font-size: 0.95rem;
+            background-color: #f7f7f7;
         }
 
         .form-control:focus {
-            box-shadow: 0 0 15px rgba(255, 230, 0, 0.900);
-            border-color: transparent;
+            background-color: #fff;
+            border-color: #DDB808;
+            box-shadow: 0 0 0 3px rgba(221, 184, 8, 0.2);
         }
 
+        .form-floating>label {
+            color: #6c757d;
+        }
 
         .is-invalid {
-            border-color: #DDB808;
+            border-color: #dc3545 !important;
         }
 
         .invalid-feedback {
             display: block;
-            color: #DDB808;
-            font-size: 0.875rem;
+            color: #dc3545;
+            font-weight: 500;
+        }
+        .btn-submit {
+            background-color: #DDB808;
+            color: #fff;
+            border: none;
+            font-weight: 600;
+            font-size: 1rem;
+            border-radius: 8px;
+            padding: 0.85rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-submit:hover {
+            background-color: #c5a307;
+        }
+
+        @media (max-width: 768px) {
+            .login-branding {
+                display: none;
+            }
+
+            .login-form-area {
+                flex-basis: 100%;
+            }
         }
     </style>
 </head>
 
 <body>
-    <video autoplay muted loop class="video-background">
-        <source src="{{ asset('assets/images/drone-pjsp.mp4') }}" type="video/mp4">
-    </video>
+    <div class="login-container">
+        <div class="login-branding">
+            <div class="branding-content">
+                <img src="{{ asset('assets/images/logo-smart.png') }}" alt="Logo"
+                    style="max-width: 250px; height: auto; margin-bottom: 2rem; filter: brightness(0) invert(1);">
+                <h1>Selamat Datang di SMART</h1>
+                <p>Sistem Monitoring Stok Material & Sparepart PT. Putera Jaya Sakti
+                    Perkasa.</p>
+            </div>
+        </div>
 
-    <div class="account-pages">
-        <div class="container">
-            <div class="row justify-content-center">
-                <div class="col-lg-4 col-md-6 col-sm-4 col-10">
-                    <div class="card overflow-hidden">
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="d-flex align-items-center justify-content-center">
-                                    <img src="{{ asset('assets/images/logo-smart.png') }}" alt="Logo">
-                                </div>
-                                <div class="d-flex align-items-center justify-content-center mb-4">
-                                    <p class="fw-bolder text-dark font-size-16 mb-0 ms-2">Stok Material & Sparepart</p>
-                                </div>
-                            </div>
-                            <h5 class="fw-bolder text-center mb-3">PT. Putera Jaya Sakti Perkasa</h5>
-                            <div class="p-1">
-                                <form class="form-horizontal" action="{{ route('auth.login') }}" method="POST">
-                                    @csrf
-                                    <div class="form-floating mb-3">
-                                        <input type="text" class="form-control @error('username') is-invalid @enderror"
-                                            id="username" name="username" placeholder="Username"
-                                            value="{{ old('username') }}">
-                                        <label for="username">Username</label>
-                                        @error('username')
-                                        <div class="invalid-feedback">
-                                            {{ $message }}
-                                        </div>
-                                        @enderror
-                                    </div>
-
-                                    <div class="form-floating mb-3">
-                                        <input type="password"
-                                            class="form-control @error('password') is-invalid @enderror" id="password"
-                                            name="password" placeholder="Password">
-                                        <label for="password">Password</label>
-                                        @error('password')
-                                        <div class="invalid-feedback">
-                                            {{ $message }}
-                                        </div>
-                                        @enderror
-                                    </div>
-                                    <div class="d-grid">
-                                        <button class="btn-submit waves-effect waves-light fw-bolder" type="submit">
-                                            Login
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                    {{-- <div class="mt-4 text-center fw-bold">
-                        <div>
-                            <p>Design & Apps by IT PJSP .
-                                <script>
-                                    document.write(new Date().getFullYear())
-                                </script>
-                            </p>
-                        </div>
-                    </div> --}}
+        <div class="login-form-area">
+            <div class="login-form-wrapper">
+                <div class="mb-5 text-center">
+                    <h2 class="fw-bolder text-dark">Login Akun</h2>
+                    <p class="text-muted">Silakan masukkan username dan password Anda.</p>
                 </div>
+
+                <form action="{{ route('auth.login') }}" method="POST">
+                    @csrf
+                    <div class="form-floating mb-3">
+                        <input type="text" class="form-control @error('username') is-invalid @enderror"
+                            id="username" name="username" placeholder="Username" value="{{ old('username') }}">
+                        <label for="username">Username</label>
+                        @error('username')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="form-floating mb-4">
+                        <input type="password" class="form-control @error('password') is-invalid @enderror"
+                            id="password" name="password" placeholder="Password">
+                        <label for="password">Password</label>
+                        @error('password')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="d-grid mt-4">
+                        <button class="btn btn-submit waves-effect waves-light" type="submit">
+                            Login
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
@@ -166,17 +189,6 @@
     <script src="{{ asset('assets/libs/node-waves/waves.min.js') }}"></script>
     <script src="{{ asset('assets/js/app.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
-    <script>
-        @if ($errors->has('login'))
-            Swal.fire({
-                icon: 'error',
-                title: 'Login Gagal',
-                text: '{{ $errors->first('login') }}',
-                confirmButtonText: 'OK'
-            });
-        @endif
-    </script>
 </body>
 
 </html>

@@ -32,7 +32,7 @@
         .header-table {
             width: 100%;
             border: none !important;
-            font-size: 12px;
+            font-size: 10px;
         }
 
         .header-table td {
@@ -41,13 +41,14 @@
 
         .no-border {
             border: none !important;
-            font-size: 12px;
+            font-size: 11px;
             margin-top: -0.5rem;
         }
 
         .second-header {
             border: none !important;
-            font-size: 12px;
+            font-size: 11px;
+            margin-top: -1rem;
         }
 
         .header-left {
@@ -64,17 +65,16 @@
 
         .details {
             text-align: center;
-            font-size: 12px;
+            font-size: 11px;
         }
 
         .ttd-section {
             text-align: center;
             border: none !important;
-            font-size: 12px;
+            font-size: 11px;
         }
 
         .ttd-section td {
-            padding: 10px 20px;
             border: none;
         }
 
@@ -104,7 +104,7 @@
     <table class="header-table">
         <tr>
             <td class="header-left">
-                PT. Putera Jaya Sakti Perkasa <br>
+                <span style="font-size: 11px;">PT. Putera Jaya Sakti Perkasa</span><br>
                 <div style="margin-bottom: 3px"></div>
                 Jl. Bojonegoro-Surabaya No. 567 <br>
                 <div style="margin-bottom: 3px"></div>
@@ -119,8 +119,8 @@
             </td>
             <td class="header-right">
                 Bojonegoro,
-                {{ $sj_header? \Carbon\Carbon::parse($sj_header->tgl)->locale('id')->translatedFormat('d F Y'): ''
-                }} <br><br>
+                {{ $sj_header ? \Carbon\Carbon::parse($sj_header->tgl)->locale('id')->translatedFormat('d F Y') : '' }}
+                <br><br>
                 Kepada : {{ $sj_header->nama }} <br>
                 <div style="margin-bottom: 3px"></div>
                 Alamat : {{ $sj_header->alamat_line1 }} <br>
@@ -139,7 +139,7 @@
                 No. Surat Jalan : <br>
                 <div style="margin-bottom: 3px"></div>
                 {{ $sj_header->no_sj }} <br>
-                <div style="margin-bottom: 20px"></div>
+                <div style="margin-bottom: 15px"></div>
                 Bersama ini kami menyerahkan barang sesuai dengan Purchase Order No : {{ $sj_header->no_po }}<br>
                 Dengan perincian sebagai berikut:
             </td>
@@ -158,14 +158,14 @@
         </thead>
         <tbody>
             @foreach ($sj_details as $index => $detail)
-            <tr>
-                <td>{{ $index + 1 }}</td>
-                <td style="text-align: left;">{{ $detail->spek }}</td>
-                <td>{{ number_format($detail->pc, 0, ',', '.') }}</td>
-                <td>{{ number_format($detail->qty_total, 0, ',', '.') }}</td>
-                <td style="text-align: left;">{{ $detail->ket }}</td>
-                <td>{{ $detail->no_batch ?? '-' }}</td>
-            </tr>
+                <tr>
+                    <td>{{ $index + 1 }}</td>
+                    <td style="text-align: left;">{{ $detail->spek }}</td>
+                    <td>{{ number_format($detail->pc, 0, ',', '.') }}</td>
+                    <td>{{ number_format($detail->qty_total, 0, ',', '.') }}</td>
+                    <td style="text-align: left;">{{ $detail->ket }}</td>
+                    <td>{{ $detail->no_batch ?? '-' }}</td>
+                </tr>
             @endforeach
             <tr class="total-row">
                 <td colspan="3">Total</td>
@@ -186,7 +186,7 @@
 
             </td>
             <td class="no-border">
-                No. Segel Kendaraan : {{ $sj_header->no_segel }}
+                No. Segel : {{ $sj_header->no_segel }}
             </td>
         </tr>
     </table>
@@ -200,7 +200,11 @@
         <tr>
             <td style="height: 100px">(<span style="display: inline-block; margin-left: 120px;"></span>)</td>
             <td style="height: 100px">( {{ $sj_header->driver }} )</td>
-            <td style="height: 100px">( Bp. Totok / Bp. Putut )</td>
+            <td style="display: flex; align-items: flex-end;">
+                <img src="{{ public_path('assets/images/ttd-pak-totok.png') }}" alt="Logo"
+                    style="height: 40px; width: 50px; margin-bottom: -10px;" />
+                <p>( Bp. Totok / Bp. Putut )</p>
+            </td>
         </tr>
     </table>
 </body>

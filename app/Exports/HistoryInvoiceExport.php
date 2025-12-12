@@ -2,13 +2,13 @@
 
 namespace App\Exports;
 
-use App\Models\Admin\TrInv;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithTitle;
+use Maatwebsite\Excel\Events\AfterSheet;
 
 class HistoryInvoiceExport implements FromCollection, WithHeadings, WithMapping, WithTitle
 {
@@ -35,21 +35,24 @@ class HistoryInvoiceExport implements FromCollection, WithHeadings, WithMapping,
                 $join->on('c.no_po', '=', 'e.no_po')
                     ->on('b.spek_id', '=', 'e.spek_id');
             })
-            ->join('m_brg_spek as g', 'b.spek_id', '=', 'g.spek_id')
-            ->where('g.status', '=', 0)
-            ->select('c.no_po', 'g.spek', 'e.qty_po', 'e.satuan_po', 'e.harga_po', 'e.total', 'c.no_sj', 'c.tgl', 'd.qty_karton', 'a.no_inv', 'b.total', 'a.tgl_inv', )
-            ->where('g.status', 0)
+            ->join('m_brg_spek as f', 'b.spek_id', '=', 'f.spek_id')
+            ->select('c.no_po', 'f.spek', 'e.qty_po', 'e.satuan_po', 'e.harga_po', 'e.total as total_po', 'c.no_sj', 'c.tgl', 'd.qty_karton', 'a.no_inv', 'b.total as total_inv', 'a.tgl_inv')
+            ->where('f.status', 0)
             ->whereBetween('a.tgl_inv', [$this->dateStart, $this->dateEnd])
-            ->orderBy('g.spek', 'ASC')
+            ->orderBy('a.no_inv', 'ASC')
             ->get();
 
         return $exportExcel;
     }
 
+    protected $totalDeliveryQty = 0;
+    protected $totalNominalInvoice = 0;
+
     public function headings(): array
     {
         return [
             'No.',
+            'Vendor',
             'No. PO',
             'Produk',
             'Qty PO',
@@ -71,14 +74,16 @@ class HistoryInvoiceExport implements FromCollection, WithHeadings, WithMapping,
         static $no = 1;
 
         $weekNumber = Carbon::parse($invoice->tgl)->weekOfYear;
-
-        // Format the values for harga_po, total, and nominal invoice with a comma separator and prepend "IDR"
         $hargaPoFormatted = 'IDR ' . number_format($invoice->harga_po, 0, '.', ',');
-        $totalFormatted = 'IDR ' . number_format($invoice->total, 0, '.', ',');
-        $nominalInvoiceFormatted = 'IDR ' . number_format($invoice->total, 0, '.', ','); // Same for invoice total
+        $totalFormatted = 'IDR ' . number_format($invoice->total_po, 0, '.', ',');
+        $nominalInvoiceFormatted = 'IDR ' . number_format($invoice->total_inv, 0, '.', ','); // Same for invoice total
+
+        $this->totalDeliveryQty += $invoice->qty_karton;
+        $this->totalNominalInvoice += $invoice->total_inv;
 
         return [
             $no++,
+            'PJSP',
             $invoice->no_po,
             $invoice->spek,
             $invoice->qty_po,
@@ -95,7 +100,29 @@ class HistoryInvoiceExport implements FromCollection, WithHeadings, WithMapping,
         ];
     }
 
-    // Memberikan judul sheet
+    public function registerEvents(): array
+    {
+        return [
+            AfterSheet::class => function (AfterSheet $event) {
+                $event->sheet->appendRow([
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    '',
+                    $this->totalDeliveryQty,
+                    'IDR ' . number_format($this->totalNominalInvoice, 0, '.', ','),
+                    ''
+                ]);
+            },
+        ];
+    }
     public function title(): string
     {
         return 'Laporan Tagihan';

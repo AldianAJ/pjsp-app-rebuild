@@ -4,19 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\Admin\user;
-use App\Models\Admin\Barang;
-use App\Models\Admin\TrStok;
-use App\Models\Admin\TrMutasi;
-use App\Models\Admin\TrMutasiDetail;
-use App\Models\Admin\Gudang;
-use App\Models\Admin\TargetMesin;
-use App\Models\Admin\TrSJ;
-use App\Models\Admin\TrSJDetail;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
-use Yajra\DataTables\DataTables;
+use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
@@ -25,201 +15,196 @@ class DashboardController extends Controller
      */
     public function userAuth()
     {
-        $user = Auth::guard('web')->user();
-        return $user;
+        return Auth::guard('web')->user();
+    }
+
+    private function getWeeksForYear($year)
+    {
+        $weeks = [];
+        $date = Carbon::createFromDate($year, 1, 1)->startOfWeek(Carbon::MONDAY);
+        $endDate = Carbon::createFromDate($year, 12, 31);
+
+        while ($date <= $endDate) {
+            $weeks[] = [
+                'week_num' => $date->weekOfYear,
+                'label' => 'Minggu ' . $date->weekOfYear . ' (' . $date->format('d M') . ' - ' . $date->copy()->endOfWeek(Carbon::SUNDAY)->format('d M') . ')'
+            ];
+            $date->addWeek();
+        }
+        return collect($weeks)->unique('week_num')->values()->all();
+    }
+
+    public function getWeeks(Request $request)
+    {
+        $request->validate(['year' => 'required|numeric']);
+        $weeks = $this->getWeeksForYear($request->year);
+        return response()->json($weeks);
+    }
+
+    private function getChartData($tableHeader, $tableDetail, $tanggalField, $spekFilter, $year, $valueField, $defaultColorList, $labelKey, $weekStart, $weekEnd)
+    {
+        $isWeeklyFilter = !empty($weekStart) || !empty($weekEnd);
+
+        $query = DB::table("$tableHeader as a")
+            ->join("$tableDetail as b", 'a.' . ($tableHeader == 'tr_sj' ? 'no_sj' : 'no_inv'), '=', 'b.' . ($tableHeader == 'tr_sj' ? 'no_sj' : 'no_inv'))
+            ->join('m_brg_spek as c', 'b.spek_id', '=', 'c.spek_id')
+            ->whereYear("a.$tanggalField", $year);
+
+        if ($spekFilter !== 'all-qty' && $spekFilter !== 'all-revenue') {
+            $query->where('c.spek', $spekFilter);
+        }
+
+        $processedData = [];
+        $spekList = [];
+        $total = 0;
+        $labels = [];
+        $chartData = [];
+
+        if ($isWeeklyFilter) {
+            // --- WEEKLY LOGIC ---
+            $start = $weekStart ?: $weekEnd;
+            $end = $weekEnd ?: $weekStart;
+            if ($start > $end) list($start, $end) = [$end, $start];
+
+            $query->select(DB::raw("WEEK(a.$tanggalField, 1) as period"), 'c.spek', DB::raw("SUM(b.$valueField) as total_value"))
+                ->whereBetween(DB::raw("WEEK(a.$tanggalField, 1)"), [$start, $end])
+                ->groupBy('period', 'c.spek')
+                ->orderBy('period', 'ASC');
+
+            $result = $query->get();
+
+            foreach ($result as $row) {
+                if (!in_array($row->spek, $spekList)) $spekList[] = $row->spek;
+                $processedData[$row->period][$row->spek] = $row->total_value;
+                $total += $row->total_value;
+            }
+
+            for ($i = $start; $i <= $end; $i++) {
+                $labels[] = 'Minggu ' . $i;
+            }
+
+            foreach ($spekList as $index => $spek) {
+                $dataPoints = [];
+                for ($i = $start; $i <= $end; $i++) {
+                    $dataPoints[] = $processedData[$i][$spek] ?? 0;
+                }
+                $chartData[] = [
+                    $labelKey => $spek,
+                    'data' => $dataPoints,
+                    'borderColor' => $defaultColorList[$index % count($defaultColorList)],
+                    'backgroundColor' => $defaultColorList[$index % count($defaultColorList)],
+                    'fill' => true,
+                ];
+            }
+        } else {
+            // --- MONTHLY LOGIC (DEFAULT) ---
+            $query->select(DB::raw("MONTH(a.$tanggalField) as period"), 'c.spek', DB::raw("SUM(b.$valueField) as total_value"))
+                ->groupBy('period', 'c.spek')
+                ->orderBy('period', 'ASC');
+
+            $result = $query->get();
+
+            foreach ($result as $row) {
+                if (!in_array($row->spek, $spekList)) $spekList[] = $row->spek;
+                $processedData[$row->period][$row->spek] = $row->total_value;
+                $total += $row->total_value;
+            }
+
+            for ($m = 1; $m <= 12; $m++) {
+                $labels[] = Carbon::create()->month($m)->locale('id')->isoFormat('MMMM');
+            }
+
+            foreach ($spekList as $index => $spek) {
+                $dataPoints = [];
+                for ($m = 1; $m <= 12; $m++) {
+                    $dataPoints[] = $processedData[$m][$spek] ?? 0;
+                }
+                $chartData[] = [
+                    $labelKey => $spek,
+                    'data' => $dataPoints,
+                    'borderColor' => $defaultColorList[$index % count($defaultColorList)],
+                    'backgroundColor' => $defaultColorList[$index % count($defaultColorList)],
+                    'fill' => true,
+                ];
+            }
+        }
+
+        $spekFromDb = DB::table('m_brg_spek')->pluck('spek')->toArray();
+        $colors = array_slice($defaultColorList, 0, count($spekFromDb));
+
+        return [
+            'chartData' => $chartData,
+            'total' => $total,
+            'spekList' => $spekFromDb,
+            'colors' => $colors,
+            'labels' => $labels,
+        ];
     }
 
     public function index(Request $request)
     {
-        $user = $this->userAuth();
+        $defaultColors = [
+            'rgba(54, 162, 235, 0.6)',
+            'rgba(192, 75, 75, 0.6)',
+            'rgba(255, 232, 99, 0.6)',
+            'rgba(153, 102, 255, 0.6)',
+        ];
+        $defaultColorsSolid = [
+            'rgba(54, 162, 235, 0.6)',
+            'rgba(192, 75, 75, 0.6)',
+            'rgba(255, 232, 99, 0.6)',
+            'rgba(153, 102, 255, 0.6)',
+        ];
 
-        // Ambil tahun yang dipilih dari filter, jika tidak ada default ke tahun sekarang
+        // Penjualan
         $yearPenjualan = $request->get('yearPenjualan', date('Y'));
+        $weekStartPenjualan = $request->get('weekStartPenjualan');
+        $weekEndPenjualan = $request->get('weekEndPenjualan');
+        $pilihSpekPenjualan = $request->get('spekPenjualan', 'all-qty');
+
+        $penjualan = $this->getChartData('tr_sj', 'tr_sj_detail', 'tgl', $pilihSpekPenjualan, $yearPenjualan, 'qty_karton', $defaultColors, 'labelPenjualan', $weekStartPenjualan, $weekEndPenjualan);
+
+        // Pendapatan
         $yearPendapatan = $request->get('yearPendapatan', date('Y'));
+        $weekStartPendapatan = $request->get('weekStartPendapatan');
+        $weekEndPendapatan = $request->get('weekEndPendapatan');
+        $pilihSpekPendapatan = $request->get('spekPendapatan', 'all-revenue');
 
-        // Ambil spek dari request jika ada, jika tidak maka kosong
-        $pilihSpekPenjualan = $request->get('spekPenjualan', 'all-qty'); // Default ke 'all-qty'
-        $pilihSpekPendapatan = $request->get('spekPendapatan', 'all-revenue'); // Default ke 'all-revenue'
-
-        // Daftar bulan untuk keperluan label di chart
-        $months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-
-        // Query untuk mengambil data penjualan berdasarkan tahun dan spek (jika ada spek yang dipilih)
-        $queryPenjualan = DB::table('tr_sj as a')
-            ->join('tr_sj_detail as b', 'a.no_sj', '=', 'b.no_sj')
-            ->join('m_brg_spek as c', 'b.spek_id', '=', 'c.spek_id')
-            ->select(DB::raw('MONTH(a.tgl) as month'), 'c.spek', DB::raw('SUM(b.qty_karton) as total_qty'))
-            ->where('b.status', 0)
-            ->whereYear('a.tgl', $yearPenjualan);
-
-        // Jika ada spek yang dipilih selain 'all-qty', filter berdasarkan spek tersebut
-        if ($pilihSpekPenjualan && $pilihSpekPenjualan !== 'all-qty') {
-            $queryPenjualan->where('c.spek', $pilihSpekPenjualan);
-        }
-
-        // Ambil data penjualan
-        $data = $queryPenjualan->groupBy(DB::raw('MONTH(a.tgl)'), 'c.spek')
-            ->get();
-
-        // Organize the data into datasetPenjualans for each spek
-        $chartDataPenjualan = [];
-        $spekListPenjualan = [];
-        $dataPenjualanBulanan = [];
-
-        // Variabel untuk total penjualan dalam setahun
-        $totalPenjualan = 0;
-
-        foreach ($data as $row) {
-            // Menambahkan spek ke dalam list
-            if (!in_array($row->spek, $spekListPenjualan)) {
-                $spekListPenjualan[] = $row->spek;
-            }
-
-            // Mengelompokkan data berdasarkan bulan dan spek
-            $dataPenjualanBulanan[$row->month][$row->spek] = $row->total_qty;
-
-            // Menambahkan qty ke total penjualan
-            $totalPenjualan += $row->total_qty;
-        }
-
-        // Warna yang digunakan untuk setiap spek
-        $colorsPenjualan = [
-            'rgba(255, 187, 0, 0.4)',
-            'rgba(255, 60, 60, 0.4)',
-            'rgba(153, 102, 255, 0.4)',
-            'rgba(153, 102, 255, 0.4)',
-            'rgba(255, 217, 0, 0.7)',
-            'rgba(80, 255, 88, 0.4)',
-            'rgba(194, 255, 80, 0.4)',
-            'rgba(255, 55, 55, 0.4)',
-            'rgba(255, 220, 220, 0.4)',
-            'rgba(45, 20, 184, 0.4)',
-            'rgba(238, 123, 16, 0.76)',
-            'rgba(234, 238, 16, 0.76)',
-            'rgba(234, 238, 16, 0.96)',
-            'rgba(238, 160, 16, 0.96)',
-            'rgba(56, 56, 53, 0.96)',
-            'rgba(243, 174, 26, 0.96)',
-        ];
-
-        $colorCountPenjualan = count($colorsPenjualan);
-        $spekCountPenjualan = count($spekListPenjualan);
-
-        if ($spekCountPenjualan > $colorCountPenjualan) {
-            // Jika ada lebih banyak spek daripada warna, duplikat warna
-            $colorsPenjualan = array_merge($colorsPenjualan, array_fill(0, $spekCountPenjualan - $colorCountPenjualan, $colorsPenjualan[$colorCountPenjualan - 1]));
-        }
-
-        // Siapkan datasetPenjualan untuk setiap spek
-        foreach ($spekListPenjualan as $index => $spekPenjualan) {
-            $datasetPenjualan = [];
-            for ($i = 1; $i <= 12; $i++) {
-                // Jika tidak ada data untuk bulan tertentu, set 0
-                $datasetPenjualan[] = isset($dataPenjualanBulanan[$i][$spekPenjualan]) ? $dataPenjualanBulanan[$i][$spekPenjualan] : 0;
-            }
-
-            // Masukkan datasetPenjualan untuk spek tersebut
-            $chartDataPenjualan[] = [
-                'labelPenjualan' => $spekPenjualan,
-                'data' => $datasetPenjualan,
-                'borderColor' => $colorsPenjualan[$index % count($colorsPenjualan)],
-                'backgroundColor' => $colorsPenjualan[$index % count($colorsPenjualan)],
-                'fill' => true,
-            ];
-        }
-
-        // Query untuk mengambil total pendapatan berdasarkan tahun dan spek (untuk tr_inv dan tr_inv_detail)
-        $queryPendapatan = DB::table('tr_inv as a')
-            ->join('tr_inv_detail as b', 'a.no_inv', '=', 'b.no_inv')
-            ->join('m_brg_spek as c', 'b.spek_id', '=', 'c.spek_id')
-            ->select(DB::raw('MONTH(a.tgl_inv) as month'), 'c.spek', DB::raw('SUM(b.total) as total_revenue'))
-            ->where('b.status', 0)
-            ->whereYear('a.tgl_inv', $yearPendapatan);
-
-        // Jika ada spek yang dipilih selain 'all-revenue', filter berdasarkan spek tersebut
-        if ($pilihSpekPendapatan && $pilihSpekPendapatan !== 'all-revenue') {
-            $queryPendapatan->where('c.spek', $pilihSpekPendapatan);
-        }
-
-        // Ambil data pendapatan
-        $dataPendapatan = $queryPendapatan->groupBy(DB::raw('MONTH(a.tgl_inv)'), 'c.spek')
-            ->get();
-
-        // Organize revenue data by month and spek
-        $chartDataPendapatan = [];
-        $spekListPendapatan = [];
-        $dataPendapatanBulanan = [];
-        $totalPendapatan = 0;
-
-        foreach ($dataPendapatan as $row) {
-            if (!in_array($row->spek, $spekListPendapatan)) {
-                $spekListPendapatan[] = $row->spek;
-            }
-
-            $dataPendapatanBulanan[$row->month][$row->spek] = $row->total_revenue;
-
-            // Menambahkan revenue ke total pendapatan
-            $totalPendapatan += $row->total_revenue;
-        }
-
-        $colorsPendapatan = [
-            'rgba(255, 187, 0, 0.4)',
-            'rgba(255, 60, 60, 0.4)',
-            'rgba(153, 102, 255, 0.4)',
-            'rgba(153, 102, 255, 0.4)',
-            'rgba(255, 217, 0, 0.7)',
-            'rgba(80, 255, 88, 0.4)',
-            'rgba(194, 255, 80, 0.4)',
-            'rgba(255, 55, 55, 0.4)',
-            'rgba(255, 220, 220, 0.4)',
-            'rgba(45, 20, 184, 0.4)',
-            'rgba(238, 123, 16, 0.76)',
-            'rgba(234, 238, 16, 0.76)',
-            'rgba(234, 238, 16, 0.96)',
-            'rgba(238, 160, 16, 0.96)',
-            'rgba(56, 56, 53, 0.96)',
-            'rgba(243, 174, 26, 0.96)',
-        ];
-
-        $colorCountPendapatan = count($colorsPendapatan);
-        $spekCountPendapatan = count($spekListPendapatan);
-
-        if ($spekCountPendapatan > $colorCountPendapatan) {
-            // Jika ada lebih banyak spek daripada warna, duplikat warna
-            $colorsPendapatan = array_merge($colorsPendapatan, array_fill(0, $spekCountPendapatan - $colorCountPendapatan, $colorsPendapatan[$colorCountPendapatan - 1]));
-        }
-
-        // Siapkan datasetPendapatan untuk setiap spek
-        foreach ($spekListPendapatan as $index => $spekPendapatan) {
-            $datasetPendapatan = [];
-            for ($i = 1; $i <= 12; $i++) {
-                // Jika tidak ada data untuk bulan tertentu, set 0
-                $datasetPendapatan[] = isset($dataPendapatanBulanan[$i][$spekPendapatan]) ? $dataPendapatanBulanan[$i][$spekPendapatan] : 0;
-            }
-
-            // Masukkan datasetPendapatan untuk spek tersebut
-            $chartDataPendapatan[] = [
-                'labelPendapatan' => $spekPendapatan,
-                'data' => $datasetPendapatan,
-                'borderColor' => $colorsPendapatan[$index % count($colorsPendapatan)],
-                'backgroundColor' => $colorsPendapatan[$index % count($colorsPendapatan)],
-                'fill' => true,
-            ];
-        }
-
-        // Ambil daftar tahun untuk dropdown
-        $yearsPenjualan = range(2020, date('Y'));
-        $yearsPendapatan = range(2020, date('Y'));
+        $pendapatan = $this->getChartData('tr_inv', 'tr_inv_detail', 'tgl_inv', $pilihSpekPendapatan, $yearPendapatan, 'total', $defaultColorsSolid, 'labelPendapatan', $weekStartPendapatan, $weekEndPendapatan);
 
         if ($request->ajax()) {
-            return response()->json([
-                'chartDataPenjualan' => $chartDataPenjualan,
-                'totalPenjualan' => $totalPenjualan,
-                'chartDataPendapatan' => $chartDataPendapatan,
-                'totalPendapatan' => $totalPendapatan,
-            ]);
+            if ($request->has('yearPenjualan')) {
+                return response()->json([
+                    'chartDataPenjualan' => $penjualan['chartData'],
+                    'totalPenjualan' => $penjualan['total'],
+                    'labelsPenjualan' => $penjualan['labels'],
+                ]);
+            }
+            if ($request->has('yearPendapatan')) {
+                return response()->json([
+                    'chartDataPendapatan' => $pendapatan['chartData'],
+                    'totalPendapatan' => $pendapatan['total'],
+                    'labelsPendapatan' => $pendapatan['labels'],
+                ]);
+            }
         }
 
-        return view('pages.dashboard.index', compact('chartDataPenjualan', 'totalPenjualan', 'chartDataPendapatan', 'totalPendapatan', 'yearPenjualan', 'yearPendapatan', 'months', 'yearsPenjualan', 'yearsPendapatan', 'spekListPenjualan', 'colorsPenjualan', 'spekListPendapatan', 'colorsPendapatan', 'pilihSpekPenjualan', 'pilihSpekPendapatan'));
+        return view('pages.dashboard.index', [
+            'chartDataPenjualan' => $penjualan['chartData'],
+            'totalPenjualan' => $penjualan['total'],
+            'chartDataPendapatan' => $pendapatan['chartData'],
+            'totalPendapatan' => $pendapatan['total'],
+            'yearPenjualan' => $yearPenjualan,
+            'yearPendapatan' => $yearPendapatan,
+            'months' => $penjualan['labels'], // This will now correctly be months by default
+            'yearsPenjualan' => range(2020, date('Y')),
+            'yearsPendapatan' => range(2020, date('Y')),
+            'spekListPenjualan' => $penjualan['spekList'],
+            'colorsPenjualan' => $penjualan['colors'],
+            'spekListPendapatan' => $pendapatan['spekList'],
+            'colorsPendapatan' => $pendapatan['colors'],
+            'pilihSpekPenjualan' => $pilihSpekPenjualan,
+            'pilihSpekPendapatan' => $pilihSpekPendapatan,
+        ]);
     }
 }
